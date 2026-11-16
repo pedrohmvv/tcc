@@ -1,0 +1,32 @@
+# Config de avaliação (specs 002 e 004). Lida por `carregar_config_avaliacao`
+# (scripts/harness_avaliacao.py): só estas quatro chaves; qualquer outra falha alto.
+# Valores confirmados pelo autor em 2026-11-16. Entra no registro de congelamento (SHA-256):
+# depois de congelar, mudar só com novo registro justificado, nunca olhando um resultado.
+seed: 42 # bootstrap e qualquer sorteio da avaliação
+n_boot: 10000 # réplicas do bootstrap (IC de métricas, de diferenças e do limiar)
+nivel: 0.95 # nível do IC percentil
+# `embeddings_genericos` e `llama_zero_shot` entram quando existirem (T11, T12), com novo registro.
+metodos: [tfidf, bm25, levenshtein, jaccard]
+
+# Decisões do autor que não viram chave, registradas aqui para ficarem sob o hash (2026-11-16):
+#
+# Teste produto × produto (P1)
+#   - Resultado principal: relato por estrato, mais a estimativa ponderada pós-estratificada
+#     (peso = N_h / n_h, N_h = pares únicos do top-20 congelado no estrato) com IC bootstrap
+#     estratificado.
+#   - McNemar exato nos 290 pares, sem peso. Efeito: ΔF1 ponderado com IC.
+#   - Toda tabela do teste sai com e sem os pares `autor_adjudicacao` (ADR-0018).
+#   - Sensibilidade pré-registrada: só os estratos de score >= 0,5 (sem `[0.00, 0.50)`).
+#
+# Limiar (P2)
+#   - Só na validação, restrita aos pares dentro do top-20 TF-IDF congelado, reponderada por N_h.
+#   - Maximiza o F1 ponderado (empate de F1: o maior limiar). Mesma regra para todos os métodos.
+#   - Reportar sempre a PR-AUC ponderada, o IC do limiar e a tabela por estrato da validação
+#     (os estratos de score alto têm 10, 3 e 1 par: o IC do limiar sai largo; é a limitação
+#     da validação, não um defeito do código).
+#   - Sensibilidade pré-registrada: o limiar escolhido sem pesos, nos mesmos pares.
+#
+# Recall@K e MRR (P3): não se aplicam ao teste p×p (um produto por par); valem na p×d.
+#
+# Hiperparâmetros dos pontuadores (BM25 k1 = 1,5 e b = 0,75; Levenshtein por caractere; tokens da
+# blocagem) ficam no código do script 04, protegidos pelo hash dele no registro de congelamento.

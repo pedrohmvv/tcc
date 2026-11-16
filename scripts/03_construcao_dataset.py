@@ -1479,6 +1479,78 @@ def gravar_taxas_positivos_por_faixa_pxp(
 COLUNAS_PARES_TESTE_PXP = ["id_a", "id_b", "estrato", "prob_inclusao"]
 
 
+def pares_unicos_do_ranking(candidatos: pd.DataFrame) -> pd.DataFrame:
+    """Pares únicos (não ordenados) de um ranking `id_produto`/`id_candidato`/`score`.
+
+    Um par listado nos dois sentidos conta uma vez, com `id_a` < `id_b` e o maior dos scores,
+    arredondado a 12 casas (para o desempate não depender de ruído de ponto flutuante). Ordenado
+    por (`id_a`, `id_b`) e com índice reiniciado; score não finito falha com `ValueError`. É a
+    única fonte do conjunto de candidatos: o sorteio do teste e a validação ponderada usam esta
+    função.
+    """
+    faltam = [c for c in ("id_produto", "id_candidato", "score") if c not in candidatos.columns]
+    if faltam:
+        raise ValueError(f"ranking sem as colunas {faltam}")
+    pontuacao = candidatos["score"].to_numpy(dtype=float)
+    if not np.all(np.isfinite(pontuacao)):
+        raise ValueError("score de candidato não finito: o par não tem ordem")
+    a, b = candidatos["id_produto"].to_numpy(), candidatos["id_candidato"].to_numpy()
+    return (
+        pd.DataFrame(
+            {
+                "id_a": np.where(a < b, a, b),
+                "id_b": np.where(a < b, b, a),
+                "score": candidatos["score"].round(12).to_numpy(),
+            }
+        )
+        .groupby(["id_a", "id_b"], as_index=False)["score"]
+        .max()
+        .sort_values(["id_a", "id_b"], kind="stable")
+        .reset_index(drop=True)
+    )
+
+
+def atribuir_estratos(
+    pares: pd.DataFrame,
+    universo: pd.DataFrame,
+    faixas: list[float],
+    score_minimo_digito_divergente: float,
+) -> pd.Series:
+    """Estrato de cada par (`id_a`, `id_b`, `score`), pela regra do sorteio do teste (T10).
+
+    Cada par cai em um único estrato, nesta ordem: texto normalizado idêntico (`id_texto`
+    igual), tamanho divergente com score >= `score_minimo_digito_divergente`, ou a faixa do seu
+    score. Só lê `id_texto` e `descricao` do universo; nunca rótulo (ADR-0011). Devolve uma série
+    alinhada ao índice de `pares`; ids fora do universo e score não finito falham com
+    `ValueError`. É a única fonte da regra: o teste e a validação usam esta função.
+    """
+    _validar_faixas(faixas)
+    por_id = universo.set_index("id_produto")
+    ids = np.concatenate([pares["id_a"].to_numpy(), pares["id_b"].to_numpy()])
+    fora = sorted(set(ids.tolist()) - set(por_id.index))
+    if fora:
+        raise ValueError(f"ids de par fora do universo: {fora}")
+    pontuacao = pares["score"].to_numpy(dtype=float)
+    if not np.all(np.isfinite(pontuacao)):
+        raise ValueError("score de par não finito: não há faixa para atribuir")
+    id_texto = por_id["id_texto"]
+    descricao = por_id["descricao"]
+    idem = (pares["id_a"].map(id_texto) == pares["id_b"].map(id_texto)).to_numpy()
+    avaliar = ~idem & (pontuacao >= score_minimo_digito_divergente)
+    divergente = np.zeros(len(pares), dtype=bool)
+    for i in np.flatnonzero(avaliar):
+        divergente[i] = divergencia_numerica(
+            descricao[pares["id_a"].iat[i]], descricao[pares["id_b"].iat[i]]
+        )
+    nomes = _rotulos_das_faixas(faixas)
+    posicao = np.searchsorted(faixas, pontuacao, side="right") - 1
+    faixa = np.array(nomes)[np.clip(posicao, 0, len(nomes) - 1)]
+    estratos = np.where(
+        idem, ESTRATO_TEXTO_IDENTICO, np.where(divergente, ESTRATO_DIGITO_DIVERGENTE, faixa)
+    )
+    return pd.Series(estratos, index=pares.index)
+
+
 def sortear_pares_teste(
     candidatos: pd.DataFrame, universo: pd.DataFrame, cfg: ConfigPxp
 ) -> pd.DataFrame:
@@ -1517,38 +1589,12 @@ def sortear_pares_teste(
             f"({cfg['n_teste']})"
         )
 
-    a, b = candidatos["id_produto"].to_numpy(), candidatos["id_candidato"].to_numpy()
-    pares = (
-        pd.DataFrame(
-            {
-                "id_a": np.where(a < b, a, b),
-                "id_b": np.where(a < b, b, a),
-                "score": candidatos["score"].round(12).to_numpy(),
-            }
-        )
-        .groupby(["id_a", "id_b"], as_index=False)["score"]
-        .max()
-        .sort_values(["id_a", "id_b"], kind="stable")
-        .reset_index(drop=True)
-    )
+    pares = pares_unicos_do_ranking(candidatos)
     loja = universo.set_index("id_produto")["loja"]
     if (pares["id_a"].map(loja) == pares["id_b"].map(loja)).any():
         raise ValueError("candidato da mesma loja do produto: o teste é só entre lojas")
-    id_texto = universo.set_index("id_produto")["id_texto"]
-    descricao = universo.set_index("id_produto")["descricao"]
-    idem = (pares["id_a"].map(id_texto) == pares["id_b"].map(id_texto)).to_numpy()
-    avaliar = ~idem & (pares["score"].to_numpy() >= minimo)
-    divergente = np.zeros(len(pares), dtype=bool)
-    for i in np.flatnonzero(avaliar):
-        divergente[i] = divergencia_numerica(
-            descricao[pares["id_a"].iat[i]], descricao[pares["id_b"].iat[i]]
-        )
+    pares["estrato"] = atribuir_estratos(pares, universo, faixas, minimo).to_numpy()
     nomes = _rotulos_das_faixas(faixas)
-    posicao = np.searchsorted(faixas, pares["score"].to_numpy(), side="right") - 1
-    faixa = np.array(nomes)[np.clip(posicao, 0, len(nomes) - 1)]
-    pares["estrato"] = np.where(
-        idem, ESTRATO_TEXTO_IDENTICO, np.where(divergente, ESTRATO_DIGITO_DIVERGENTE, faixa)
-    )
 
     ordem = [ESTRATO_TEXTO_IDENTICO, ESTRATO_DIGITO_DIVERGENTE, *reversed(nomes)]
     usados: set[str] = set()
