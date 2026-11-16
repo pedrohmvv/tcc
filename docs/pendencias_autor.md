@@ -32,7 +32,8 @@ O repositório é **público** (`pedrohmvv/tcc`).
 
 - [ ] **C1. Dharma-AI:** autorização formal por escrito (infra e ferramenta de geração, abertura futura do repositório ou do teste anotado, avaliação de patente ou registro com o orientador). Ainda não solicitada.
 - [ ] **C2. ALTA/CNPq:** autorização para abrir o repositório e o conjunto de teste anotado. Ainda não confirmada com os coordenadores. É bloqueio real de publicação.
-- [ ] **C3. TAIL (ADR-0013), uso só local.** Guardar os áudios e mensagens de WhatsApp do dono do projeto **fora do git**; pedir uma confirmação de texto de uma linha; registrar no diário. O `main.tex` mantém `[a confirmar]`. Publicar qualquer coisa com dado da TAIL continua dependendo de autorização formal escrita.
+- [x] **C3. TAIL (ADR-0013).** *Resolvida em 2026-11-16: o autor, que é membro da TAIL, informou que o dono do projeto autorizou verbalmente o uso e a publicação; não se exige confirmação escrita. Continua valendo: guardar os áudios e mensagens de WhatsApp do dono do projeto fora do git; o `main.tex` ainda precisa decidir a **forma de citação** (com o orientador).* Texto original, mantido abaixo:
+  - ~~**C3. TAIL (ADR-0013), uso só local.** Guardar os áudios e mensagens de WhatsApp do dono do projeto **fora do git**; pedir uma confirmação de texto de uma linha; registrar no diário. O `main.tex` mantém `[a confirmar]`. Publicar qualquer coisa com dado da TAIL continua dependendo de autorização formal escrita.~~
 - [ ] **C4. Orientador:** confirmar formalmente o aval ao ADR-0013 (ata ou e-mail) e validar o protocolo de anotação, que ainda não foi validado com ele. Pauta sugerida: ADR-0014, a partição por componente (τ = 0,7), a validação com só 25 `match` e o vazamento residual de 28,4%.
 
 ## D. Infraestrutura (bloqueia o treino, script 05)

@@ -104,6 +104,33 @@
 
 ---
 
+### 📅 2026-11-16 — Harness de avaliação, baselines lexicais e congelamento
+
+**Duração:** _sessão longa com agente_ (rascunho do agente, a revisar)
+
+**O que fiz hoje:**
+- Fechei o plano do harness e dos baselines (`specs/004-avaliacao-e-ablacao/plano-harness.md`) e o implementei com TDD: `scripts/harness_avaliacao.py` (métricas, estimador estratificado, limiar, McNemar, bootstrap, congelamento por hash) e o script 04 (TF-IDF, BM25, Levenshtein, Jaccard).
+- Extraí duas funções do script 03 (`atribuir_estratos`, `pares_unicos_do_ranking`) sem mudar o comportamento: o sorteio real refeito em memória bate com `pares_teste_pxp.csv`.
+- Rodei a validação, **congelei** o harness (`configs/congelamento_avaliacao.json`, 11 insumos), commitei (`cf8d72e`, local) e só então pontuei o teste e o benchmark da TAIL, uma vez.
+
+**Decisões tomadas:**
+- Resultado principal por estrato e estimativa ponderada pela população do estrato, com e sem `autor_adjudicacao`; limiar só na validação (restrita ao top-20 congelado, reponderada); Recall@K e MRR não se aplicam ao teste p×p.
+- IC por cluster de títulos na TAIL (uma aresta por linha) e sensibilidade "sem pares de sufixo" (definição fixada antes de ver resultados).
+- **Autorização da TAIL:** sou membro da TAIL e o dono do projeto autorizou verbalmente o uso e a publicação. Registrei isso na pendência C3, no ADR-0013 (emenda), no `CLAUDE.md` e na skill; a forma de citação no `main.tex` segue a decidir.
+
+**Dificuldades / Impasses:**
+- **[ACHADO]** Os ICs do teste (290 pares) se sobrepõem: não ordenam os quatro métodos. O F1 bruto (até 0,80) é inflado pelo desenho (49% de positivos no teste, cerca de 2,6% na população ponderada); o ponderado fica entre 0,43 e 0,48.
+- **[ACHADO]** O estrato `digito_divergente` (59 pares, 0 `match`) rende de 5 a 13 falsos positivos por método: indício de que métodos lexicais não enxergam tamanho (hipótese, a testar na análise de erro).
+- **[RISCO]** A validação tem 25 `match` e os estratos de score alto têm 10, 3 e 1 par: o IC do limiar sai largo.
+- **[LIMITAÇÃO]** A sensibilidade "score ≥ 0,5" não muda precisão, recall nem F1 (nenhum método previu positivo no estrato baixo).
+
+**Próximos passos:**
+- [ ] Script 06: tabelas `.tex` geradas (baselines, Kappa com o intervalo de 39 min, benchmark da TAIL).
+- [ ] Embeddings (escolher o modelo) e LLaMA zero-shot (GPU), cada um com registro de congelamento aditivo.
+- [ ] Edições de spec pendentes (lista no plano, §5) e decidir a forma de citar a TAIL no `main.tex`.
+
+---
+
 ### 📅 AAAA-MM-DD — _Próxima entrada..._
 
 _Copie o bloco acima e continue adicionando entradas._

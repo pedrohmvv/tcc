@@ -1,6 +1,7 @@
 # Pares da TAIL para o treino produto × produto (ADR-0013 item 5; ADR-0015; spec 001 RF8; bloco P5).
-# USO SOMENTE LOCAL: a autorização escrita da TAIL não existe (pendência C3) e nada derivado da TAIL
-# é versionado ou publicado. Decisões D1 a D6 do autor, aprovadas em 2026-11-16.
+# Uso e publicação autorizados verbalmente pelo dono do projeto TAIL (informado pelo autor em 2026-11-16,
+# pendência C3). Por padrão nada derivado da TAIL vai ao git sem o autor pedir. Decisões D1 a D6 do autor,
+# aprovadas em 2026-11-16.
 seed: 42
 
 # D1. As variantes sem tamanho reconhecível (13.085 de 26.927 pares, medido em 2026-11-13) não têm
