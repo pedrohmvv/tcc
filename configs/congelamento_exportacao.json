@@ -55,6 +55,15 @@
       "mudanca": "tab_pipeline_progressivo_pxp (tab:pipeline-progressivo-pxp-gate): cabeçalhos «Resolvidos (amostra bruta)» e «Fração resolvida (ponderada)», e a nota de fonte passa a dizer que os resolvidos são a contagem bruta da amostra e a fração é ponderada pelos estratos. Só rótulo de coluna e texto de nota: nenhuma métrica, tabela ou figura nova, allowlist sem nome novo. Verificado: os CSVs de resultados/metricas/ têm sha256 idêntico antes e depois de rodar o 06 sobre os resultados existentes.",
       "sha256_anterior": "fd88d245bdf2d630daabc2107e986751b21305fd1282800c9aa5f8f33b18b413",
       "sha256_novo": "b0de8181653babf4bb4d161ee60c6f19325adeb332faf24c91a4a555e57d30d0"
+    },
+    {
+      "data": "2026-12-07",
+      "depois_de_qualquer_predicao_do_pxp_do_luna_e_da_tail": true,
+      "insumo": "script_06",
+      "motivo": "revisão final do texto (M1 e M2 do relatório de 2026-12-07, decisão do autor): rótulos internos nas tabelas e figuras geradas (sigla P2, «gate», «sem tail», «vs. completo», «Cohen's Kappa», «tipo de par», «nao_match», título e vírgula decimal nos eixos, «Loss/train»)",
+      "mudanca": "06: legenda do limiar «regra P2» vira «com ponderação pelos estratos» e a nota de tab_validacao_por_estrato_pxp perde «(P2)»; «gate» vira «filtro» nas tabelas e na figura do pipeline progressivo; NOMES_VARIANTE_ABLACAO («sem os dados da TAIL») e «vs. principal» na tabela da ablação; NOMES_VERSAO_TAIL «conjunto completo» e «Conjunto externo da TAIL» nas legendas das tabelas da TAIL; tab_kappa_reteste_pxp: «$\\kappa$ de Cohen», sem a coluna «Tipo de par» (só produto × produto) e «não-match»; _eixo_com_virgula nas figuras de F1, ΔF1, pipeline e curvas; NOMES_SERIES_CURVA («Perda de treino», «Perda de validação»). Só rótulo, formato de eixo e texto de nota: nenhuma métrica, tabela ou figura nova, allowlist sem nome novo, nomes de coluna dos CSVs intactos. Verificado: os CSVs de resultados/metricas/ têm sha256 idêntico antes e depois de rodar o 06 sobre os resultados existentes.",
+      "sha256_anterior": "b0de8181653babf4bb4d161ee60c6f19325adeb332faf24c91a4a555e57d30d0",
+      "sha256_novo": "27eec609b6c4e267390694ba4d717323c834291076b1fbba6dfa3e95770be3a0"
     }
   ],
   "insumos": {
@@ -72,7 +81,7 @@
     },
     "script_06": {
       "caminho": "scripts/06_avaliacao_exportacao.py",
-      "sha256": "b0de8181653babf4bb4d161ee60c6f19325adeb332faf24c91a4a555e57d30d0"
+      "sha256": "27eec609b6c4e267390694ba4d717323c834291076b1fbba6dfa3e95770be3a0"
     }
   },
   "versao": 1

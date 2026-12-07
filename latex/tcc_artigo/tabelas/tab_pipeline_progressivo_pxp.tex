@@ -7,7 +7,7 @@
 \footnotesize
 \begin{tabular}{lrrl}
 \toprule
-Limiar do gate & Resolvidos (amostra bruta) & Fração resolvida (ponderada) & Precisão do gate [IC] \\
+Limiar do filtro & Resolvidos (amostra bruta) & Fração resolvida (ponderada) & Precisão do filtro [IC] \\
 \midrule
 \multicolumn{4}{l}{\textit{com adjudicação}} \\
 0,50 & 223 de 290 & 13,9\% & 0,193 [0,139; 0,274] \\
@@ -20,7 +20,7 @@ Limiar do gate & Resolvidos (amostra bruta) & Fração resolvida (ponderada) & P
 \bottomrule
 \end{tabular}
 \vspace{2mm}
-\fonte{Elaborado pelo autor. Pares com score do gate acima do limiar são aceitos como \textit{match} sem o SLM (dígito divergente vai sempre ao SLM); grade fixa, sem ponto escolhido no teste. Estimativas ponderadas pelos estratos; IC bootstrap percentil de 95\% (10.000 réplicas, semente 42). Os resolvidos são a contagem bruta da amostra de pares; a fração resolvida é ponderada pelos estratos e é a fração de chamadas ao SLM evitadas}
+\fonte{Elaborado pelo autor. Pares com score do filtro acima do limiar são aceitos como \textit{match} sem o SLM (dígito divergente vai sempre ao SLM); grade fixa, sem ponto escolhido no teste. Estimativas ponderadas pelos estratos; IC bootstrap percentil de 95\% (10.000 réplicas, semente 42). Os resolvidos são a contagem bruta da amostra de pares; a fração resolvida é ponderada pelos estratos e é a fração de chamadas ao SLM evitadas}
 \end{table}
 
 \begin{table}[htbp]
@@ -30,7 +30,7 @@ Limiar do gate & Resolvidos (amostra bruta) & Fração resolvida (ponderada) & P
 \footnotesize
 \begin{tabular}{llrl}
 \toprule
-Limiar do gate & F1 do pipeline [IC] & F1 do SLM & $\Delta$F1 [IC] \\
+Limiar do filtro & F1 do pipeline [IC] & F1 do SLM & $\Delta$F1 [IC] \\
 \midrule
 \multicolumn{4}{l}{\textit{com adjudicação}} \\
 0,50 & 0,323 [0,244; 0,430] & 0,846 & $-$0,523 [$-$0,660; $-$0,376] \\
@@ -43,5 +43,5 @@ Limiar do gate & F1 do pipeline [IC] & F1 do SLM & $\Delta$F1 [IC] \\
 \bottomrule
 \end{tabular}
 \vspace{2mm}
-\fonte{Elaborado pelo autor. Pares com score do gate acima do limiar são aceitos como \textit{match} sem o SLM (dígito divergente vai sempre ao SLM); grade fixa, sem ponto escolhido no teste. Estimativas ponderadas pelos estratos; IC bootstrap percentil de 95\% (10.000 réplicas, semente 42)}
+\fonte{Elaborado pelo autor. Pares com score do filtro acima do limiar são aceitos como \textit{match} sem o SLM (dígito divergente vai sempre ao SLM); grade fixa, sem ponto escolhido no teste. Estimativas ponderadas pelos estratos; IC bootstrap percentil de 95\% (10.000 réplicas, semente 42)}
 \end{table}

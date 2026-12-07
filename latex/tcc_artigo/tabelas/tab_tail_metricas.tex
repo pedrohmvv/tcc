@@ -2,14 +2,14 @@
 % Insumos: congelamento_avaliacao.json 44f8e5a01e38; avaliacao.yaml 0e1cda2cbc37; exportacao_resultados.yaml 0b73facd981b; cross_encoder_lora registro 3385146156ae hash_config a4f65b61b6d6; llama_zero_shot registro 13b6c891c1e0 hash_config 5f3a197c571d; tfidf hash_config 0e1cda2cbc37; bm25 hash_config 0e1cda2cbc37; levenshtein hash_config 0e1cda2cbc37; jaccard hash_config 0e1cda2cbc37
 \begin{table}[htbp]
 \centering
-\caption{Benchmark externo da TAIL (exploratório, produto $\times$ produto)}
+\caption{Conjunto externo da TAIL (exploratório, produto $\times$ produto)}
 \label{tab:tail-metricas}
 \footnotesize\setlength{\tabcolsep}{4pt}
 \begin{tabular}{lrrrrrlr}
 \toprule
 Método & TP & FP & FN & Precisão & Revocação & F1 [IC] & PR-AUC \\
 \midrule
-\multicolumn{8}{l}{\textit{completo}} \\
+\multicolumn{8}{l}{\textit{conjunto completo}} \\
 Cross-Encoder (LoRA) & 7 & 7 & 23 & 0,500 & 0,233 & 0,318 [0,129; 0,485] & 0,434 \\
 Qwen zero-shot & 10 & 9 & 20 & 0,526 & 0,333 & 0,408 [0,182; 0,591] & 0,406 \\
 TF-IDF & 24 & 39 & 6 & 0,381 & 0,800 & 0,516 [0,361; 0,648] & 0,527 \\

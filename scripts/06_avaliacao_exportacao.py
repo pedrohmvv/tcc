@@ -61,6 +61,7 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
+import matplotlib.ticker as mticker  # noqa: E402
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 import yaml  # noqa: E402
@@ -157,7 +158,12 @@ NOMES_ESTRATOS = {
 }
 NOMES_VERSAO = {"com_adjudicacao": "com adjudicação", "sem_adjudicacao": "sem adjudicação"}
 NOMES_ESCOPO = {"todos_os_estratos": "todos os estratos", "score_minimo_0_5": "score $\\geq$ 0,5"}
-NOMES_VERSAO_TAIL = {"completo": "completo", "sem_pares_de_sufixo": "sem pares de sufixo"}
+NOMES_VERSAO_TAIL = {"completo": "conjunto completo", "sem_pares_de_sufixo": "sem pares de sufixo"}
+# Rótulo de exibição das variantes da ablação (o nome do dado, nos CSVs, não muda).
+NOMES_VARIANTE_ABLACAO = {
+    "sem_tail": "sem os dados da TAIL",
+    "sem_sintetico": "sem os positivos sintéticos",
+}
 CATEGORIAS_ERRO = ("unidade", "abreviacao", "outro")
 NOMES_CATEGORIA_ERRO = {
     "unidade": "unidade ou tamanho divergente",
@@ -1223,7 +1229,6 @@ def tab_composicao(teste: Teste, prov: str) -> str:
 def tab_kappa(kappa: pd.DataFrame, prov: str) -> str:
     linhas = [
         linha(
-            escapar_latex(str(r.tipo_par).replace("_", " ")),
             fmt_num(r.kappa_3_classes),
             fmt_num(r.kappa_binario),
             fmt_pct(r.concordancia_3_classes),
@@ -1235,11 +1240,10 @@ def tab_kappa(kappa: pd.DataFrame, prov: str) -> str:
         for r in kappa.itertuples(index=False)
     ]
     return montar_tabela(
-        legenda="Concordância intra-anotador do reteste (Cohen's Kappa), por tipo de par",
+        legenda="Concordância intra-anotador do reteste ($\\kappa$ de Cohen)",
         rotulo="tab:kappa-reteste-pxp",
-        alinhamento="lrrrrrrr",
+        alinhamento="rrrrrrr",
         cabecalho=[
-            "Tipo de par",
             "$\\kappa_3$",
             "$\\kappa_2$",
             "Conc. 3",
@@ -1250,7 +1254,7 @@ def tab_kappa(kappa: pd.DataFrame, prov: str) -> str:
         ],  # fmt: skip
         linhas=linhas,
         fonte=(
-            "Elaborado pelo autor. Índice 3: três classes (\\textit{match}, \\textit{nao\\_match}, "
+            "Elaborado pelo autor. Índice 3: três classes (\\textit{match}, \\textit{não-match}, "
             "\\textit{incerto}); índice 2: binário, sem os \\textit{incerto}; horas entre as duas "
             "passagens. Reteste feito em intervalo muito inferior aos sete dias planejados "
             "(desvio declarado): mede sobretudo a consistência de curto prazo, um "
@@ -1495,7 +1499,7 @@ def tab_limiares(limiares: pd.DataFrame, cfg: Mapping[str, Any], prov: str) -> s
     return juntar_tabelas(
         [
             montar_tabela(
-                legenda="Limiar escolhido na validação (regra P2)",
+                legenda="Limiar escolhido na validação, com ponderação pelos estratos",
                 rotulo="tab:limiares-validacao-pxp-limiar",
                 alinhamento="lrrrr",
                 cabecalho=["Método", "Limiar [IC]", "Limiar s/ pesos", "Sem pred.", "Scores dist."],
@@ -1535,7 +1539,10 @@ def tab_validacao_estratos(validacao: pd.DataFrame, prov: str) -> str:
         alinhamento="lrrrr",
         cabecalho=["Estrato", "$N_h$", "$n$ validação", "Match", "Peso por par"],
         linhas=linhas,
-        fonte="Elaborado pelo autor. Peso por par = $N_h/n_h$ (P2)",
+        fonte=(
+            "Elaborado pelo autor. Peso por par = $N_h/n_h$ (população do estrato dividida "
+            "pelo número de pares da validação nele)"
+        ),
         proveniencia=prov,
     )
 
@@ -1627,7 +1634,7 @@ def tab_pipeline(pipe: pd.DataFrame, cfg: Mapping[str, Any], prov: str) -> str |
                     )  # fmt: skip
                 )
     nota = (
-        "Elaborado pelo autor. Pares com score do gate acima do limiar são aceitos como "
+        "Elaborado pelo autor. Pares com score do filtro acima do limiar são aceitos como "
         "\\textit{match} sem o SLM (dígito divergente vai sempre ao SLM); grade fixa, sem "
         f"ponto escolhido no teste. Estimativas ponderadas pelos estratos; {texto_ic(cfg)}"
     )
@@ -1637,10 +1644,10 @@ def tab_pipeline(pipe: pd.DataFrame, cfg: Mapping[str, Any], prov: str) -> str |
             rotulo="tab:pipeline-progressivo-pxp-gate",
             alinhamento="lrrl",
             cabecalho=[
-                "Limiar do gate",
+                "Limiar do filtro",
                 "Resolvidos (amostra bruta)",
                 "Fração resolvida (ponderada)",
-                "Precisão do gate [IC]",
+                "Precisão do filtro [IC]",
             ],
             linhas=gate_linhas,
             fonte=nota
@@ -1657,7 +1664,7 @@ def tab_pipeline(pipe: pd.DataFrame, cfg: Mapping[str, Any], prov: str) -> str |
                 rotulo="tab:pipeline-progressivo-pxp-f1",
                 alinhamento="llrl",
                 cabecalho=[
-                    "Limiar do gate",
+                    "Limiar do filtro",
                     "F1 do pipeline [IC]",
                     "F1 do SLM",
                     "$\\Delta$F1 [IC]",
@@ -1871,7 +1878,7 @@ def tab_tail_metricas(metricas: pd.DataFrame, cfg: Mapping[str, Any], prov: str)
                 )  # fmt: skip
             )
     return montar_tabela(
-        legenda="Benchmark externo da TAIL (exploratório, produto $\\times$ produto)",
+        legenda="Conjunto externo da TAIL (exploratório, produto $\\times$ produto)",
         rotulo="tab:tail-metricas",
         alinhamento="lrrrrrlr",
         cabecalho=["Método", "TP", "FP", "FN", "Precisão", "Revocação", "F1 [IC]", "PR-AUC"],
@@ -1908,8 +1915,8 @@ def tab_tail_mcnemar(mc: pd.DataFrame, prov: str) -> str:
         tabelas.append(
             montar_tabela(
                 legenda=(
-                    "Benchmark da TAIL (exploratório): McNemar exato pareado contra as predições "
-                    f"salvas da TAIL, versão {NOMES_VERSAO_TAIL[versao]}"
+                    "Conjunto externo da TAIL (exploratório): McNemar exato pareado contra as "
+                    f"predições salvas da TAIL, {NOMES_VERSAO_TAIL[versao]}"
                 ),
                 rotulo=f"tab:tail-mcnemar-{sufixo}",
                 alinhamento="lrrrl",
@@ -1935,7 +1942,9 @@ def tab_ablacao(ablacao: pd.DataFrame, cfg: Mapping[str, Any], prov: str) -> str
         for r in ablacao[ablacao["versao"] == versao].itertuples(index=False):
             linhas.append(
                 linha(
-                    escapar_latex(str(r.variante).replace("_", " ")),
+                    NOMES_VARIANTE_ABLACAO.get(
+                        str(r.variante), escapar_latex(str(r.variante).replace("_", " "))
+                    ),
                     fmt_com_ic(r.f1, r.f1_ic_baixo, r.f1_ic_alto),
                     fmt_com_ic(r.delta_f1_vs_completo, r.delta_f1_ic_baixo, r.delta_f1_ic_alto),
                     fmt_int(r.b),
@@ -1947,10 +1956,10 @@ def tab_ablacao(ablacao: pd.DataFrame, cfg: Mapping[str, Any], prov: str) -> str
         legenda="Ablação do adaptador produto $\\times$ produto",
         rotulo="tab:ablacao-pxp",
         alinhamento="lllrrr",
-        cabecalho=["Variante", "F1 [IC]", "$\\Delta$F1 vs. completo [IC]", "$b$", "$c$", "$p$"],
+        cabecalho=["Variante", "F1 [IC]", "$\\Delta$F1 vs. principal [IC]", "$b$", "$c$", "$p$"],
         linhas=linhas,
         fonte=(
-            "Elaborado pelo autor. $b$: só a variante acerta; $c$: só o modelo completo acerta; "
+            "Elaborado pelo autor. $b$: só a variante acerta; $c$: só o modelo principal acerta; "
             f"{texto_ic(cfg)}"
         ),
         proveniencia=prov,
@@ -1967,6 +1976,17 @@ def _png(fig: Any) -> bytes:
     fig.savefig(buffer, format="png", dpi=150, metadata={"Software": None})
     plt.close(fig)
     return buffer.getvalue()
+
+
+def _eixo_com_virgula(eixo: Any) -> None:
+    """Rótulos numéricos do eixo com vírgula decimal (`0,5`) e sinal de menos (`−0,2`)."""
+    eixo.set_major_formatter(
+        mticker.FuncFormatter(lambda v, _: f"{v:g}".replace(".", ",").replace("-", "\u2212"))
+    )
+
+
+# Rótulo de exibição das séries de perda do trainer_state.json (o dado não muda).
+NOMES_SERIES_CURVA = {("Loss", "train"): "Perda de treino", ("Loss", "val"): "Perda de validação"}
 
 
 def figura_f1_ic(ponderado: pd.DataFrame) -> bytes:
@@ -1988,6 +2008,7 @@ def figura_f1_ic(ponderado: pd.DataFrame) -> bytes:
     ax.invert_yaxis()
     ax.set_xlim(0, 1)
     ax.set_xlabel("F1 ponderado (IC bootstrap estratificado)")
+    _eixo_com_virgula(ax.xaxis)
     ax.legend(loc="lower right")
     return _png(fig)
 
@@ -2013,6 +2034,7 @@ def figura_delta_f1(mc: pd.DataFrame) -> bytes:
     ax.set_xlabel(
         f"$\\Delta$F1 ponderado: {NOMES_METODOS.get(referencia, referencia)} menos o método"
     )
+    _eixo_com_virgula(ax.xaxis)
     ax.legend(loc="best")
     return _png(fig)
 
@@ -2024,10 +2046,12 @@ def figura_pipeline(pipe: pd.DataFrame) -> bytes:
         ax.plot(parte["limiar_gate"], parte["fracao_resolvida_ponderada"], marker="o",
                 label=f"fração resolvida, {NOMES_VERSAO[versao]}")  # fmt: skip
         ax.plot(parte["limiar_gate"], parte["precisao_gate"], marker="s", linestyle="--",
-                label=f"precisão do gate, {NOMES_VERSAO[versao]}")  # fmt: skip
+                label=f"precisão do filtro, {NOMES_VERSAO[versao]}")  # fmt: skip
     ax.set_ylim(0, 1.02)
-    ax.set_xlabel("Limiar do score do gate")
+    ax.set_xlabel("Limiar do score do filtro")
     ax.set_ylabel("Fração ponderada")
+    _eixo_com_virgula(ax.xaxis)
+    _eixo_com_virgula(ax.yaxis)
     ax.legend(fontsize=7, loc="best")
     return _png(fig)
 
@@ -2038,7 +2062,10 @@ def figura_curvas(curvas: pd.DataFrame, resumo: Mapping[str, Any]) -> bytes:
         if "loss" not in f"{titulo}/{serie}".lower():
             continue
         parte = parte.sort_values("passo")
-        ax.plot(parte["passo"], parte["valor"], label=f"{titulo}/{serie}")
+        ax.plot(
+            parte["passo"], parte["valor"],
+            label=NOMES_SERIES_CURVA.get((titulo, serie), f"{titulo}/{serie}"),
+        )  # fmt: skip
     menor = resumo.get("menor_loss_de_validacao")
     if isinstance(menor, dict):
         ax.axvline(
@@ -2046,6 +2073,7 @@ def figura_curvas(curvas: pd.DataFrame, resumo: Mapping[str, Any]) -> bytes:
         )
     ax.set_xlabel("Passo")
     ax.set_ylabel("Perda")
+    _eixo_com_virgula(ax.yaxis)
     ax.legend(fontsize=8)
     return _png(fig)
 
@@ -2312,7 +2340,7 @@ def montar_saidas(raiz: Path) -> tuple[Saidas, dict[str, Any]]:
         )  # fmt: skip
     figura(
         "fig_pipeline_progressivo_pxp", figura_pipeline(pipeline),
-        f"Pipeline progressivo sobre {nome_metodo(gate)}: fração resolvida e precisão do gate",
+        f"Pipeline progressivo sobre {nome_metodo(gate)}: fração resolvida e precisão do filtro",
         "fig:pipeline-progressivo-pxp",
     )  # fmt: skip
 

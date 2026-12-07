@@ -502,7 +502,7 @@ def test_ablacao_so_aparece_com_variante_registrada_e_predicoes(tmp_path):
     ablacao = pd.read_csv(tmp_path / "resultados/metricas/avaliacao_pxp_ablacao.csv")
     assert set(ablacao["variante"]) == {"sem_tail"} and len(ablacao) == 2
     tex = (tmp_path / "latex/tcc_artigo/tabelas/tab_ablacao_pxp.tex").read_text()
-    assert "sem tail" in tex
+    assert "sem os dados da TAIL" in tex
 
 
 def test_ablacao_com_uma_variante_presente_e_outra_ausente(tmp_path, monkeypatch):
