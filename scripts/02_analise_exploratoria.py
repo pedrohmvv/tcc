@@ -26,7 +26,7 @@ Saídas:
     resultados/metricas/taxonomia_ruido.csv              (tarefa 1.1.2)
     resultados/metricas/distribuicao_match_score.csv     (tarefa 1.1.3, ADR-0010)
     resultados/metricas/{comprimento_descricoes,ngramas,vocabulario,jaccard_lojas,
-                         inversoes_ordem,formas_unidade,exemplos_ruido,
+                         inversoes_ordem,formas_unidade,unidade_estruturada,exemplos_ruido,
                          candidatos_heterogeneidade}.csv (EDA textual)
     latex/tcc_artigo/tabelas/tab_*.tex  e  latex/tcc_artigo/figuras/fig_*.{png,tex}
     resultados/figuras/distribuicao_source.png           (tarefa 1.1.5)
@@ -102,6 +102,9 @@ def extrair_estado(location: str) -> str:
 # amostra real da base (ver diário de pesquisa).
 
 _UNIDADE_COLADA_RE = re.compile(r"\d(?:ml|gr|kg|un|g|l)\b", re.IGNORECASE)
+# Quantidade seguida de unidade, com ou sem espaço (definição do notebook 02_eda, §4.3): mais larga
+# que `_UNIDADE_COLADA_RE`, que exige a unidade colada ao número.
+_UNIDADE_NO_TEXTO_RE = re.compile(r"\d\s?(?:ml|gr|kg|und|un|lt|g|l)\b", re.IGNORECASE)
 _CARACTERES_ACENTUADOS = set("áàâãéèêíìóòôõúùçÁÀÂÃÉÈÊÍÌÓÒÔÕÚÙÇ")
 _ABREVIATURA_RE = re.compile(r"\b[A-Za-z]{1,3}/|\b[A-Za-z]{2,}\.")
 
@@ -1050,6 +1053,26 @@ def gerar_tabela_heterogeneidade_tex(exemplos: list[dict[str, str]], caminho: Pa
     caminho.write_text(conteudo, encoding="utf-8")
 
 
+def medir_unidade_estruturada(df_produtos: pd.DataFrame) -> dict[str, float | int]:
+    """Ausência da unidade estruturada (`und_med`) e quanto dela se recupera pelo texto.
+
+    Devolve o total de registros, quantos não têm `und_med`, a fração disso na base e, entre os
+    ausentes, a fração cuja descrição traz quantidade com unidade (com ou sem espaço).
+    """
+    ausente = df_produtos["und_med"].isna()
+    no_texto = df_produtos["description"].map(lambda d: bool(_UNIDADE_NO_TEXTO_RE.search(d)))
+    n_ausentes = int(ausente.sum())
+    return {
+        "n_registros": len(df_produtos),
+        "n_sem_und_med": n_ausentes,
+        "fracao_sem_und_med": n_ausentes / len(df_produtos),
+        "n_sem_und_med_com_unidade_no_texto": int((ausente & no_texto).sum()),
+        "fracao_unidade_no_texto_entre_ausentes": (
+            float((ausente & no_texto).sum() / n_ausentes) if n_ausentes else 0.0
+        ),
+    }
+
+
 def caracterizar_ruido_pdv(df_produtos: pd.DataFrame) -> RuidoPDV:
     """Conta, por dimensão de ruído, quantas descrições brutas exibem o padrão."""
     descricoes = df_produtos["description"]
@@ -1260,6 +1283,7 @@ def estatisticas_descritivas(
     inversoes_ordem = detectar_inversoes_de_ordem(df_produtos)
     formas_unidade = contar_formas_de_unidade(df_produtos)
     exemplos_ruido = selecionar_exemplos_ruido(df_produtos)
+    unidade_estruturada = medir_unidade_estruturada(df_produtos)
 
     diretorio_saida.mkdir(parents=True, exist_ok=True)
     _salvar_contagens_escalares(contagens, diretorio_saida / "estatisticas_descritivas.csv")
@@ -1275,6 +1299,9 @@ def estatisticas_descritivas(
     _salvar_inversoes_ordem(inversoes_ordem, diretorio_saida / "inversoes_ordem.csv")
     pd.DataFrame(formas_unidade).to_csv(diretorio_saida / "formas_unidade.csv", index=False)
     pd.DataFrame(exemplos_ruido).to_csv(diretorio_saida / "exemplos_ruido.csv", index=False)
+    pd.DataFrame([unidade_estruturada]).to_csv(
+        diretorio_saida / "unidade_estruturada.csv", index=False
+    )
     amostra_candidatos_sku.to_csv(diretorio_saida / "candidatos_heterogeneidade.csv", index=False)
 
     diretorio_latex_tabelas.mkdir(parents=True, exist_ok=True)

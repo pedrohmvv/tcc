@@ -51,7 +51,7 @@ def produtos_brutos_exemplo() -> pd.DataFrame:
 @pytest.fixture
 def produtos_brutos_variados_exemplo() -> pd.DataFrame:
     """Amostra com múltiplas fontes/estados, para testar distribuições (spec 001, tarefa 1.1.1)."""
-    return pd.DataFrame(
+    produtos = pd.DataFrame(
         [
             {
                 "product_id": 1,
@@ -95,6 +95,9 @@ def produtos_brutos_variados_exemplo() -> pd.DataFrame:
             },
         ]
     )
+    # Schema da base real: a unidade estruturada (`und_med`) existe e falta em parte dos registros.
+    produtos["und_med"] = [None if i % 2 else "L" for i in range(len(produtos))]
+    return produtos
 
 
 @pytest.fixture

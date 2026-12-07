@@ -113,3 +113,27 @@ class TestTemAbreviatura:
 
     def test_nao_detecta_descricao_sem_abreviatura(self) -> None:
         assert eda.tem_abreviatura("Coco Ralado Menina 100g") is False
+
+
+class TestMedirUnidadeEstruturada:
+    def test_conta_ausentes_e_recuperaveis_pelo_texto(self) -> None:
+        import pandas as pd
+
+        df = pd.DataFrame(
+            {
+                "und_med": ["g", None, None, None, "ml"],
+                "description": ["ARROZ 5KG", "LEITE 1 L", "OVO C 15", "BIFE", "SUCO 200ML"],
+            }
+        )
+        r = eda.medir_unidade_estruturada(df)
+        assert r["n_registros"] == 5
+        assert r["n_sem_und_med"] == 3
+        assert r["fracao_sem_und_med"] == pytest.approx(3 / 5)
+        assert r["n_sem_und_med_com_unidade_no_texto"] == 1  # "LEITE 1 L", com espaço
+        assert r["fracao_unidade_no_texto_entre_ausentes"] == pytest.approx(1 / 3)
+
+    def test_sem_ausentes_nao_divide_por_zero(self) -> None:
+        import pandas as pd
+
+        df = pd.DataFrame({"und_med": ["g"], "description": ["ARROZ 5KG"]})
+        assert eda.medir_unidade_estruturada(df)["fracao_unidade_no_texto_entre_ausentes"] == 0.0
