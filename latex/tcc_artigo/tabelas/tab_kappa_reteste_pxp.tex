@@ -1,0 +1,17 @@
+% Gerado automaticamente por scripts/06_avaliacao_exportacao.py — não editar à mão.
+% Insumos: congelamento_avaliacao.json 44f8e5a01e38; avaliacao.yaml 0e1cda2cbc37; exportacao_resultados.yaml 0b73facd981b; cross_encoder_lora registro 3385146156ae hash_config a4f65b61b6d6; llama_zero_shot registro 13b6c891c1e0 hash_config 5f3a197c571d; gpt_6_luna registro 2c5b2d9c0c4b hash_config 396d375f8718; tfidf hash_config 0e1cda2cbc37; bm25 hash_config 0e1cda2cbc37; levenshtein hash_config 0e1cda2cbc37; jaccard hash_config 0e1cda2cbc37
+\begin{table}[htbp]
+\centering
+\caption{Concordância intra-anotador do reteste (Cohen's Kappa), por tipo de par}
+\label{tab:kappa-reteste-pxp}
+\footnotesize
+\begin{tabular}{lrrrrrrr}
+\toprule
+Tipo de par & $\kappa_3$ & $\kappa_2$ & Conc. 3 & Conc. 2 & $n_3$ & $n_2$ & Horas \\
+\midrule
+produto produto & 0,812 & 0,896 & 89,3\% & 94,8\% & 150 & 134 & 0,7 \\
+\bottomrule
+\end{tabular}
+\vspace{2mm}
+\fonte{Elaborado pelo autor. Índice 3: três classes (\textit{match}, \textit{nao\_match}, \textit{incerto}); índice 2: binário, sem os \textit{incerto}; horas entre as duas passagens. Reteste feito em intervalo muito inferior aos sete dias planejados (desvio declarado, ADR-0016): mede sobretudo a consistência de curto prazo, um limite superior}
+\end{table}

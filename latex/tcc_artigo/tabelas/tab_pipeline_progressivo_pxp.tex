@@ -1,0 +1,47 @@
+% Gerado automaticamente por scripts/06_avaliacao_exportacao.py — não editar à mão.
+% Insumos: congelamento_avaliacao.json 44f8e5a01e38; avaliacao.yaml 0e1cda2cbc37; exportacao_resultados.yaml 0b73facd981b; cross_encoder_lora registro 3385146156ae hash_config a4f65b61b6d6; llama_zero_shot registro 13b6c891c1e0 hash_config 5f3a197c571d; gpt_6_luna registro 2c5b2d9c0c4b hash_config 396d375f8718; tfidf hash_config 0e1cda2cbc37; bm25 hash_config 0e1cda2cbc37; levenshtein hash_config 0e1cda2cbc37; jaccard hash_config 0e1cda2cbc37
+\begin{table}[htbp]
+\centering
+\caption{Pipeline progressivo sobre TF-IDF: pares resolvidos sem o SLM}
+\label{tab:pipeline-progressivo-pxp-gate}
+\footnotesize
+\begin{tabular}{lrrl}
+\toprule
+Limiar do gate & Resolvidos & Fração resolvida & Precisão do gate [IC] \\
+\midrule
+\multicolumn{4}{l}{\textit{com adjudicação}} \\
+0,50 & 223 de 290 & 13,9\% & 0,193 [0,139; 0,274] \\
+0,70 & 203 de 290 & 4,1\% & 0,528 [0,449; 0,609] \\
+0,90 & 109 de 290 & 0,8\% & 0,929 [0,882; 0,969] \\
+\multicolumn{4}{l}{\textit{sem adjudicação}} \\
+0,50 & 215 de 281 & 13,9\% & 0,196 [0,142; 0,280] \\
+0,70 & 195 de 281 & 4,1\% & 0,539 [0,457; 0,623] \\
+0,90 & 105 de 281 & 0,8\% & 0,951 [0,910; 0,984] \\
+\bottomrule
+\end{tabular}
+\vspace{2mm}
+\fonte{Elaborado pelo autor. Pares com score do gate acima do limiar são aceitos como \textit{match} sem o SLM (dígito divergente vai sempre ao SLM); grade fixa, sem ponto escolhido no teste. Estimativas ponderadas pelos estratos; IC bootstrap percentil de 95\% (10.000 réplicas, semente 42). A fração resolvida é a fração de chamadas ao SLM evitadas}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Pipeline progressivo: F1 do pipeline combinado contra o SLM sozinho}
+\label{tab:pipeline-progressivo-pxp-f1}
+\footnotesize
+\begin{tabular}{llrl}
+\toprule
+Limiar do gate & F1 do pipeline [IC] & F1 do SLM & $\Delta$F1 [IC] \\
+\midrule
+\multicolumn{4}{l}{\textit{com adjudicação}} \\
+0,50 & 0,323 [0,244; 0,430] & 0,846 & $-$0,523 [$-$0,660; $-$0,376] \\
+0,70 & 0,687 [0,552; 0,796] & 0,846 & $-$0,160 [$-$0,257; $-$0,087] \\
+0,90 & 0,845 [0,680; 0,955] & 0,846 & $-$0,001 [$-$0,007; 0,005] \\
+\multicolumn{4}{l}{\textit{sem adjudicação}} \\
+0,50 & 0,327 [0,248; 0,437] & 0,845 & $-$0,518 [$-$0,655; $-$0,371] \\
+0,70 & 0,694 [0,558; 0,803] & 0,845 & $-$0,151 [$-$0,247; $-$0,078] \\
+0,90 & 0,847 [0,684; 0,957] & 0,845 & 0,002 [$-$0,003; 0,008] \\
+\bottomrule
+\end{tabular}
+\vspace{2mm}
+\fonte{Elaborado pelo autor. Pares com score do gate acima do limiar são aceitos como \textit{match} sem o SLM (dígito divergente vai sempre ao SLM); grade fixa, sem ponto escolhido no teste. Estimativas ponderadas pelos estratos; IC bootstrap percentil de 95\% (10.000 réplicas, semente 42)}
+\end{table}
