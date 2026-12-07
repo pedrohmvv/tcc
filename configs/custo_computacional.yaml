@@ -38,19 +38,23 @@ luna:
 #   - id: ...
 #     rotulo: "..."
 #     valor_usd: 0.0
+#     origem: "rótulo curto da célula de origem (opcional; sem ele vale a fonte)"
 #     fonte: "https://..."
 #     acessado_em: 2026-12-07
 # Os dois valores abaixo são o preço de LISTA da API da OpenAI (nível Standard, contexto curto), lido
-# na página oficial; o deployment usado é Azure e o faturamento real pode diferir. O 1,10/6,60 antigo
+# na página oficial (a URL vai na nota de fonte da tabela, o rótulo curto na célula); o deployment
+# usado é Azure e o faturamento real pode diferir. O 1,10/6,60 antigo
 # não consta na página e não entra (docs/fichas_referencias_2026-12-07.md).
 precos:
   - id: luna_entrada
     rotulo: "gpt-6-luna, entrada (por 1 milhão de tokens)"
     valor_usd: 0.10
-    fonte: "preço de lista da API da OpenAI (Standard); o faturamento real do Azure pode diferir; developers.openai.com/pt-BR/api/docs/pricing"
+    origem: "preço de lista da OpenAI (Standard); o Azure pode diferir"
+    fonte: "https://developers.openai.com/pt-BR/api/docs/pricing"
     acessado_em: 2026-12-07
   - id: luna_saida
     rotulo: "gpt-6-luna, saída (por 1 milhão de tokens)"
     valor_usd: 0.50
-    fonte: "preço de lista da API da OpenAI (Standard); o faturamento real do Azure pode diferir; developers.openai.com/pt-BR/api/docs/pricing"
+    origem: "preço de lista da OpenAI (Standard); o Azure pode diferir"
+    fonte: "https://developers.openai.com/pt-BR/api/docs/pricing"
     acessado_em: 2026-12-07

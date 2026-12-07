@@ -292,6 +292,15 @@ def _minutos(registro: Mapping[str, Any]) -> float:
     return (instante("terminou_em") - instante("enviado_em")).total_seconds() / 60
 
 
+def _fonte_custo(validos: list[dict[str, Any]]) -> str:
+    """Nota de fonte da tabela de custo; leva as URLs dos preços (a célula é estreita)."""
+    nota = "Elaborado pelo autor a partir dos registros de execução e de importação"
+    urls = sorted({p["fonte"] for p in validos if str(p["fonte"]).startswith("http")})
+    if urls:
+        nota += ". Preços: " + "; ".join(f"\\url{{{u}}}" for u in urls)
+    return nota
+
+
 def tabela_custo_tex(cfg: Mapping[str, Any], raiz: Path) -> str:
     """Tabela de custo: tempo na plataforma, tokens do Luna e (só com fonte) preços em dólar."""
     f = _f06()
@@ -321,7 +330,8 @@ def tabela_custo_tex(cfg: Mapping[str, Any], raiz: Path) -> str:
     if validos:
         corpo += ["\\midrule", "\\multicolumn{3}{l}{\\textit{Preços de referência (US\\$)}} \\\\"]
         for p in validos:
-            origem = f"{f.escapar_latex(p['fonte'])}, acesso em {p['acessado_em']:%d/%m/%Y}"
+            rotulo_origem = f.escapar_latex(str(p.get("origem") or p["fonte"]))
+            origem = f"{rotulo_origem}, acesso em {p['acessado_em']:%d/%m/%Y}"
             corpo.append(
                 f"{f.escapar_latex(p['rotulo'])} & {f.fmt_num(p['valor_usd'], 2)} & {origem} \\\\"
             )
@@ -331,7 +341,7 @@ def tabela_custo_tex(cfg: Mapping[str, Any], raiz: Path) -> str:
         alinhamento=f"lr>{{{celula_origem}}}p{{4.2cm}}",
         cabecalho=["Item", "Valor", "Origem"],
         corpo=corpo,
-        fonte="Elaborado pelo autor a partir dos registros de execução e de importação",
+        fonte=_fonte_custo(validos),
         proveniencia=f"Fonte: {CONFIG_CUSTO} e os registros nele indicados.",
     )
 
