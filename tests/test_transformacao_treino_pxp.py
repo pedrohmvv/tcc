@@ -112,6 +112,12 @@ def b2(treino, pares_b2) -> pd.DataFrame:
     return construcao.ingerir_anotacao_b2(planilha, pares_b2, treino)
 
 
+@pytest.fixture
+def b2_unico(b2) -> pd.DataFrame:
+    """A B2 como o treino a recebe: um par por par de textos (a fixture repete texto)."""
+    return construcao.deduplicar_b2_por_texto(b2)
+
+
 def _pares_tail(n: int = 3) -> pd.DataFrame:
     linhas = []
     for i in range(n):
@@ -143,8 +149,8 @@ def tail() -> pd.DataFrame:
 
 
 @pytest.fixture
-def completo(treino, auto, b2, tail) -> pd.DataFrame:
-    return construcao.montar_treino_pxp(treino, auto, b2, tail)
+def completo(treino, auto, b2_unico, tail) -> pd.DataFrame:
+    return construcao.montar_treino_pxp(treino, auto, b2_unico, tail)
 
 
 # ── ingerir_anotacao_b2 ──────────────────────────────────────────────────────
@@ -214,12 +220,12 @@ def test_ingestao_com_par_fora_do_treino_levanta_erro_com_o_id(treino, pares_b2)
 # ── montar_treino_pxp ────────────────────────────────────────────────────────
 
 
-def test_montagem_junta_as_tres_fontes_com_as_origens_esperadas(completo, auto, b2, tail):
+def test_montagem_junta_as_tres_fontes_com_as_origens_esperadas(completo, auto, b2_unico, tail):
     contagem = completo["origem"].value_counts().to_dict()
 
     assert list(completo.columns) == COLUNAS_PARES
-    assert len(completo) == len(auto) + len(b2) + len(tail)
-    assert contagem["autor_b2"] == 5 and contagem["tail_variante"] == 3
+    assert len(completo) == len(auto) + len(b2_unico) + len(tail)
+    assert contagem["autor_b2"] == 4 and contagem["tail_variante"] == 3
     assert contagem["neg_tamanho"] == 4 and contagem["pos_unidade"] == 4
     assert completo["id_par"].is_unique
     assert set(completo["rotulo"]) == {"match", "nao_match"}
@@ -233,12 +239,12 @@ def test_montagem_sem_b2_nem_tail_so_tem_a_parte_a(treino, auto):
 
 
 def test_montagem_sai_em_ordem_deterministica_e_nao_depende_da_ordem_das_fontes(
-    treino, auto, b2, tail, completo
+    treino, auto, b2_unico, tail, completo
 ):
     de_novo = construcao.montar_treino_pxp(
         treino,
         auto.sample(frac=1, random_state=1).reset_index(drop=True),
-        b2.sample(frac=1, random_state=2).reset_index(drop=True),
+        b2_unico.sample(frac=1, random_state=2).reset_index(drop=True),
         tail.sample(frac=1, random_state=3).reset_index(drop=True),
     )
 

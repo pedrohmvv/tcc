@@ -264,3 +264,82 @@ def fontes_tail_exemplo() -> dict[str, pd.DataFrame]:
         "octaprice": pd.DataFrame({"product_url": urls}),
         "benchmark": benchmark,
     }
+
+
+@pytest.fixture
+def particoes_05() -> dict[str, pd.DataFrame]:
+    """Partições p×p mínimas e sem vazamento, para os testes do script 05 (exportar e importar).
+
+    Há um `id_par` só de dígitos com zero à esquerda (o casamento por texto não pode perdê-lo),
+    produtos sintéticos (`sint_`) e da TAIL (`tail_`) no treino, e a TAIL com três pares.
+    """
+
+    def pares(linhas: list[tuple]) -> pd.DataFrame:
+        return pd.DataFrame(
+            linhas,
+            columns=["id_par", "id_a", "id_b", "descricao_a", "descricao_b", "origem", "rotulo"],
+        )
+
+    treino = pares(
+        [
+            ("aa0000000001", "p_t1", "p_t2", "ARROZ TIO JOAO 1KG", "ARROZ T JOAO 1 KG",
+             "autor_b2", "match"),
+            ("aa0000000002", "p_t1", "p_t3", "ARROZ TIO JOAO 1KG", "ARROZ TIO JOAO 5KG",
+             "neg_tamanho", "nao_match"),
+            ("000000000007", "p_t4", "sint_p_t4_x", "FEIJAO CARIOCA 1KG", "FEIJAO CARIOCA 1 KG",
+             "pos_unidade", "match"),
+            ("bb0000000004", "tail_a1", "tail_b1", "Tenis Nike Air", "Tenis Nike Air Max",
+             "tail_variante", "match"),
+            ("bb0000000005", "tail_a2", "tail_b3", "Relogio Casio", "Geladeira Brastemp",
+             "tail_negativo", "nao_match"),
+        ]
+    )  # fmt: skip
+    validacao = pares(
+        [
+            ("cc0000000001", "p_v1", "p_v2", "LEITE PIRACANJUBA 1L", "LEITE PIRAC INTEGRAL 1 L",
+             "amostra_cega", "match"),
+            ("cc0000000002", "p_v1", "p_v3", "LEITE PIRACANJUBA 1L", "LEITE ITALAC 1L",
+             "amostra_cega", "nao_match"),
+            ("cc0000000003", "p_v4", "p_v5", "SUCO TIAL 1L", "SUCO TIAL 200ML",
+             "amostra_cega", "nao_match"),
+        ]
+    )  # fmt: skip
+    teste = pares(
+        [
+            ("dd0000000001", "p_e1", "p_e2", "CAFE PILAO 500G", "CAFE PILAO TRADICIONAL 500 G",
+             "amostra_cega", "match"),
+            ("dd0000000002", "p_e3", "p_e4", "OLEO SOYA 900ML", "OLEO LIZA 900ML",
+             "amostra_cega", "nao_match"),
+        ]
+    ).assign(fonte_rotulo="autor", estrato="x", prob_inclusao=0.5)  # fmt: skip
+    produtos = {
+        "treino": ["p_t1", "p_t2", "p_t3", "p_t4"],
+        "validacao": ["p_v1", "p_v2", "p_v3", "p_v4", "p_v5"],
+        "teste": ["p_e1", "p_e2", "p_e3", "p_e4"],
+    }
+    componentes = pd.DataFrame(
+        [(p, i, nome) for i, (nome, ps) in enumerate(produtos.items()) for p in ps],
+        columns=["id_produto", "componente", "particao"],
+    )
+    tail = pd.DataFrame(
+        {
+            "id_par": [f"tail_{i:05d}" for i in range(3)],
+            "descricao_a": ["Camiseta Azul Algodao", "Caneca Branca 300ml", "Fone Bluetooth Pro"],
+            "descricao_b": [
+                "Camiseta Azul Algodao P",
+                "Caneca Preta 300ml",
+                "Fone Bluetooth Pro 2",
+            ],
+        }
+    )
+    vi = validacao[["id_par", "id_a", "id_b", "descricao_a", "descricao_b"]].iloc[:2].assign(
+        y_true=[True, False], score_tfidf=[0.9, 0.6], estrato=["alto", "baixo"], peso=[2.0, 5.0]
+    )  # fmt: skip
+    return {
+        "treino": treino,
+        "validacao": validacao,
+        "teste": teste,
+        "componentes": componentes,
+        "tail": tail,
+        "validacao_inferencia": vi,
+    }

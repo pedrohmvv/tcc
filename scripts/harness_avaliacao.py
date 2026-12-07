@@ -384,6 +384,8 @@ METODOS_VALIDOS = (
     "jaccard",
     "embeddings_genericos",
     "llama_zero_shot",
+    # Descongelamento pontual de 2026-11-25 (ADR-0019 item 7): só este nome foi acrescentado.
+    "cross_encoder_lora",
 )
 _CHAVES_CONFIG = ("seed", "n_boot", "nivel", "metodos")
 

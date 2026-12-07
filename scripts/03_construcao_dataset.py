@@ -81,6 +81,7 @@ import yaml
 from rank_bm25 import BM25Okapi
 from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
+from scipy.stats import binomtest
 from sklearn.feature_extraction.text import TfidfVectorizer
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
@@ -93,6 +94,7 @@ CONFIG_BLOCAGEM = Path("configs/blocagem.yaml")
 CONFIG_BLOCAGEM_PXP = Path("configs/blocagem_pxp.yaml")
 CONFIG_PARES_TREINO_PXP = Path("configs/pares_treino_pxp.yaml")
 CONFIG_PARES_TAIL_PXP = Path("configs/pares_tail_pxp.yaml")
+CONFIG_AUDITORIA_PARTE_A_PXP = Path("configs/auditoria_parte_a_pxp.yaml")
 DADOS_BRUTOS_TAIL = Path("dados/brutos/tail")
 
 METODOS = ("tfidf", "bm25")
@@ -2293,6 +2295,132 @@ def gerar_planilha_b2_pxp(
     return caminho
 
 
+# ── Pares repetidos da B2 e planilha restante (spec 001, design-treino-pxp §8; ADR-0015) ─────
+# Lojas diferentes vendem o mesmo texto: pares com ids diferentes repetem o MESMO par de textos
+# (549 dos 3.974 na base real, medido em 2026-11-20). O treino fica com um par por par de textos;
+# a planilha restante poupa o autor de anotar de novo o que ele já decidiu ou o que se repete.
+
+ARQUIVO_PLANILHA_B2_RESTANTE_PXP = "anotacoes_treino_b2_pxp_restante.csv"
+COLUNAS_ANOTACAO_PXP = ("rotulo", "observacao", "timestamp_anotacao")
+
+
+def chave_texto_par(descricao_a: str, descricao_b: str) -> tuple[str, str]:
+    """Chave estrita de um par de textos: caixa e espaços normalizados, ordem dos lados ignorada.
+
+    Estrita de propósito: acento e pontuação contam (`café` ≠ `cafe`, `1,5l` ≠ `15l`), então só
+    se juntam pares cujo texto é, na prática, o mesmo.
+    """
+    lado_a, lado_b = sorted(" ".join(str(d).lower().split()) for d in (descricao_a, descricao_b))
+    return lado_a, lado_b
+
+
+def _chaves_texto(planilha: pd.DataFrame) -> pd.Series:
+    return pd.Series(
+        [
+            chave_texto_par(a, b)
+            for a, b in zip(planilha["descricao_a"], planilha["descricao_b"], strict=True)
+        ],
+        index=planilha.index,
+        dtype=object,
+    )
+
+
+def montar_planilha_b2_restante(planilha: pd.DataFrame) -> pd.DataFrame:
+    """Planilha derivada só com o que o autor ainda precisa anotar, sem repetir texto.
+
+    Leva os pendentes cujo par de textos nem o autor já decidiu (`match`, `nao_match` ou
+    `incerto`) nem outro pendente já cobre; entre pendentes repetidos fica o primeiro da ordem da
+    planilha (que é embaralhada com seed). Mantém colunas, ordem e `origem`. Não altera a entrada.
+    `ValueError` se não sobrar nada a anotar.
+    """
+    rotulo = planilha["rotulo"].map(_entrada)
+    chaves = _chaves_texto(planilha)
+    decididas = set(chaves[rotulo != ""])
+    candidatas = planilha[(rotulo == "") & ~chaves.map(lambda k: k in decididas)]
+    restante = candidatas[~chaves[candidatas.index].duplicated()]
+    if restante.empty:
+        raise ValueError("nada a anotar: todo pendente repete um texto já decidido ou anotado")
+    return restante.reset_index(drop=True)
+
+
+def consolidar_planilhas_b2(original: pd.DataFrame, restante: pd.DataFrame) -> pd.DataFrame:
+    """Planilha efetiva da B2: a original com as anotações da restante preenchidas.
+
+    A original tem todos os pares congelados, então a efetiva continua casando com eles. A
+    restante só preenche o que a original deixou vazio; o mesmo rótulo nas duas é aceito, rótulos
+    diferentes, par ausente da original ou `id_par` repetido na restante levantam `ValueError`
+    com os ids. Não altera nenhuma das duas.
+    """
+    repetidos = sorted(set(restante.loc[restante["id_par"].duplicated(), "id_par"]))
+    if repetidos:
+        raise ValueError(f"id_par duplicado na planilha restante: {repetidos[:10]}")
+    fora = sorted(set(restante["id_par"]) - set(original["id_par"]))
+    if fora:
+        raise ValueError(f"pares da restante que não estão na original: {fora[:10]}")
+    efetiva = original.copy().reset_index(drop=True)
+    posicao = {id_par: i for i, id_par in enumerate(efetiva["id_par"])}
+    conflitos: list[str] = []
+    for linha in restante.itertuples(index=False):
+        novo = _entrada(linha.rotulo)
+        if novo == "":
+            continue
+        i = posicao[linha.id_par]
+        atual = _entrada(efetiva.at[i, "rotulo"])
+        if atual == "":
+            for coluna in COLUNAS_ANOTACAO_PXP:
+                efetiva.at[i, coluna] = getattr(linha, coluna)
+        elif atual != novo:
+            conflitos.append(linha.id_par)
+    if conflitos:
+        raise ValueError(f"rótulos diferentes na original e na restante: {sorted(conflitos)[:10]}")
+    return efetiva
+
+
+def gerar_planilha_b2_restante_pxp(diretorio_processados: Path = DADOS_PROCESSADOS) -> Path:
+    """Gera `anotacoes_treino_b2_pxp_restante.csv` a partir da planilha do B2, uma única vez.
+
+    Só lê a original (nunca a reescreve) e grava a restante com `gravar_planilha_teste_pxp`, que
+    não sobrescreve. Se a restante já existe, só valida a forma da consolidação contra os pares
+    congelados e registra o progresso. Sem a original ou sem os pares congelados, falha sem gravar.
+    """
+    original_csv = diretorio_processados / ARQUIVO_PLANILHA_B2_PXP
+    pares_csv = diretorio_processados / ARQUIVO_PARES_B2_PXP
+    destino = diretorio_processados / ARQUIVO_PLANILHA_B2_RESTANTE_PXP
+    for arquivo in (original_csv, pares_csv):
+        if not arquivo.exists():
+            raise FileNotFoundError(
+                f"{arquivo} não existe: gere a planilha do B2 antes da restante"
+            )
+    original = pd.read_csv(original_csv, sep=";", dtype=str, keep_default_na=False)
+    pares = pd.read_csv(pares_csv, dtype={"id_a": str, "id_b": str})
+    if destino.exists():
+        restante = pd.read_csv(destino, sep=";", dtype=str, keep_default_na=False)
+        validar_anotacao_b2(consolidar_planilhas_b2(original, restante), pares)
+        anotados = int((restante["rotulo"].map(_entrada) != "").sum())
+        logger.info(
+            "Planilha restante do B2 já existe (%s): %d de %d pares anotados; não reescrita.",
+            destino,
+            anotados,
+            len(restante),
+        )
+        return destino
+    validar_anotacao_b2(original, pares)
+    restante = montar_planilha_b2_restante(original)
+    pendentes = int((original["rotulo"].map(_entrada) == "").sum())
+    caminho = gravar_planilha_teste_pxp(
+        restante, diretorio_processados, ARQUIVO_PLANILHA_B2_RESTANTE_PXP
+    )
+    logger.info(
+        "Planilha restante do B2 (%d pares) gravada em %s: dos %d pendentes da original, %d "
+        "repetem texto já decidido ou outro pendente e ficam fora.",
+        len(restante),
+        caminho,
+        pendentes,
+        pendentes - len(restante),
+    )
+    return caminho
+
+
 # ── Partição por componente conexo (T11; design-1b C9 e C10; CA-1b-06) ──────────────────────
 
 PARTICOES = ("treino", "validacao", "teste")
@@ -3285,6 +3413,30 @@ ARQUIVO_RESUMO_TREINO_PXP = "treino_pxp_resumo.csv"
 _ORIGENS_DA_PARTE_A = (ORIGEM_NEGATIVO_TAMANHO, *ORIGENS_POSITIVAS)
 
 
+def deduplicar_b2_por_texto(pares: pd.DataFrame) -> pd.DataFrame:
+    """Um par por par de textos (`chave_texto_par`) entre os pares da B2, para o treino.
+
+    Fica o de menor `id_par`, então a escolha não depende da ordem das linhas. Se os pares que
+    repetem o texto têm rótulos diferentes, levanta `ValueError` com os `id_par` do grupo em vez
+    de escolher um. Devolve as colunas do contrato do treino, ordenado por (`id_a`, `id_b`).
+    """
+    if pares.empty:
+        return pares.copy()
+    chaves = _chaves_texto(pares)
+    divergentes = []
+    for _, indices in chaves.groupby(chaves).groups.items():
+        grupo = pares.loc[indices]
+        if len(grupo) > 1 and grupo["rotulo"].nunique() > 1:
+            divergentes.extend(grupo["id_par"])
+    if divergentes:
+        raise ValueError(
+            f"B2 com o mesmo par de textos e rótulos diferentes: {sorted(divergentes)[:10]}"
+        )
+    ordenados = pares.sort_values("id_par")
+    unicos = ordenados[~_chaves_texto(ordenados).duplicated()]
+    return unicos.sort_values(["id_a", "id_b"]).reset_index(drop=True)
+
+
 def ingerir_anotacao_b2(
     planilha: pd.DataFrame, pares_b2: pd.DataFrame, produtos_treino: pd.DataFrame
 ) -> pd.DataFrame:
@@ -3394,6 +3546,13 @@ def verificar_treino_pxp(
     fora = sorted((set(b2["id_a"]) | set(b2["id_b"])) - ids)
     if fora:
         raise AssertionError(f"B2 com ids fora dos produtos de treino: {fora[:10]}")
+    if len(b2):
+        repetidos_b2 = _chaves_texto(b2).duplicated(keep=False)
+        if repetidos_b2.any():
+            raise AssertionError(
+                f"B2 com par de textos repetido (deduplique antes): "
+                f"{sorted(b2.loc[repetidos_b2, 'id_par'])[:10]}"
+            )
     for linha in b2.itertuples(index=False):
         tamanho_a, tamanho_b = (
             tokens_numericos(linha.descricao_a),
@@ -3422,6 +3581,280 @@ def verificar_treino_pxp(
                 )
             if linha.descricao_a == linha.descricao_b:
                 raise AssertionError(f"positivo da TAIL idêntico ao original: {linha.id_par}")
+
+
+# ── Auditoria humana da parte A (ADR-0015; design-treino-pxp §5 e §6) ─────────────────────────
+# Os rótulos da parte A são certos por construção (positivos) e pelo tamanho (negativos), mas
+# nenhuma pessoa os conferiu. A auditoria sorteia pares, entrega-os embaralhados e às cegas na
+# planilha do anotador e guarda a chave num arquivo separado.
+
+ARQUIVO_PLANILHA_AUDITORIA_PARTE_A_PXP = "anotacoes_auditoria_parte_a_pxp.csv"
+ARQUIVO_CHAVE_AUDITORIA_PARTE_A_PXP = "auditoria_parte_a_pxp_chave.csv"
+ORIGEM_AUDITORIA_PARTE_A = "auditoria_parte_a"
+COLUNAS_CHAVE_AUDITORIA_PARTE_A = ["id_par", "origem", "rotulo_auto", "lado_perturbado"]
+
+
+def carregar_config_auditoria_parte_a_pxp(
+    caminho: Path = CONFIG_AUDITORIA_PARTE_A_PXP,
+) -> dict[str, int]:
+    """Lê e valida `seed`, `n_por_tipo` e `n_negativos`; `ValueError` nomeia a chave inválida."""
+    bruto = yaml.safe_load(Path(caminho).read_text(encoding="utf-8"))
+    if not isinstance(bruto, dict):
+        raise ValueError(f"{caminho} deve ser um mapa YAML")
+    cfg: dict[str, int] = {}
+    for chave, minimo in (("seed", None), ("n_por_tipo", 1), ("n_negativos", 1)):
+        valor = bruto.get(chave)
+        if isinstance(valor, bool) or not isinstance(valor, int):
+            raise ValueError(f"{chave} ausente ou não inteiro em {caminho}: {valor!r}")
+        if minimo is not None and valor < minimo:
+            raise ValueError(f"{chave} deve ser >= {minimo} em {caminho}: {valor}")
+        cfg[chave] = valor
+    return cfg
+
+
+def montar_auditoria_parte_a(
+    auto: pd.DataFrame, n_por_tipo: int, n_negativos: int, seed: int
+) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Planilha às cegas e chave da auditoria da parte A.
+
+    Sorteia `n_por_tipo` positivos de cada `pos_*` e `n_negativos` `neg_tamanho` (a TAIL e
+    qualquer outra origem são ignoradas), a partir de uma ordem canônica por `id_par`, então o
+    resultado não depende da ordem das linhas de entrada. Nos positivos o lado perturbado é
+    sorteado, para o texto original não ficar sempre em A. A planilha sai embaralhada, sem
+    rótulo, com `origem` neutra e ids neutros (hash do texto: nenhum `sint_`); a chave traz a
+    origem real, o rótulo automático e o lado perturbado (vazio nos negativos).
+    `ValueError` se algum `n` não for positivo ou faltar par de alguma origem.
+    """
+    if n_por_tipo < 1:
+        raise ValueError(f"n_por_tipo deve ser >= 1: {n_por_tipo}")
+    if n_negativos < 1:
+        raise ValueError(f"n_negativos deve ser >= 1: {n_negativos}")
+    rng = np.random.default_rng(seed)
+    base = auto.sort_values("id_par").reset_index(drop=True)
+    escolhidos = []
+    for origem, n in (
+        *[(o, n_por_tipo) for o in ORIGENS_POSITIVAS],
+        (ORIGEM_NEGATIVO_TAMANHO, n_negativos),
+    ):
+        candidatos = base[base["origem"] == origem]
+        if len(candidatos) < n:
+            raise ValueError(f"{origem}: pedidos {n}, disponíveis {len(candidatos)}")
+        escolhidos.append(candidatos.iloc[np.sort(rng.choice(len(candidatos), n, replace=False))])
+    sorteados = pd.concat(escolhidos).reset_index(drop=True)
+    sorteados = sorteados.iloc[rng.permutation(len(sorteados))].reset_index(drop=True)
+
+    positivo = sorteados["origem"].isin(ORIGENS_POSITIVAS)
+    perturbado_em_a = positivo.to_numpy() & (rng.integers(0, 2, len(sorteados)) == 1)
+    lados = {}
+    for campo in ("descricao", "und_val", "und_med"):
+        original_a, original_b = sorteados[f"{campo}_a"], sorteados[f"{campo}_b"]
+        lados[f"{campo}_a"] = np.where(perturbado_em_a, original_b, original_a)
+        lados[f"{campo}_b"] = np.where(perturbado_em_a, original_a, original_b)
+    planilha = pd.DataFrame(
+        {
+            "id_par": sorteados["id_par"],
+            "id_a": ["aud_" + _hash_curto(str(t)) for t in lados["descricao_a"]],
+            "descricao_a": lados["descricao_a"],
+            "und_val_a": lados["und_val_a"],
+            "und_med_a": lados["und_med_a"],
+            "id_b": ["aud_" + _hash_curto(str(t)) for t in lados["descricao_b"]],
+            "descricao_b": lados["descricao_b"],
+            "und_val_b": lados["und_val_b"],
+            "und_med_b": lados["und_med_b"],
+            "tipo_par": "produto_produto",
+            "origem": ORIGEM_AUDITORIA_PARTE_A,
+            "rotulo": "",
+            "observacao": "",
+            "timestamp_anotacao": "",
+            "reteste": "",
+        }
+    )[COLUNAS_PLANILHA_TESTE_PXP]
+    chave = pd.DataFrame(
+        {
+            "id_par": sorteados["id_par"],
+            "origem": sorteados["origem"],
+            "rotulo_auto": sorteados["rotulo"],
+            "lado_perturbado": np.where(positivo, np.where(perturbado_em_a, "a", "b"), ""),
+        }
+    )[COLUNAS_CHAVE_AUDITORIA_PARTE_A]
+    assert not set(_PROIBIDAS_NA_PLANILHA_TESTE) & set(planilha.columns), "ADR-0011 violado"
+    return planilha, chave
+
+
+def gerar_auditoria_parte_a_pxp(
+    diretorio_processados: Path = DADOS_PROCESSADOS,
+    caminho_config: Path = CONFIG_AUDITORIA_PARTE_A_PXP,
+) -> tuple[Path, Path]:
+    """Grava a planilha às cegas e a chave da auditoria da parte A, uma única vez.
+
+    Lê `pares_treino_auto_pxp.parquet` (sem ele, falha sem gravar). Nunca sobrescreve a planilha
+    onde o autor anota nem a chave: se os dois arquivos já existem, só registra o progresso; se
+    existe só um, levanta `ValueError` em vez de reescrever.
+    """
+    cfg = carregar_config_auditoria_parte_a_pxp(caminho_config)
+    arquivo_auto = diretorio_processados / ARQUIVO_PARES_TREINO_AUTO_PXP
+    if not arquivo_auto.exists():
+        raise FileNotFoundError(f"{arquivo_auto} não existe: gere os pares automáticos antes")
+    destino_planilha = diretorio_processados / ARQUIVO_PLANILHA_AUDITORIA_PARTE_A_PXP
+    destino_chave = diretorio_processados / ARQUIVO_CHAVE_AUDITORIA_PARTE_A_PXP
+    if destino_planilha.exists() and destino_chave.exists():
+        planilha = pd.read_csv(destino_planilha, sep=";", dtype=str, keep_default_na=False)
+        anotados = int((planilha["rotulo"].map(_entrada) != "").sum())
+        logger.info(
+            "Auditoria da parte A já existe (%s): %d de %d pares anotados; não reescrita.",
+            destino_planilha,
+            anotados,
+            len(planilha),
+        )
+        return destino_planilha, destino_chave
+    if destino_planilha.exists() or destino_chave.exists():
+        raise ValueError(
+            f"só um dos arquivos da auditoria existe ({destino_planilha.name}, "
+            f"{destino_chave.name}); não reescrevo nenhum"
+        )
+    planilha, chave = montar_auditoria_parte_a(
+        pd.read_parquet(arquivo_auto), cfg["n_por_tipo"], cfg["n_negativos"], cfg["seed"]
+    )
+    gravar_planilha_teste_pxp(
+        planilha, diretorio_processados, ARQUIVO_PLANILHA_AUDITORIA_PARTE_A_PXP
+    )
+    chave.to_csv(destino_chave, index=False)
+    logger.info(
+        "Auditoria da parte A (%d pares, às cegas) gravada em %s; a chave em %s.",
+        len(planilha),
+        destino_planilha,
+        destino_chave,
+    )
+    return destino_planilha, destino_chave
+
+
+ARQUIVO_RESULTADO_AUDITORIA_PARTE_A_PXP = "auditoria_parte_a_pxp.csv"
+ARQUIVO_DISCORDANCIAS_AUDITORIA_PARTE_A_PXP = "auditoria_parte_a_pxp_discordancias.csv"
+COLUNAS_DISCORDANCIAS_AUDITORIA = [
+    "id_par",
+    "origem",
+    "lado_perturbado",
+    "rotulo_auto",
+    "rotulo_autor",
+    "situacao",
+    "descricao_a",
+    "descricao_b",
+    "observacao",
+]
+
+
+def _juntar_auditoria_parte_a(planilha: pd.DataFrame, chave: pd.DataFrame) -> pd.DataFrame:
+    """Une a planilha anotada à chave e valida a forma; `ValueError` nomeia os ids.
+
+    Exige planilha completa (nenhum rótulo vazio), rótulos em {match, nao_match, incerto} e os
+    mesmos `id_par` nos dois lados.
+    """
+    fora_da_chave = sorted(set(planilha["id_par"]) - set(chave["id_par"]))
+    if fora_da_chave:
+        raise ValueError(f"pares da planilha fora da chave da auditoria: {fora_da_chave[:10]}")
+    ausentes = sorted(set(chave["id_par"]) - set(planilha["id_par"]))
+    if ausentes:
+        raise ValueError(f"pares da chave ausentes da planilha (linha apagada?): {ausentes[:10]}")
+    rotulo = planilha["rotulo"].map(_entrada)
+    invalidos = sorted(planilha.loc[~rotulo.isin(["", *ROTULOS_TESTE]), "id_par"])
+    if invalidos:
+        raise ValueError(f"rotulo fora do domínio {ROTULOS_TESTE} em: {invalidos[:10]}")
+    vazios = int((rotulo == "").sum())
+    if vazios:
+        raise ValueError(f"{vazios} pares da auditoria ainda sem rotulo; anote todos antes")
+    anotada = planilha[["id_par", "descricao_a", "descricao_b", "observacao"]].assign(
+        rotulo_autor=rotulo
+    )
+    return chave.merge(anotada, on="id_par", how="inner", validate="one_to_one")
+
+
+def calcular_resultado_auditoria_parte_a(
+    planilha: pd.DataFrame, chave: pd.DataFrame
+) -> pd.DataFrame:
+    """Concordância do autor com o rótulo automático, por tipo de origem e no total de positivos.
+
+    Uma linha por `pos_*`, uma para todos os `positivos` e uma para `neg_tamanho`. Colunas: `n`,
+    `n_concordam`, `n_discordam`, `n_incerto`, `n_decididos`, `concordancia` (entre os decididos),
+    `ic_inf` e `ic_sup` (Clopper-Pearson exato, 95%) e `concordancia_incerto_como_erro` (cota
+    inferior, `incerto` conta como erro). Os grupos sem decididos saem com NaN.
+    """
+    junto = _juntar_auditoria_parte_a(planilha, chave)
+    grupos = [(origem, junto["origem"] == origem) for origem in ORIGENS_POSITIVAS]
+    grupos.append(("positivos", junto["origem"].isin(ORIGENS_POSITIVAS)))
+    grupos.append((ORIGEM_NEGATIVO_TAMANHO, junto["origem"] == ORIGEM_NEGATIVO_TAMANHO))
+    linhas = []
+    for nome, mascara in grupos:
+        g = junto[mascara]
+        decididos = g[g["rotulo_autor"] != INCERTO]
+        concordam = int((decididos["rotulo_autor"] == decididos["rotulo_auto"]).sum())
+        n_decididos = len(decididos)
+        if n_decididos:
+            ic = binomtest(concordam, n_decididos).proportion_ci(
+                confidence_level=0.95, method="exact"
+            )
+            ic_inf, ic_sup = float(ic.low), float(ic.high)
+        else:
+            ic_inf = ic_sup = float("nan")
+        linhas.append(
+            {
+                "grupo": nome,
+                "n": len(g),
+                "n_concordam": concordam,
+                "n_discordam": n_decididos - concordam,
+                "n_incerto": len(g) - n_decididos,
+                "n_decididos": n_decididos,
+                "concordancia": concordam / n_decididos if n_decididos else float("nan"),
+                "ic_inf": ic_inf,
+                "ic_sup": ic_sup,
+                "concordancia_incerto_como_erro": concordam / len(g) if len(g) else float("nan"),
+            }
+        )
+    return pd.DataFrame(linhas)
+
+
+def listar_discordancias_auditoria_parte_a(
+    planilha: pd.DataFrame, chave: pd.DataFrame
+) -> pd.DataFrame:
+    """Pares em que o autor discorda do rótulo automático ou marcou `incerto`, para revisão."""
+    junto = _juntar_auditoria_parte_a(planilha, chave)
+    divergentes = junto[junto["rotulo_autor"] != junto["rotulo_auto"]].copy()
+    divergentes["situacao"] = divergentes["rotulo_autor"].map(
+        lambda r: "incerto" if r == INCERTO else "discorda"
+    )
+    ordem = {o: i for i, o in enumerate((*ORIGENS_POSITIVAS, ORIGEM_NEGATIVO_TAMANHO))}
+    divergentes = divergentes.assign(_ordem=divergentes["origem"].map(ordem)).sort_values(
+        ["_ordem", "id_par"]
+    )
+    return divergentes[COLUNAS_DISCORDANCIAS_AUDITORIA].reset_index(drop=True)
+
+
+def gerar_resultado_auditoria_parte_a_pxp(
+    diretorio_processados: Path = DADOS_PROCESSADOS,
+    diretorio_metricas: Path = RESULTADOS_METRICAS,
+) -> pd.DataFrame:
+    """Compara a planilha anotada com a chave e grava o resultado e a lista de discordâncias.
+
+    Só lê a planilha e a chave (nunca as altera). Tudo ou nada: se a planilha estiver incompleta
+    ou inconsistente, levanta `ValueError` sem gravar; sem um dos arquivos, `FileNotFoundError`.
+    """
+    arquivo_planilha = diretorio_processados / ARQUIVO_PLANILHA_AUDITORIA_PARTE_A_PXP
+    arquivo_chave = diretorio_processados / ARQUIVO_CHAVE_AUDITORIA_PARTE_A_PXP
+    for arquivo in (arquivo_planilha, arquivo_chave):
+        if not arquivo.exists():
+            raise FileNotFoundError(f"{arquivo} não existe: gere a auditoria (--auditoria-parte-a)")
+    planilha = pd.read_csv(arquivo_planilha, sep=";", dtype=str, keep_default_na=False)
+    chave = pd.read_csv(arquivo_chave, dtype=str, keep_default_na=False)
+    resultado = calcular_resultado_auditoria_parte_a(planilha, chave)
+    discordancias = listar_discordancias_auditoria_parte_a(planilha, chave)
+    diretorio_metricas.mkdir(parents=True, exist_ok=True)
+    resultado.to_csv(diretorio_metricas / ARQUIVO_RESULTADO_AUDITORIA_PARTE_A_PXP, index=False)
+    discordancias.to_csv(
+        diretorio_metricas / ARQUIVO_DISCORDANCIAS_AUDITORIA_PARTE_A_PXP, index=False
+    )
+    logger.info(
+        "Auditoria da parte A (%d pares):\n%s", len(planilha), resultado.to_string(index=False)
+    )
+    return resultado
 
 
 def gerar_treino_pxp(
@@ -3457,18 +3890,26 @@ def gerar_treino_pxp(
                 f"{planilha_b2} existe sem {pares_b2.name}: pares do B2 não congelados"
             )
         planilha = pd.read_csv(planilha_b2, sep=";", dtype=str, keep_default_na=False)
-        b2 = ingerir_anotacao_b2(
+        restante_b2 = diretorio_processados / ARQUIVO_PLANILHA_B2_RESTANTE_PXP
+        if restante_b2.exists():
+            planilha = consolidar_planilhas_b2(
+                planilha, pd.read_csv(restante_b2, sep=";", dtype=str, keep_default_na=False)
+            )
+        ingeridos = ingerir_anotacao_b2(
             planilha,
             pd.read_csv(pares_b2, dtype={"id_a": str, "id_b": str}),
             produtos_treino,
         )
+        b2 = deduplicar_b2_por_texto(ingeridos)
         rotulos = planilha["rotulo"].map(_entrada)
         logger.info(
-            "B2: %d de %d pares anotados entram no treino (%d incerto, %d pendentes).",
+            "B2: %d de %d pares anotados entram no treino (%d incerto, %d pendentes); "
+            "%d repetem o texto de outro par anotado e foram descartados.",
             len(b2),
             len(planilha),
             int((rotulos == INCERTO).sum()),
             int((rotulos == "").sum()),
+            len(ingeridos) - len(b2),
         )
     else:
         logger.info("Planilha do B2 ainda não existe: o treino não tem a fonte autor_b2.")
@@ -4484,6 +4925,24 @@ def _argumentos(argv: Sequence[str]) -> argparse.Namespace:
         help="gera a planilha de adjudicação dos `incerto` do teste (protocolo §3.5) e nada mais",
     )
     grupo.add_argument(
+        "--b2-restante",
+        action="store_true",
+        help="gera a planilha restante da B2 (pendentes sem texto repetido ou já decidido) e nada "
+        "mais; só lê a original, que continua intocada",
+    )
+    grupo.add_argument(
+        "--auditoria-parte-a",
+        action="store_true",
+        help="gera a planilha às cegas da auditoria dos rótulos da parte A do treino e a chave "
+        "(configs/auditoria_parte_a_pxp.yaml); nunca sobrescreve",
+    )
+    grupo.add_argument(
+        "--auditoria-parte-a-resultado",
+        action="store_true",
+        help="compara a planilha anotada da auditoria da parte A com a chave e grava a "
+        "concordância por tipo e a lista de discordâncias em resultados/metricas/",
+    )
+    grupo.add_argument(
         "--teste",
         action="store_true",
         help="compõe teste_pxp.parquet (primeira passada + adjudicação) e o resumo por estrato",
@@ -4511,6 +4970,15 @@ def main(argv: Sequence[str] = ()) -> None:
         return
     if args.adjudicacao:
         gerar_planilha_adjudicacao_pxp(DADOS_PROCESSADOS)
+        return
+    if args.b2_restante:
+        gerar_planilha_b2_restante_pxp(DADOS_PROCESSADOS)
+        return
+    if args.auditoria_parte_a:
+        gerar_auditoria_parte_a_pxp(DADOS_PROCESSADOS, CONFIG_AUDITORIA_PARTE_A_PXP)
+        return
+    if args.auditoria_parte_a_resultado:
+        gerar_resultado_auditoria_parte_a_pxp(DADOS_PROCESSADOS, RESULTADOS_METRICAS)
         return
     if args.teste:
         gerar_teste_pxp(DADOS_PROCESSADOS, RESULTADOS_METRICAS)

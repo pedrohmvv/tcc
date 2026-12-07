@@ -2076,9 +2076,9 @@ def test_treino_pxp_junta_a_parte_a_e_a_anotacao_parcial_da_b2(tmp_path: Path) -
     contagem = gravado["origem"].value_counts().to_dict()
     assert gravado.reset_index(drop=True).equals(treino.reset_index(drop=True))
     assert list(gravado.columns) == construcao_dataset.COLUNAS_PARES_TREINO_PXP
-    assert (
-        contagem["autor_b2"] == 5
-    )  # 3 match + 2 nao_match; o incerto e os pendentes ficam de fora
+    # 3 match + 2 nao_match anotados; o incerto e os pendentes ficam de fora e os dois nao_match
+    # repetem o mesmo par de textos, então a deduplicação deixa 3 match + 1 nao_match
+    assert contagem["autor_b2"] == 4
     assert contagem["neg_tamanho"] == 4 and contagem["pos_unidade"] == 4
     assert gravado["id_par"].is_unique and set(gravado["rotulo"]) == {"match", "nao_match"}
 
@@ -2092,7 +2092,7 @@ def test_treino_pxp_grava_o_resumo_por_origem_e_rotulo(tmp_path: Path) -> None:
     assert list(resumo.columns) == ["origem", "rotulo", "n_pares"]
     assert resumo["n_pares"].sum() == len(treino)
     b2 = resumo[resumo["origem"] == "autor_b2"].set_index("rotulo")["n_pares"].to_dict()
-    assert b2 == {"match": 3, "nao_match": 2}
+    assert b2 == {"match": 3, "nao_match": 1}  # os 2 nao_match repetem o par de textos
 
 
 def test_treino_pxp_sem_a_planilha_da_b2_so_tem_a_parte_a(tmp_path: Path) -> None:
