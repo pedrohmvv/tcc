@@ -18,7 +18,7 @@ Consolidar avaliação comparativa, testes estatísticos, ablação, avaliação
 
 8. **Score do fine-tuned e do zero-shot (ADR-0019, 2026-11-25).** O score é P(`A`) no primeiro token da resposta, normalizado sobre {`A`, `B`}; o método de leitura (logprob ou amostragem) entra no `hash_config`. Se a reserva por amostragem for usada, registrar K e a regra de `tem_predicao`. O método fine-tuned entra no harness como `cross_encoder_lora`. Na leitura por amostragem, par sem predição conta como não-positivo na curva da validação e no teste; K, `fracao_minima_validas` e `maximo_invalidas_global` entram no `hash_config`.
 9. **A plataforma não avalia.** Nunca usar Model Evaluator, juízes LLM nem Trainer Optimizer da Dharma-AI sobre dados do TCC; a avaliação oficial é só o harness congelado.
-10. **Curvas de treino** (figura do 06) geradas só a partir de `resultados/treino/` (exportado do ClearML, ADR-0020).
+10. **Curvas de treino** (figura do 06) geradas só a partir de `resultados/treino/` (exportado do `trainer_state.json`, ADR-0020 item 2 e ADR-0024; sem ClearML).
 
 ## Critérios de aceite
 - [ ] Tabela comparativa final com McNemar, effect size e IC para cada baseline vs. Cross-Encoder.
