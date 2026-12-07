@@ -30,10 +30,10 @@ Preencher a última coluna com `ok` ou `descartar`. "Grupo" é o grupo de autore
 | 13 | `wang2025` | Wang et al. (2025, COLING), LLMs para EM | ✓ (sem DOI) | Trabalhos correlatos | CAS/China | |
 | 14 | `qwen2026` | Qwen Team (2026), blog do Qwen3.5 | ✓ só o bloco do model card; **blog não aberto**; sem relatório técnico | Metodologia (modelo-base) | Qwen | |
 | 15 | `lira2026tail` | Lira et al. (2026, WESAAC), TAIL | ✓ | Trabalhos correlatos; Introdução (lacuna) | UFPB | |
-| O1 | `alves2025stepmatch` | Alves et al. (2025, ICEIS), STEPMatch | ✓ campos via Crossref; **conteúdo só pelo agente de busca** | Trabalhos correlatos (opcional) | UFCG | |
+| 16 | `alves2025stepmatch` | Alves et al. (2025, ICEIS), STEPMatch | ✓ página e PDF lidos em 2026-12-07; **inserido no `.bib`** | Trabalhos correlatos; Introdução (lacuna) | IFPB/UFCG | ok (autor, 2026-12-07) |
 | O2 | `donato2026` | Donato et al. (2026, SBBD), LLM como suporte a EM | ✓ campos via Crossref; domínio dos dados não verificado | Trabalhos correlatos (opcional) | IFPB/UFCG | |
 
-Contagem para D25: **14 de técnica ou correlatos (1 a 14) mais a TAIL (15)**. O D25 pede 12 a 15 por técnica; os itens 1 a 14 cabem na faixa. O1 e O2 são **opcionais** e ficam fora da contagem. **`[VERIFICAR]` que impedem entrada no `.bib`: nenhum**; as restrições estão nas fichas (campos omitidos de propósito).
+Contagem para D25: **14 de técnica ou correlatos (1 a 14) mais a TAIL (15)**. O D25 pede 12 a 15 por técnica; os itens 1 a 14 cabem na faixa. O STEPMatch (ficha 16) entrou em 2026-12-07 por decisão do autor; o O2 (SBBD 2026) ficou de fora. **`[VERIFICAR]` que impedem entrada no `.bib`: nenhum**; as restrições estão nas fichas (campos omitidos de propósito).
 
 **Concentração.** As 15 entradas já no `.bib` incluem 5 do grupo Peeters/Bizer (2021, 2022, 2023, 2024, 2025). Nenhuma das 15 novas é desse grupo. As novas têm 4 do Google (Vaswani, Devlin, Wei, Jacob) e nenhum outro grupo com mais de 1. Se quiser reduzir isso, o corte mais barato é o item 4 ou o 6.
 
@@ -328,9 +328,9 @@ Contagem para D25: **14 de técnica ou correlatos (1 a 14) mais a TAIL (15)**. O
 
 ---
 
-## Opcionais para Trabalhos Correlatos (fora da contagem)
+## Opcional não aproveitado
 
-### O1. `alves2025stepmatch` (o trabalho que mais enfraquece a lacuna)
+### 16. `alves2025stepmatch`, STEPMatch (ex-O1; confirmado pelo autor em 2026-12-07, lido o PDF completo)
 
 ```bibtex
 @inproceedings{alves2025stepmatch,
@@ -341,10 +341,36 @@ Contagem para D25: **14 de técnica ou correlatos (1 a 14) mais a TAIL (15)**. O
     publisher = {SCITEPRESS},
     year      = {2025},
     doi       = {10.5220/0013285000003929},
+    note      = {Acesso em: 7 dez. 2026},
 }
 ```
-- **Verificado:** título, 5 autores (Crossref), anais, páginas 63-74, ano, DOI; página do ICEIS lida pelo agente (https://www.scitepress.org/PublishedPapers/2025/132850). **Não verificado por mim:** nomes completos dos autores na Crossref vêm abreviados ("Andre Alves", etc.); usei os da página do agente: **conferir**. O conteúdo (BM25 e SBERT, reranking com Cross-Encoder BERT-multilíngue em NFe do Brasil, F1 98,6 contra 94,3) **vem só do relato do agente**: ler o artigo antes de afirmar qualquer coisa.
-- **Grupo:** UFCG.
+- **URLs lidas (2026-12-07, ~12h45 a 12h50):** https://www.scitepress.org/PublishedPapers/2025/132850 (página, HTTP 200) e https://www.scitepress.org/publishedPapers/2025/132850/pdf/index.html (PDF completo, HTTP 200, **sem login**, CC BY-NC-ND 4.0). O DOI 10.5220/0013285000003929 confere na página e no PDF.
+- **Campos verificados na página:** título; anais ("Proceedings of the 27th International Conference on Enterprise Information Systems - Volume 1: ICEIS", ISBN 978-989-758-749-8); páginas 63-74; ano 2025; editora SciTePress (organização INSTICC); DOI; e a lista de autores **como a página a traz**: Andre Luiz Firmino Alves, Cláudio Baptista, José Itallo Martins Silva Diniz, Francisco Igor de Lima Mendes, Mateus Cunha. O BibTeX segue a página, como pedido.
+- **Divergência de nomes (PDF x página):** o PDF traz "Cláudio de Souza Baptista" e "Mateus Queiroz Cunha"; as afiliações são o Instituto Federal da Paraíba (1º autor) e a UFCG (demais). O `.bib` mantém os nomes da página. Se preferir os do PDF, é troca de duas palavras.
+- **Omitido do BibTeX:** o nome da cidade/local da conferência (não aparece na página nem no PDF lidos).
+
+**O que o artigo afirma (citações literais curtas, em inglês, do PDF) e como isso confere com o relato do autor**
+
+| Tema | O que o texto diz | Confere? |
+|---|---|---|
+| Domínio e tarefa | "product matching problems related to short and varied product descriptions in commercial data, such as those found in electronic invoices" | Sim |
+| Português, poucos recursos | "the limited availability of annotated data in low-resource languages, such as Portuguese" | Sim |
+| Transferência entre línguas | "transfer knowledge from annotated corpora in other languages to contexts with limited annotations" | Sim |
+| Crítica ao trabalho só de pares | "much of the research has been limited to pairwise product matching, neglecting record linkage approaches" | Sim |
+| Métodos comparados | "An Analysis of Lexical, Semantic, and Hybrid Methods for Searching Products with Short Descriptions" (BM25, SBERT e fusão RRF) | Sim |
+| Origem dos dados de treino | Fonte em inglês: corpus WDC Products. Alvo: "Brazilian Portuguese ... Electronic Fiscal Invoices (NFe-BR) issued in a Brazilian state", coletado de maio a julho de 2023, cerca de 6,6 milhões de registros | **Sim: dados do Brasil, de uma nota fiscal estadual** |
+| Rótulos | "Positive pairs were formed by grouping products with identical GTINs." Negativos: "We employed the BM25 algorithm via ElasticSearch for negative pairs", razão 1:5. O texto **não descreve anotação manual** (0 ocorrências de "manual") | Rótulos derivados do GTIN |
+| Blocagem | Etapa 1: "Standard Blocking (SB) is a hash-based strategy", chave = identificador do produto (GTIN). **BM25, SBERT e RRF entram na etapa 3, como recuperação de candidatos**, não como blocagem | **Diverge do relato: BM25/SBERT são recuperação na etapa 3; a blocagem é por identificador** |
+| Modelo do reranking | "we trained a model from the BERT family, specifically the BERT-Multilingual"; saída por softmax e limiar 0,5 | Sim: BERT multilíngue (encoder), ajustado |
+| LoRA e modelo generativo | 0 ocorrências de "LoRA", "adapter", "generative", "GPT" ou "Llama". O texto chama de "LLM" o BERT. A seção 3.2 diz "several LLMs are evaluated, including both monolingual and multilingual models", mas **só os resultados do BERT-Multilingual são mostrados** | Sim, sem LoRA nem modelo generativo no que foi lido |
+| Treino com dados em português | Linha de base: modelo "adjusted exclusively with product descriptions in Portuguese". Estratégia com transferência (JL/CL): 50% da fonte (inglês) e 50% do alvo (português) e depois os 50% restantes do português. NFe-BR de treino: 1.419 pares positivos e 6.946 negativos (Tabela 1) | **Há treino com rótulos em português (nos dois casos)** |
+| Comparação com LLMs | Compara o BERT com e sem transferência e três buscas (lexical, semântica, híbrida). **Não compara com LLM generativo**; "we plan to make a direct comparison of STEPMatch with state-of-the-art approaches" é trabalho futuro | Sim |
+| Métricas e valores | Classificação (Tabela 2, média de 10 repetições de bootstrap): linha de base F1 94,3, recall 94,2, precisão 94,3; transferência JL 50% + CL 50% F1 98,6, recall 98,2, precisão 98,9. Recuperação: recall e NDCG sobre os 500 primeiros | Sim |
+
+**ALERTA ao autor (a hipótese a testar não se confirma):** você levantou que o STEPMatch "transfere de outras línguas" enquanto o nosso trabalho faz "fine-tuning supervisionado com rótulos em português". **O STEPMatch também usa rótulos em português** (NFe-BR de treino em ambos os braços) e é, em parte, fine-tuning supervisionado em português. **Essa diferença não pode ir para o texto.** O que a leitura sustenta como diferença é: (i) o modelo, BERT multilíngue (encoder) em vez de um modelo generativo pequeno ajustado com LoRA; (ii) os rótulos, derivados de GTIN e de busca BM25, enquanto os nossos vêm de anotação manual do autor, com teste padrão-ouro; (iii) o domínio, notas fiscais de um estado (a palavra "supermarket" tem 0 ocorrências; o exemplo é um leite), e não descrições de PDV de supermercado; (iv) o desenho, record linkage com recuperação e reranking, enquanto o nosso é par a par. **Fora do relato de P7, ficou corrigido:** a blocagem do STEPMatch é por identificador; a recuperação BM25/SBERT está na etapa 3.
+- **Sem verificação (não afirmar):** se há treino de modelo generativo não reportado ("several LLMs"); o estado de origem das notas; o conteúdo das figuras 4 a 10 (valores de recall/NDCG, só em gráfico); como os rótulos de teste foram checados (o texto lido não descreve).
+- **Sustenta (Trabalhos Correlatos):** "O STEPMatch faz record linkage de descrições curtas de notas fiscais eletrônicas brasileiras, com recuperação lexical e semântica seguida de reranking por um cross-encoder BERT multilíngue, e relata ganho de F1 (98,6 contra 94,3) ao combinar dados em inglês e em português."
+- **Grupo:** IFPB e UFCG.
 
 ### O2. `donato2026`
 
@@ -450,13 +476,13 @@ Consultas feitas em 2026-12-07 (WebSearch, só EUA; algumas devolveram ruído). 
 
 ### Destaque: trabalhos que enfraquecem a lacuna (parcialmente)
 
-> **STEPMatch (ICEIS 2025)** é product record linkage em português do Brasil, com descrições curtas de nota fiscal, blocagem por BM25 e SBERT, reranking com **Cross-Encoder BERT-multilíngue fine-tuned**. Falta o SLM generativo e a LoRA, mas **a estrutura (blocagem mais cross-encoder em PT-BR) é a nossa**. Quem escrever "ninguém fez cross-encoder em produtos em português" erra. **TAIL (WESAAC 2026)** e **SBBD 2025 e 2026** (LLMs em EM, IFPB/UFCG) também existem; do SBBD não se sabe o domínio dos dados.
+> **STEPMatch (ICEIS 2025)** é product record linkage em português do Brasil, com descrições curtas de nota fiscal, recuperação por BM25 e SBERT (a blocagem é por identificador) e reranking com **Cross-Encoder BERT multilíngue fine-tuned**, treinado com dados em inglês e em português. Falta o modelo generativo e a LoRA, mas **a estrutura (recuperação mais cross-encoder em português) é próxima da nossa**. Quem escrever "ninguém fez cross-encoder em produtos em português" ou "ninguém ajustou modelo com rótulos em português" erra. **TAIL (WESAAC 2026)** e **SBBD 2025 e 2026** (LLMs em EM, IFPB/UFCG) também existem; do SBBD não se sabe o domínio dos dados.
 
 | Trabalho | Fonte primária (aberta pelo agente) | Situação |
 |---|---|---|
 | **AI-PAVE-Br** | Gazzola et al., STIL 2025, pp. 149-160, DOI 10.5753/stil.2025.37821, https://sol.sbc.org.br/index.php/stil/article/view/37821 (campos confirmados por mim na Crossref) | **Achei a fonte.** É **extração de valores de atributos** em e-commerce brasileiro com LLMs e um "Golden Set". Não é EM; não enfraquece a lacuna, serve de contexto de normalização. Um agregador mostra "24 Jun 2026", divergente da SBC (29/09/2025): vale a página da SBC. |
 | TAIL | ficha 15 | Zero-shot, e-commerce; não faz fine-tuning |
-| STEPMatch | O1 | Cross-Encoder BERT, NFe, PT-BR |
+| STEPMatch | ficha 16 | Cross-Encoder BERT multilíngue, NFe, PT-BR, rótulos em português |
 | SBBD 2026, SBBD 2025 | O2 e https://sol.sbc.org.br/index.php/sbbd/article/view/37309 | LLMs em EM; domínio não informado |
 | Tese UnB (Di Oliveira, 2025) | https://repositorio.unb.br/bitstream/10482/54197/1/ViniciusDiOliveira_TESE.pdf | SLM de 160M fine-tuned em descrições de NFe, mas para classificação NCM, não EM |
 
@@ -469,11 +495,12 @@ Trabalhos sem LLM, de baixo peso: UFMS (product matching, dados em inglês), UFC
 - Itens que o agente **não abriu** (podem conter algo mais próximo): arXiv 2402.10091, SBBD Estendido 2025 (MER), SciTePress 2024 nº 129434 (provável antecessor da tese da UnB), SBBD 2022 e JBCS 5743.
 - Cobertura limitada: busca só pela web pública em inglês e português; não consultei Google Scholar, Scopus nem BDTD diretamente.
 
-### Frases possíveis (cautelosas)
+### Frases possíveis (cautelosas), revistas após a leitura do STEPMatch (2026-12-07)
 
-- **Introdução:** "Nas bases e termos consultados, não localizamos trabalho que trate o pareamento de descrições de produtos de varejo em português como Entity Matching produto × produto com um modelo de linguagem pequeno ajustado por LoRA e formulado como cross-encoder. Os trabalhos mais próximos que encontramos usam um cross-encoder BERT sobre notas fiscais (Alves et al., 2025), LLMs em zero-shot sobre títulos de e-commerce (Lira et al., 2026) ou extração de atributos (Gazzola et al., 2025)."
-- **Considerações Finais:** "Em relação à literatura consultada, este trabalho acrescenta uma avaliação de um modelo pequeno ajustado por LoRA em pares de descrições de produtos de supermercado em português, anotados pelo autor. Essa lacuna foi verificada apenas nas bases e termos listados e pode não esgotar a literatura."
-- Evitar "pioneiro", "inédito" e "não existe". Se STEPMatch entrar no texto, a diferença a marcar é: BERT-multilíngue (não SLM), NFe (não PDV de supermercado), sem LoRA, e conferir se compara com LLMs ("several LLMs", segundo o resumo).
+- **Introdução:** "Nas bases e termos consultados, não encontramos trabalho que avalie, em descrições de produtos de supermercado em português, um modelo de linguagem generativo pequeno ajustado com LoRA e formulado como cross-encoder, com teste padrão-ouro anotado manualmente. O trabalho mais próximo que encontramos é o STEPMatch (Alves et al., 2025), que trata o record linkage de descrições curtas de notas fiscais eletrônicas brasileiras com recuperação lexical e semântica e reranking por um cross-encoder BERT multilíngue, treinado com dados em inglês e em português, com pares construídos a partir do GTIN. Encontramos ainda LLMs usados em zero-shot sobre títulos de e-commerce em português (Lira et al., 2026)."
+- **Considerações Finais:** "Em relação à literatura consultada, este trabalho acrescenta a avaliação de um modelo de linguagem pequeno, ajustado com LoRA, em pares de descrições de produtos de supermercado em português, com rótulos e teste anotados pelo autor. Essa lacuna foi verificada apenas nas bases e termos consultados e pode não esgotar a literatura."
+- **Não dizer:** que o STEPMatch "não usa dados em português" (usa, nos dois braços); que ele faz "blocagem com BM25 e SBERT" (a blocagem é por identificador); que "não compara com LLM" sem o qualificador "generativo" (a seção 3.2 fala em "several LLMs", e só o BERT tem resultados). Evitar "pioneiro", "inédito" e "não existe".
+- **Diferenças que a leitura sustenta** (para a discussão, não para a frase): modelo (BERT multilíngue contra generativo pequeno com LoRA), origem dos rótulos (GTIN e BM25 contra anotação manual com teste padrão-ouro), domínio (notas fiscais de um estado contra PDV de supermercado) e desenho (record linkage com reranking contra par a par).
 
 ---
 
@@ -485,6 +512,6 @@ Trabalhos sem LLM, de baixo peso: UFMS (product matching, dados em inglês), UFC
 - **P4.** (Respondida: "Brenno Henrique", aplicada no `.bib` e na ficha 15.)
 - **P5.** (Respondida: sim, é o mesmo trabalho da TAIL; ver ficha 15.)
 - **P6.** Falta fonte primária verificada para "small language model" como termo; quer que eu busque uma na próxima rodada, ou dispensamos?
-- **P7.** Incluir O1 (STEPMatch) e O2 (SBBD 2026) em Trabalhos Correlatos? O1 muda a frase da lacuna.
+- **P7.** (Respondida: STEPMatch entra, após a leitura do PDF completo em 2026-12-07; SBBD 2026 fica de fora. Ver ficha 16 e o ALERTA sobre a hipótese do autor.)
 - **P8.** Wang et al. (2025): aceita `booktitle` com o nome oficial "31st International Conference on Computational Linguistics" (não confirmado na fonte lida) ou prefere "Proceedings of COLING 2025"?
 - **P9.** Papadakis et al.: tirar `articleno` (não confirmado). Concorda?
