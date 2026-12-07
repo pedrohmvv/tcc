@@ -1,0 +1,68 @@
+# Teste de fluxo do Dataset Generator (emenda de 2026-11-25 ao ADR-0013; D-5 continua suspenso).
+# Lido por scripts/teste_fluxo_generator.py. Sem segredo: aqui só entram os NOMES das variáveis de
+# ambiente; a chave, o base_url e o deployment vivem só no shell do autor (item 7 da emenda).
+# Os limiares de decisão e o teto de custo são fixados ANTES de ver qualquer saída: nunca ajustar
+# olhando o resultado. Chave desconhecida é erro (o DTO do Generator ignora em silêncio).
+seed: 20261125
+
+# Teto da emenda (item 2): 30 documentos no total e até 3 exemplos por documento. O código também
+# impõe esses tetos; a config não os sobrepõe.
+documentos_por_instrucao: 15 # 2 instruções x 15 = 30
+piloto_por_instrucao: 1 # etapa piloto: 1 documento por instrução
+exemplos_por_documento: 3
+
+# Mesmo critério do benchmark da TAIL (configs/pares_tail_pxp.yaml, D2): texto idêntico depois de
+# normalizado, ou cosseno TF-IDF de palavras >= este limiar.
+limiar_quase_duplicata: 0.9
+
+# O agente pula em silêncio todo documento com menos de 50 caracteres (a mediana das descrições do
+# treino tem 36). O prefixo é fixo e leva o documento a >= 50; o texto do produto não muda.
+prefixo_documento: "Descrição do produto, como registrada no cupom fiscal de um supermercado: "
+
+strict_context: true # item 6 da emenda
+max_concurrent: 2
+tamanho_lote: 7
+prompt_cache_options: { mode: explicit }
+supports_temperature: true # cair para false se o deployment recusar a temperatura (código fixa 0,5)
+
+# Nomes das variáveis de ambiente (nunca os valores).
+variaveis_ambiente:
+  chave: TCC_GERADOR_API_KEY
+  base_url: TCC_GERADOR_BASE_URL
+  deployment: TCC_GERADOR_DEPLOYMENT
+
+# Teto de custo desta execução (a chave cedida tem US$ 10 no total). A projeção usa o preço
+# informado pela Dharma/Azure ou medido no piloto; sem preço, a execução para no piloto.
+teto_custo_usd: 2.0
+
+# Limiares de leitura da conferência do autor, pré-registrados (spec da nota, seção F).
+limiares_decisao:
+  preserva_minimo: 0.90 # fração das variações que preservam marca e tamanho (c1) ou categoria (c2)
+  duplicata_maxima: 0.10
+  invencao_maxima: 0.05
+
+# Duas instruções candidatas, 15 documentos disjuntos cada (a ordem aqui é a ordem de atribuição).
+instrucoes:
+  c1_sku: >-
+    Cada documento traz a descrição de UM produto de supermercado como aparece no cupom fiscal de
+    uma loja. Gere variações de como outra loja registraria o MESMO produto (mesmo SKU): mantenha
+    exatamente a marca, a variante (sabor, tipo, cor) e o tamanho ou quantidade; mude só a forma
+    (abreviações, ordem das palavras, caixa, unidade equivalente como 900ML e 0,9L, e erros comuns
+    de digitação). Não acrescente nem remova marca, variante ou tamanho e não use conhecimento
+    externo. Responda em português; descricao_original é a cópia exata da descrição e variacao
+    tem até 60 caracteres.
+  c2_categoria: >-
+    Cada documento traz a descrição de UM produto de supermercado como aparece no cupom fiscal.
+    Gere descrições curtas, no estilo de cupom fiscal, que continuem na mesma categoria e na mesma
+    variante genérica do produto (por exemplo arroz branco, integral ou parboilizado), podendo
+    omitir ou abreviar a marca e o tamanho, mas sem acrescentar marca, sabor, variante ou tamanho
+    que não estejam no documento. Responda em português; descricao_original é a cópia exata da
+    descrição e variacao é a nova descrição.
+
+# Fontes (só leitura). Caminhos relativos à raiz do repositório.
+fontes:
+  treino: dados/processados/produtos_treino_pxp.parquet
+  validacao: dados/processados/validacao_pxp.parquet
+  teste: dados/processados/teste_pxp.parquet
+  amostra_cega: dados/processados/anotacoes_amostra_cega.csv
+  tail: dados/brutos/tail

@@ -44,14 +44,6 @@
 \usepackage{hyperref}
 \usepackage{csquotes}
 
-% Ambiente para dicas pedagógicas
-\newenvironment{dica}{%
-    \par\medskip
-    \color{blue!60!black}\small\itshape
-}{%
-    \par\medskip
-}
-
 % ============================================================
 % CONFIGURAÇÕES
 % ============================================================
@@ -64,364 +56,564 @@
 
 \graphicspath{{figuras/}}
 
-% ============================================================
-% METADADOS
-% ============================================================
-\titulo{ENTITY MATCHING EM PRODUTOS DE SUPERMERCADO COM SMALL LANGUAGE MODELS FINE-TUNED}
+% Tolerância extra para quebrar caminhos de arquivo nos apêndices sem estourar a margem
+\emergencystretch=3em
 
-\autor{Pedro Henrique Medeiros Vieira}
+% ============================================================
+% METADADOS (capa na forma do modelo do orientador)
+% ============================================================
+\titulo{%
+    \vspace*{-3.5cm}
+    \begin{minipage}{1.0\textwidth}
+        \centering
+        \includegraphics[width=0.1\textwidth]{brasao_ufpb.png}
+    \end{minipage}%
+    \vspace{0.5cm}
+    \begin{minipage}{1.0\textwidth}
+        \centering
+        \normalsize
+        \textbf{UNIVERSIDADE FEDERAL DA PARAÍBA -- UFPB} \\
+        \textbf{CENTRO DE CIÊNCIAS SOCIAIS APLICADAS -- CCSA} \\
+        \textbf{CURSO DE CIÊNCIA DE DADOS PARA NEGÓCIOS}
+    \end{minipage}%
+    \vspace{1cm}
+    \Large \textbf{Entity Matching em Produtos de Supermercado com \textit{Small Language Models Fine-Tuned}}
+}
+\providecommand{\theforeigntitle}{}
 
-\instituicao{%
-    \textbf{Universidade Federal da Paraíba} \\
-    Centro de Ciências Sociais Aplicadas \\
-    Curso de Ciência de Dados para Negócios
+\autor{
+    \textbf{Pedro Henrique Medeiros Vieira} \\
+    \vspace{0.5cm} \\
+    Orientador: Prof. Dr. Hilton Martins de Brito Ramalho
 }
 
-\preambulo{Proposta de Trabalho de Conclusão de Curso apresentada ao Curso de Ciência de Dados para Negócios da Universidade Federal da Paraíba, como requisito parcial da disciplina Projeto em Ciência de Dados I, na modalidade Artigo Científico.}
+\data{dezembro de 2026}
 
-\orientador[Orientador:]{Prof. Hilton Martins de Brito Ramalho}
-
-\local{João Pessoa -- PB}
-\data{2026}
+\hypersetup{pdftitle={Entity Matching em Produtos de Supermercado com Small Language Models Fine-Tuned}, pdfauthor={Pedro Henrique Medeiros Vieira}}
 
 \begin{document}
 
 \pretextual
-\imprimirfolhaderosto
+\maketitle
 \newpage
 
 % ============================================================
 % RESUMO
 % ============================================================
 \begin{resumo}
-% \begin{dica}
-% \noindent\textbf{Dica ao autor — Como escrever o Resumo:}
-%
-% O resumo é o ``cartão de visitas'' do seu trabalho. Muitos avaliadores decidem a qualidade do trabalho a partir dele. Siga a estrutura \textbf{IMRAD}: (1)~\textbf{Contexto}: Qual é o problema? (1-2 frases); (2)~\textbf{Objetivo}: O que o trabalho faz? (1 frase); (3)~\textbf{Método}: Como foi feito? (1-2 frases); (4)~\textbf{Resultados}: O que foi encontrado? (1-2 frases, \textbf{com números!}); (5)~\textbf{Conclusão}: Qual a contribuição? (1 frase). Tamanho recomendado: 150 a 250 palavras para artigos e TCCs. Escreva o resumo \textbf{por último}, quando todo o trabalho estiver pronto. Escolha 3 a 5 palavras-chave que representem os conceitos centrais, separadas por ponto final, em ordem alfabética ou de relevância.
-% \end{dica}
-\noindent O monitoramento de preços de produtos de supermercado no Nordeste brasileiro, conduzido pelo projeto ALTA (CNPq), enfrenta um problema central de Entity Matching (EM): o mesmo produto físico é descrito com nomes heterogêneos entre diferentes sistemas de ponto de venda (PDV), dificultando sua comparação e análise. Este trabalho propõe investigar o fine-tuning de um Small Language Model (SLM) --- tendo o LLaMA 3.2 3B como candidato principal --- para a tarefa de Entity Matching de produtos, sob a formulação de Cross-Encoder, comparando seu desempenho a métodos tradicionais de similaridade textual e ao mesmo modelo sem especialização (zero-shot). Dada a inexistência de ground truth anotado, a metodologia propõe a construção de um conjunto de treino assistido por ferramenta de geração de dados sintéticos e de um conjunto de teste padrão-ouro anotado manualmente, de forma independente, sobre dados reais do projeto ALTA, evitando circularidade na avaliação. O trabalho concentra-se na subtarefa de matching catálogo--dicionário, com validação suplementar da generalização a matching intra-base. Pretende-se contribuir tanto para a infraestrutura analítica do projeto ALTA quanto para a literatura de Entity Matching de baixo recurso em língua portuguesa, lacuna ainda pouco explorada, com potencial de submissão a conferência científica nacional.
+\noindent O projeto ALTA (CNPq) monitora preços de supermercados da Paraíba, do Ceará e do Piauí, e compará-los entre lojas exige saber quando duas descrições com ruído de ponto de venda se referem ao mesmo produto. Investigou-se se um modelo de linguagem pequeno, ajustado com LoRA e formulado como Cross-Encoder, decide melhor do que métodos lexicais e do que o mesmo modelo sem ajuste se duas descrições são o mesmo SKU. O Qwen3.5-2B foi treinado com 41.071 pares e avaliado em 290 pares de teste anotados manualmente, com estimativas ponderadas e intervalos de confiança. O Cross-Encoder obteve F1 ponderado de 0,846 [0,678; 0,957] (IC de 95\%), contra 0,427 a 0,478 dos métodos lexicais e 0,477 do modelo-base, com diferenças significativas (McNemar); contra o GPT-6 Luna, referência externa, sem diferença detectável ($\Delta$ 0,002 [$-$0,041; 0,045]), o que não equivale a afirmar equivalência. Retirar do treino os dados derivados da TAIL não alterou o resultado de modo detectável, e não houve transferência para um conjunto externo. Fora da plataforma, a quantização dos pesos para 8 bits foi aceitável pelos critérios pré-fixados. Os resultados favorecem o ajuste fino frente aos métodos lexicais e ao modelo-base, com a ressalva de intervalos largos, anotador único e uma só execução.
 \newline
-\noindent \textbf{Palavras-chave:} Entity Matching. Small Language Models. Fine-tuning. Produtos de Supermercado. Processamento de Linguagem Natural.
+\noindent \textbf{Palavras-chave:} Entity Matching. Modelos de linguagem pequenos. Ajuste fino. LoRA. Produtos de supermercado.
 \end{resumo}
 
 \begin{otherlanguage*}{english}
 \begin{resumo}[Abstract]
-\noindent Price monitoring of supermarket products in Northeastern Brazil, conducted by the ALTA project (CNPq), faces a central Entity Matching (EM) problem: the same physical product is described with heterogeneous names across different point-of-sale (POS) systems, hindering comparison and analysis. This work proposes investigating the fine-tuning of a Small Language Model (SLM) --- with LLaMA 3.2 3B as the primary candidate --- for the product Entity Matching task, under a Cross-Encoder formulation, comparing its performance to traditional text similarity methods and to the same non-specialized (zero-shot) model. Given the absence of annotated ground truth, the methodology proposes building a training set assisted by a synthetic data generation tool and an independently, manually annotated gold-standard test set over real ALTA project data, avoiding evaluation circularity. The work focuses on the catalog-dictionary matching subtask, with supplementary validation of generalization to intra-base matching. It aims to contribute both to the ALTA project's analytical infrastructure and to the still underexplored literature on low-resource Entity Matching in Portuguese, with potential for submission to a national scientific conference.
+\noindent The ALTA project (CNPq) monitors supermarket prices in Paraíba, Ceará and Piauí, and comparing them across stores requires knowing when two noisy point-of-sale descriptions refer to the same product. This work investigated whether a small language model, fine-tuned with LoRA and formulated as a Cross-Encoder, decides better than lexical methods and than the same model without fine-tuning whether two descriptions are the same SKU. Qwen3.5-2B was trained on 41,071 pairs and evaluated on 290 manually annotated test pairs, with weighted estimates and confidence intervals. The Cross-Encoder obtained a weighted F1 of 0.846 [0.678; 0.957] (95\% CI), against 0.427 to 0.478 for the lexical methods and 0.477 for the base model, with significant differences (McNemar); against GPT-6 Luna, an external reference, with no detectable difference ($\Delta$ 0.002 [$-$0.041; 0.045]), which is not a claim of equivalence. Removing the TAIL-derived training data did not change the result in a detectable way, and there was no transfer to an exploratory external set. Outside the platform, quantizing the weights to 8 bits was acceptable under criteria fixed in advance. The results favor fine-tuning over the lexical methods and the base model, with the caveats of wide intervals, a single annotator and a single run.
 \newline
-\noindent \textbf{Keywords:} Entity Matching. Small Language Models. Fine-tuning. Supermarket Products. Natural Language Processing.
+\noindent \textbf{Keywords:} Entity Matching. Small language models. Fine-tuning. LoRA. Supermarket products.
 \end{resumo}
 \end{otherlanguage*}
 \newpage
 
 % ============================================================
-% LISTA DE ABREVIATURAS E SIGLAS
-% ============================================================
-\begin{siglas}
-\symboldef{EM}{Entity Matching}
-\symboldef{SLM}{Small Language Model}
-\symboldef{LLM}{Large Language Model}
-\symboldef{PLM}{Pre-trained Language Model (Modelo de Linguagem Pré-treinado)}
-\symboldef{PDV}{Ponto de Venda}
-\symboldef{PLN}{Processamento de Linguagem Natural}
-\symboldef{LoRA}{Low-Rank Adaptation}
-\symboldef{QLoRA}{Quantized Low-Rank Adaptation}
-\symboldef{ANN}{Approximate Nearest Neighbor}
-\symboldef{MRR}{Mean Reciprocal Rank}
-\symboldef{NDCG}{Normalized Discounted Cumulative Gain}
-\symboldef{MAP}{Mean Average Precision}
-\symboldef{TF-IDF}{Term Frequency -- Inverse Document Frequency}
-\symboldef{BM25}{Best Matching 25}
-\symboldef{VRAM}{Video Random Access Memory}
-\symboldef{GPU}{Graphics Processing Unit}
-\symboldef{ABNT}{Associação Brasileira de Normas Técnicas}
-\symboldef{CNPq}{Conselho Nacional de Desenvolvimento Científico e Tecnológico}
-\symboldef{TCC}{Trabalho de Conclusão de Curso}
-\symboldef{WDC}{Web Data Commons}
-\end{siglas}
-
-% ============================================================
-% 1. INTRODUÇÃO E CONTEXTUALIZAÇÃO
+% 1. INTRODUÇÃO
 % ============================================================
 \textual
 
-\section{Introdução e Contextualização}
+\section{Introdução}
+\label{sec:introducao}
 
-% \begin{dica}
-% \noindent\textbf{Dica ao autor — Como escrever a Introdução:}
-%
-% A introdução funciona como um \textbf{funil}: começa ampla (contexto geral do tema) e vai estreitando até o problema específico. Ela deve responder a seis perguntas:
-% \begin{enumerate}
-%     \item \textbf{Qual é o tema?} — Contextualize em 1-2 parágrafos, situando o leitor.
-%     \item \textbf{Por que é importante?} — Apresente a relevância com dados ou referências.
-%     \item \textbf{O que ainda não sabemos?} — Identifique a lacuna (\textit{gap}) na literatura.
-%     \item \textbf{O que este trabalho faz?} — Formule o objetivo geral de forma clara.
-%     \item \textbf{Quais são os objetivos específicos?} — Liste de forma mensurável (verbos de ação).
-%     \item \textbf{Como o texto está organizado?} — Descreva brevemente as seções seguintes.
-% \end{enumerate}
-% \textbf{Erro comum:} Começar com a definição do termo central (``\textit{Machine Learning} é uma subárea da IA que...''). Isso pertence à Fundamentação Teórica, não à Introdução. Aqui, \textbf{contextualize o problema}. Tamanho recomendado: 2-3 páginas (artigo/TCC artigo).
-% \end{dica}
-%
-% \begin{dica}
-% \noindent\textbf{Dica ao autor:} Equações numeradas devem ser utilizadas com parcimônia, apenas para conceitos verdadeiramente centrais. Use \texttt{\textbackslash begin\{equation\}} para equações que você referenciará ao longo do texto e \texttt{\textbackslash (\textbackslash)} para fórmulas breves no fluxo do parágrafo.
-% \end{dica}
 
-O projeto ALTA, vinculado ao CNPq e voltado ao monitoramento de preços de produtos em supermercados dos estados do Nordeste brasileiro (Paraíba, Ceará e Piauí), coleta dados de preços de forma contínua e automatizada. A base resultante contém registros de produtos provenientes de múltiplos estabelecimentos comerciais, cada um com seu próprio sistema de ponto de venda (PDV) e convenções internas de nomenclatura.
+O projeto ALTA, vinculado ao Conselho Nacional de Desenvolvimento Científico e Tecnológico (CNPq), monitora preços de produtos em supermercados da Paraíba, do Ceará e do Piauí. Os registros vêm de várias redes de supermercado, e cada produto aparece com a descrição que a rede lhe dá, com o ruído típico dos sistemas de ponto de venda (PDV). Comparar preços entre lojas exige saber quando duas descrições se referem ao mesmo produto: sem isso, o preço de itens diferentes é comparado como se fosse o do mesmo item, e a comparação de preços entre lojas fica comprometida.
 
-O problema central que motiva este trabalho é o de Entity Matching (EM): o mesmo produto físico aparece descrito com nomes radicalmente distintos entre diferentes supermercados. Para que os dados coletados sejam comparáveis e analiticamente úteis, é necessário identificar correspondências entre essas descrições heterogêneas e mapeá-las a um dicionário canônico de produtos mantido pelos pesquisadores do projeto.
+Essa heterogeneidade é grande nos dados do projeto. A caracterização da base (Seção~\ref{sec:analise-exploratoria}) mostra descrições com a quantidade colada à unidade de medida, sem acentuação, em caixa alta, abreviadas ou truncadas, com a mesma unidade escrita de várias formas e com as mesmas palavras em ordens diferentes entre redes; a Tabela~\ref{tab:exemplos-ruido} traz exemplos reais. Métodos que comparam as strings diretamente tendem a tratar essas variações de escrita como diferenças de produto, e o contrário também ocorre: descrições parecidas podem ser de produtos que diferem em marca, variante ou tamanho.
 
-Este problema se desdobra em duas subtarefas complementares. A primeira, matching entre a própria base, consiste em identificar que dois registros internos se referem ao mesmo produto físico. A segunda, matching catálogo--dicionário, consiste em mapear um produto da base coletada à sua entrada correspondente no dicionário canônico, composto por aproximadamente 1.500 entradas estruturadas.
+O problema é de Entity Matching (EM): decidir se dois registros descrevem a mesma entidade do mundo real. Neste trabalho, a decisão é tomada por par e em nível de SKU (\textit{stock keeping unit}): dois produtos são o mesmo SKU quando coincidem composição, marca, variante e tamanho, de modo que o mesmo produto em embalagens de tamanhos diferentes corresponde a SKUs diferentes. A hipótese é que um modelo de linguagem pequeno (\textit{small language model}, SLM), ajustado com supervisão no domínio, supera tanto os métodos tradicionais de similaridade de strings quanto o mesmo modelo sem ajuste. A decisão foi formulada como Cross-Encoder, em que o modelo lê as duas descrições juntas, e o ajuste usou LoRA (\textit{Low-Rank Adaptation}), técnica que treina só um adaptador de poucos parâmetros sobre o modelo-base (Seção~\ref{sec:fund-em} e Seção~\ref{sec:fund-slm}).
 
-A natureza do problema impõe desafios que tornam abordagens clássicas insuficientes:
+A Seção~\ref{sec:trabalhos-correlatos} discute os trabalhos mais próximos encontrados, o que os distingue deste e os limites da busca que os identificou.
 
-\begin{itemize}
-    \item Abreviações e truncamentos inconsistentes originados nos sistemas de PDV;
-    \item Inversão na ordem dos tokens descritivos;
-    \item Representações alternativas de unidades de medida (por exemplo, 1L vs. 1000ML vs. 0,9L);
-    \item Variação de granularidade descritiva entre lojas;
-    \item Marcas e variantes regionais com baixa representação em corpora genéricos;
-    \item Ruído tipográfico introduzido pelos sistemas de digitação dos PDVs.
-\end{itemize}
+O trabalho constrói os dados de treino e um teste anotado manualmente pela regra de SKU, compara o modelo ajustado com baselines lexicais, com o modelo-base sem ajuste e, como referência externa, com um modelo de grande porte, e relata também os resultados nulos e negativos. O modelo ajustado superou os métodos lexicais e o modelo-base sem ajuste neste teste (F1 ponderado de 0,846 [0,678; 0,957]) e, contra o GPT-6 Luna, modelo de grande porte, ficou sem diferença detectável ($\Delta$ 0,002 [$-$0,041; 0,045]), o que não equivale a afirmar equivalência; o texto trata ainda da execução do adaptador fora da plataforma de treino, com e sem quantização dos pesos. Parte dos pares de treino e o conjunto externo de avaliação vêm de material da TAIL. A TAIL (\textit{Technology and Artificial Intelligence League}) é uma liga acadêmica de inteligência artificial do Centro de Informática da UFPB, da qual o autor é membro, que desenvolve projetos de pesquisa e práticos em aprendizado de máquina. O restante do texto está organizado assim: a Seção~\ref{sec:fundamentacao} apresenta a fundamentação teórica e os trabalhos correlatos; a Seção~\ref{sec:metodologia}, a construção dos dados, o modelo, a avaliação e a inferência local; a Seção~\ref{sec:resultados}, os resultados e a discussão, com as ameaças à validade; e a Seção~\ref{sec:consideracoes}, as considerações finais.
 
-A Tabela~\ref{tab:heterogeneidade} ilustra a heterogeneidade real dos dados.
+\subsection{Objetivos}
+\label{sec:objetivos}
 
-\input{tabelas/tab_heterogeneidade_exemplos}
 
-Métodos tradicionais de comparação de strings --- TF-IDF, BM25, Levenshtein, Jaccard --- e embeddings semânticos genéricos sem especialização de domínio foram analisados e mostram-se insuficientes para este problema, em razão da intensidade e da especificidade do ruído presente. [resultado sumário dessa análise a inserir durante a execução (Seção~\ref{sec:baselines-avaliacao}), conforme apontado no parecer de avaliação de TCC I --- a afirmação acima já é sustentada por análise preliminar, cujos números serão reportados aqui assim que consolidados.] Esses métodos serão mantidos no projeto como baselines obrigatórios para comparação experimental.
+O objetivo geral deste trabalho foi desenvolver e avaliar um sistema de Entity Matching para produtos de supermercado, baseado no ajuste fino de um modelo de linguagem pequeno, investigando se o modelo especializado supera métodos tradicionais de similaridade de strings e o mesmo modelo sem ajuste na decisão de se duas descrições de lojas distintas correspondem ao mesmo SKU, em dados do projeto ALTA.
 
-\subsection{Delimitação do escopo}
-\label{sec:delimitacao-escopo}
-
-Este trabalho concentra-se na subtarefa de matching catálogo--dicionário: mapear um produto da base coletada à sua entrada correspondente no dicionário canônico. A subtarefa de matching intra-base (identificar o mesmo produto entre lojas distintas) é resolvida como consequência lógica da primeira: se dois produtos de lojas diferentes são mapeados à mesma entrada canônica, eles são transitivamente o mesmo produto, sem exigir um pipeline de matching separado. Essa inferência transitiva, no entanto, herda o erro de cada matching individual --- se o modelo erra o mapeamento de um dos dois produtos ao dicionário, o match inferido entre eles herda esse erro, uma limitação reconhecida desde já.
-
-Como a formulação de Cross-Encoder adotada (Seção~\ref{sec:formulacao-modelo}) classifica pares de descrições independentemente de sua origem --- canônica ou bruta ---, o mesmo modelo treinado é aplicável tanto a pares (produto, entrada canônica) quanto a pares (produto, produto), sem necessidade de retreinamento. Para validar empiricamente essa generalização, uma fatia suplementar de aproximadamente 50 a 100 pares produto--produto (sem intermediação do dicionário) compõe o conjunto de teste, extraída do mesmo esforço de anotação descrito na Seção~\ref{sec:construcao-dataset}.
+Como objetivos específicos, buscou-se: (i) construir os dados de treino e um conjunto de teste anotado manualmente pela regra de SKU, com partição que evite vazamento entre treino, validação e teste; (ii) implementar e avaliar, como referência comparativa, baselines lexicais (TF-IDF, de \textit{term frequency--inverse document frequency}; BM25; Levenshtein e Jaccard) e o modelo-base sem ajuste; (iii) medir o recall da blocagem lexical isoladamente, em amostra anotada, para quantificar o teto que ela impõe ao modelo; (iv) ajustar o Qwen3.5-2B com um adaptador LoRA, sob a formulação de Cross-Encoder; (v) avaliar o modelo por precisão, revocação e F1 no teste, com intervalos de confiança e testes pareados, e pela PR-AUC na validação e no conjunto externo; (vi) investigar um pipeline progressivo que reserva um método de menor custo para os casos fáceis; (vii) analisar qualitativamente os erros do modelo, por categorias; (viii) realizar uma ablação do treino, cumprida só em parte, limitada à retirada dos dados derivados da TAIL; e (ix) verificar se o modelo final reproduz fora da plataforma de treino o resultado nela obtido, num laptop, e quanto a quantização dos pesos custa em qualidade, em memória e em tempo por par.
 
 % ============================================================
-% 2. REVISÃO DE LITERATURA
+% 2. FUNDAMENTAÇÃO TEÓRICA
 % ============================================================
-\section{Revisão de Literatura}
+\section{Fundamentação Teórica}
+\label{sec:fundamentacao}
 
-% \begin{dica}
-% \noindent\textbf{Dica ao autor — Como escrever a Fundamentação Teórica:}
-%
-% Esta seção demonstra que você \textbf{domina} o assunto. Mas dominar não é listar --- é \textbf{sintetizar criticamente}. Organize por \textbf{eixos temáticos} (não por autor). Por exemplo: primeiro defina os conceitos gerais (aprendizado supervisionado), depois os modelos específicos (Regressão Logística, RF, LightGBM), e finalmente as métricas de avaliação.
-%
-% \textbf{O que NÃO fazer} (colagem de citações): ``Segundo Silva (2020), X. De acordo com Santos (2021), X. Para Oliveira (2022), X.'' ← Isso é um catálogo.
-%
-% \textbf{O que FAZER} (síntese): ``A definição de X evoluiu. Enquanto Silva (2020) enfatiza A, Santos (2021) amplia ao incluir B. Oliveira (2022) propõe uma integração de ambos, argumentando que C.'' ← Aqui você compara, conecta e avalia.
-%
-% Inclua uma subseção de \textbf{Trabalhos Correlatos}: o que já foi feito de similar? Quais resultados obtiveram? \textbf{Como seu trabalho se diferencia?} Use \texttt{\textbackslash citeonline\{\}} quando o autor é sujeito da frase; \texttt{\textbackslash cite\{\}} para citações indiretas ao final do período.
-% \end{dica}
+Esta seção reúne os conceitos de que o restante do texto depende: a tarefa de Entity Matching e a formulação de Cross-Encoder, o modelo de linguagem pequeno e as técnicas de ajuste e de representação numérica usadas, as métricas e testes estatísticos da avaliação e, por fim, os trabalhos mais próximos. Cada técnica é apresentada com a fonte que a sustenta; o que este trabalho fez de diferente do que a fonte descreve é dito no ponto em que a técnica aparece.
 
-A tarefa de Entity Matching (EM) --- também referida como resolução de entidades ou vinculação de registros --- consiste em decidir se duas descrições referem-se à mesma entidade do mundo real, e constitui etapa central em pipelines de integração de dados. \citeonline{mudgal2018} exploraram sistematicamente o espaço de projeto de arquiteturas de aprendizado profundo para EM, no trabalho que originou o sistema DeepMatcher, demonstrando que abordagens neurais são particularmente eficazes para atributos textuais heterogêneos mal atendidos por funções simples de similaridade de strings --- precisamente o regime de ruído observado em dados de PDV. Ainda assim, esses métodos dependem de grandes volumes de dados rotulados e de representações treinadas do zero para cada conjunto de dados.
 
-A adoção de modelos de linguagem pré-treinados (PLMs) baseados em transformers marcou a transição seguinte. \citeonline{brunner2020} compararam empiricamente arquiteturas transformer e transfer learning na tarefa de EM, mostrando que as arquiteturas transformer superam métodos clássicos de aprendizado profundo por uma margem média de 27,5\%. Esse avanço foi consolidado pelo sistema Ditto: \citeonline{li2020} formularam o EM como classificação de pares de sequências sobre PLMs, com três otimizações --- injeção de conhecimento de domínio, sumarização de sequências longas e aumentação de dados. Os autores reportaram ganhos de até 29\% em F1 sobre o estado da arte anterior, além de atingir resultados equivalentes com metade dos dados rotulados --- resultado diretamente relevante ao cenário de rótulos escassos deste trabalho. No domínio específico de produtos, \citeonline{peeters2021} propuseram o fine-tuning de BERT com objetivo duplo para EM --- que combina a classificação binária de match com uma tarefa auxiliar de identificação da entidade real subjacente a cada registro, favorecendo representações mais discriminativas --- e, posteriormente, \citeonline{peeters2022} propuseram o aprendizado contrastivo supervisionado para product matching, trabalho que fundamenta tecnicamente a via de bi-encoder considerada como extensão futura. Em direção complementar, \citeonline{wang2023sudowoodo} propuseram o Sudowoodo, método de aprendizado contrastivo auto-supervisionado de propósito múltiplo para integração e preparação de dados, reduzindo ainda mais a dependência de pares rotulados ao explorar sinais extraídos dos próprios dados não rotulados.
+\subsection{Entity Matching e Cross-Encoders}
+\label{sec:fund-em}
 
-A abordagem por bi-encoder remonta ao Sentence-BERT: \citeonline{reimers2019} propuseram uma modificação da rede BERT com estruturas siamesas e de tripla para derivar embeddings de sentença semanticamente significativos, comparáveis por similaridade de cosseno, reduzindo o custo de encontrar o par mais similar de 65 horas para cerca de 5 segundos. Essa propriedade de escalabilidade é o que torna a geração de candidatos por busca de vizinhos aproximados (ANN) viável sobre milhares de produtos.
+Entity Matching (EM) é a tarefa de decidir se dois registros descrevem a mesma entidade do mundo real; nos dados deste trabalho, se duas descrições de produtos, vindas de lojas distintas, são o mesmo SKU. Como comparar todos os pares de uma base é inviável, os sistemas de EM costumam ter duas etapas: a blocagem, que reduz o número de comparações a um conjunto de pares candidatos, e o matching, que decide sobre cada candidato \cite{papadakis2020}. A blocagem usada aqui é lexical e clássica, ao contrário da blocagem aprendida por aprendizado profundo, estudada por \citeonline{thirumuruganathan2021}. Ela se apoia no TF-IDF e, na construção do pool de avaliação, também no BM25, que pontua a similaridade lexical entre uma consulta e um documento com ponderação de frequência e de comprimento \cite{robertson2009}.
 
-Mais recentemente, modelos de linguagem generativos deslocaram a fronteira. \citeonline{peeters2023} avaliaram o ChatGPT em EM sobre dados de produtos, encontrando desempenho geralmente inferior ao de um RoBERTa com fine-tuning, mas com a vantagem de dispensar treinamento adicional e de generalizar para dados não vistos. A investigação direta do fine-tuning de LLMs generativos para EM foi conduzida por \citeonline{steiner2025}, que analisaram o processo em duas dimensões: a representação dos exemplos de treino --- com adição de explicações geradas por LLM --- e a seleção e geração desses exemplos. Este é o trabalho de referência mais próximo da abordagem aqui proposta, ainda que conduzido sobre benchmarks em inglês e sem o perfil de ruído de sistemas de PDV. Como recurso de avaliação, \citeonline{peeters2024wdc} introduziram o WDC Products, um benchmark multidimensional de product matching.
+O Transformer substitui a recorrência por mecanismos de atenção e é a base dos modelos de linguagem usados neste trabalho \cite{vaswani2017}. O BERT, um modelo pré-treinado a partir dele, concatena os dois textos de um par em uma única entrada, o que dá a formulação de Cross-Encoder: o modelo lê as duas descrições juntas e decide sobre o par \cite{devlin2019}. A aplicação dessa formulação ao EM, com modelos de linguagem pré-treinados, foi estudada por \citeonline{li2020} e por \citeonline{brunner2020}. O contraponto é o Bi-Encoder, que codifica cada texto separadamente e compara os vetores resultantes \cite{reimers2019}; ele não deixa as duas descrições interagirem dentro do modelo. Este trabalho adota só o Cross-Encoder; o Bi-Encoder e as arquiteturas híbridas ficam fora do escopo.
 
-Dois eixos delimitam a lacuna que este trabalho ocupa. O primeiro é o de baixo recurso: \citeonline{kasai2019} observam que, embora métodos de aprendizado profundo atinjam desempenho estado da arte sobre dados de benchmark, eles requerem grandes volumes de dados rotulados, tipicamente indisponíveis em aplicações reais de resolução de entidades, e propõem combinar transfer learning e active learning para mitigar essa dependência. A ausência total de ground truth anotado no projeto ALTA situa este trabalho exatamente nesse regime --- mais severo, inclusive, por partir de zero rótulos. Em direção complementar, \citeonline{tu2022} propuseram um método de adaptação de domínio para resolução de entidades profunda, investigando se um modelo treinado sobre um domínio de origem bem rotulado pode ser adaptado a um domínio-alvo com poucos ou nenhum rótulo --- cenário estruturalmente próximo ao deste trabalho, em que o domínio de produtos de supermercado em português carece de rótulos nativos. Ferramentas clássicas de gerência de EM, como o Magellan \cite{konda2016}, consolidaram o pipeline canônico de blocagem seguida de matching que ainda estrutura o campo e informa a etapa de geração de candidatos aqui adotada.
+Mais recentemente, modelos de linguagem de grande porte passaram a ser aplicados ao EM. \citeonline{narayan2022} mostraram que modelos de uso geral resolvem, por instruções no próprio enunciado, tarefas de integração de dados, entre elas o EM, e \citeonline{wang2025} compararam estratégias de uso desses modelos para EM (pareada, por comparação e por seleção) em vários conjuntos. Nenhum deles é o objeto deste trabalho, que ajusta um modelo pequeno; o GPT-6 Luna entra na avaliação como referência externa, usado sem ajuste e sem receber o rótulo, e não como método proposto.
 
-O segundo eixo é linguístico e de domínio. A literatura de EM concentra-se predominantemente em dados em inglês, com benchmarks consolidados (WDC Products, Amazon-Google, DBLP-ACM). Para o português brasileiro, o trabalho mais próximo identificado trata de tarefa correlata, porém distinta: \citeonline{silva2021} aplicaram Named Entity Recognition a títulos de produtos do maior e-commerce de varejo brasileiro, concluindo que um pipeline clássico de aprendizado de máquina ainda se mostra mais útil que grandes modelos pré-treinados quando se consideram throughput e eficiência. Trata-se, contudo, de extração de atributos (NER), e não de matching de entidades (EM), e sobre dados de e-commerce, não de PDV de supermercado. Não foi identificado trabalho de EM de produtos de supermercado em português brasileiro com o perfil de ruído de sistemas de PDV --- lacuna que justifica a contribuição central desta proposta.
+
+\subsection{Modelos de Linguagem Pequenos e Ajuste Fino com LoRA}
+\label{sec:fund-slm}
+
+Neste trabalho, chama-se modelo de linguagem pequeno (\textit{small language model}, SLM) um modelo de linguagem com poucos bilhões de parâmetros, em contraste com os modelos de grande porte acessados por API (interface de programação de aplicações). A definição é por porte, adotada para delimitar o objeto do estudo: o modelo-base, o Qwen3.5-2B, tem 2 bilhões de parâmetros e licença Apache 2.0 \cite{qwen2026}. Ele foi usado na revisão fixada no registro de cada execução, e a escolha por um modelo desse porte permite treinar e executar o adaptador em uma única unidade de processamento gráfico (GPU) e, na inferência local, em um laptop.
+
+O ajuste supervisionado com exemplos em forma de instrução melhora o desempenho de modelos de linguagem em tarefas novas \cite{wei2022}. O artigo de referência trata de instruções em linguagem natural; este trabalho usa um enunciado de pergunta com duas alternativas e resposta de uma só letra, uma adaptação que não herda os resultados daquele artigo, e que foi avaliada aqui por conta própria.
+
+A LoRA congela os pesos do modelo e treina matrizes de posto baixo acrescentadas a algumas de suas camadas, o que reduz muito o número de parâmetros treináveis e permite guardar só o adaptador \cite{hu2022}. O treino e a inferência na plataforma usaram o formato bfloat16 (bf16), que mantém a faixa dinâmica do ponto flutuante de 32 bits com menos bits de mantissa e foi estudado para o treino de redes profundas \cite{kalamkar2019}.
+
+Na inferência local, os pesos do modelo final foram ainda quantizados para 8 e 4 bits. A quantização afim mapeia valores reais a inteiros por escala e deslocamento \cite{jacob2018}. O artigo de referência trata de pesos e de ativações; a quantização aqui foi só dos pesos, em grupos de 64 valores e sem calibração, e o cálculo seguiu em bf16, de modo que o ganho esperado é de memória e de espaço em disco, não de tempo.
+
+
+\subsection{Métricas de Avaliação}
+\label{sec:fund-metricas}
+
+A decisão de \textit{match} é uma classificação binária, avaliada por precisão (fração dos pares preditos como \textit{match} que o são), revocação (fração dos \textit{match} reais que o modelo encontra) e F1, a média harmônica das duas. Como o teste foi amostrado por estratos de score lexical, com probabilidades de inclusão diferentes, as métricas globais são estimativas ponderadas pós-estratificadas, em que cada par pesa o inverso da sua probabilidade de inclusão \cite{horvitz1952}. Sendo $N_h$ a população do estrato $h$ e $n_h$ o número de pares do estrato no teste avaliado, o par $i$, do estrato $h(i)$, recebe o peso
+\begin{equation}
+\label{eq:peso}
+w_i = \frac{N_{h(i)}}{n_{h(i)}},
+\end{equation}
+e as contagens ponderadas são $\mathrm{TP}_w = \sum_i w_i\, y_i\, \hat{y}_i$, $\mathrm{FP}_w = \sum_i w_i\, (1-y_i)\, \hat{y}_i$ e $\mathrm{FN}_w = \sum_i w_i\, y_i\, (1-\hat{y}_i)$, em que $y_i$ é o rótulo do par e $\hat{y}_i$ a decisão do método, ambos iguais a 1 para \textit{match} e a 0 para \textit{não-match}. A precisão, a revocação e o F1 ponderados resultam dessas contagens:
+\begin{equation}
+\label{eq:f1}
+P_w = \frac{\mathrm{TP}_w}{\mathrm{TP}_w + \mathrm{FP}_w}, \qquad R_w = \frac{\mathrm{TP}_w}{\mathrm{TP}_w + \mathrm{FN}_w}, \qquad F_1 = \frac{2\,\mathrm{TP}_w}{2\,\mathrm{TP}_w + \mathrm{FP}_w + \mathrm{FN}_w}.
+\end{equation}
+A PR-AUC \cite{davis2006pr}, a área sob a curva de precisão e revocação, resume o ranqueamento dos scores sem depender de um limiar.
+
+A incerteza das estimativas foi medida por \textit{bootstrap}, que reamostra os dados com reposição para obter intervalos de confiança \cite{efron1979}, aqui estratificado. A diferença entre dois métodos no mesmo teste foi avaliada pelo teste de McNemar, que compara dois classificadores nos mesmos pares pela contagem das discordâncias \cite{mcnemar1947}. A consistência da anotação foi medida pelo $\kappa$ de Cohen, a concordância entre duas passadas corrigida pela concordância esperada ao acaso \cite{cohen1960}.
+
+
+\subsection{Trabalhos Correlatos}
+\label{sec:trabalhos-correlatos}
+
+Os trabalhos mais próximos se dividem em três grupos. O primeiro estuda o uso de modelos de linguagem de grande porte para EM \cite{narayan2022,wang2025}, categoria em que está o GPT-6 Luna, referência externa deste trabalho. O segundo é a literatura de EM de produtos, em geral sobre dados em inglês: \citeonline{peeters2021} ajustaram o BERT com objetivo duplo para EM, \citeonline{peeters2022} aplicaram aprendizado contrastivo supervisionado ao \textit{product matching}, \citeonline{peeters2023} avaliaram o ChatGPT para EM, \citeonline{peeters2024wdc} propuseram o benchmark WDC Products e \citeonline{steiner2025} investigaram o ajuste fino de modelos de linguagem de grande porte para EM. Esses cinco trabalhos são de um só grupo de pesquisa, o de Peeters e Bizer, o que limita a diversidade de fontes sobre EM de produtos. O terceiro é o de dados em português, descrito a seguir.
+
+Em português, \citeonline{silva2021} trataram o reconhecimento de entidades nomeadas em títulos de produtos, uma tarefa distinta do EM. O trabalho da TAIL \cite{lira2026tail} avalia modelos de linguagem \textit{zero-shot} para normalizar títulos de produtos em português, sem ajuste fino; os autores reportam, no resumo do artigo, F1 de matching de 0,44 a 0,78 conforme o modelo. Parte dos autores é da mesma instituição do autor e do orientador deste trabalho, e o autor é membro da liga; o artigo da WESAAC resulta de uma atividade da própria liga (informação do autor); o conjunto externo usado aqui (Seção~\ref{sec:res-tail}) é o benchmark de 1.200 pares desse artigo, e os resultados nele são tratados como exploratórios, por serem de outro domínio.
+
+O trabalho mais próximo encontrado é o STEPMatch \cite{alves2025stepmatch}, que faz \textit{record linkage} de descrições curtas de notas fiscais eletrônicas brasileiras, com recuperação lexical e semântica seguida de reranqueamento por um Cross-Encoder BERT multilíngue, e relata ganho de F1 (98,6 contra 94,3) ao combinar dados em inglês e em português. Ele também treina com rótulos em português, de modo que a diferença para este trabalho não está nesse ponto. O que as fontes sustentam como diferenças é o modelo (BERT multilíngue, em vez de um modelo generativo pequeno ajustado com LoRA), a origem dos rótulos (pares construídos a partir do identificador do produto e de busca por BM25; o artigo não descreve anotação manual dos rótulos), o domínio (notas fiscais de um estado, em vez de descrições de ponto de venda de supermercado) e o desenho (\textit{record linkage} com reranqueamento, em vez de decisão par a par). Em buscas na web feitas em 7 de dezembro de 2026, não se encontrou trabalho que avalie, em descrições de produtos de supermercado em português, um modelo de linguagem generativo pequeno ajustado com LoRA e formulado como Cross-Encoder, com teste padrão-ouro anotado manualmente; essa verificação se limita a essas buscas e pode não esgotar a literatura.
+
 
 % ============================================================
-% 3. OBJETIVOS
-% ============================================================
-\section{Objetivos}
-
-\subsection{Objetivo Geral}
-
-Desenvolver e avaliar um sistema de Entity Matching para produtos de supermercado baseado no fine-tuning supervisionado de um Small Language Model (SLM), investigando se um modelo especializado no domínio supera métodos tradicionais e modelos genéricos no problema de correspondência de produtos em dados reais do projeto ALTA/CNPq.
-
-\subsection{Objetivos Específicos}
-\label{sec:objetivos-especificos}
-
-\begin{itemize}
-    \item Construir um conjunto de dados rotulado de pares de produtos (match / não-match) a partir dos dados reais do projeto, combinando geração de dados de treino assistida por ferramenta, supervisão distante via dicionário canônico e um conjunto de teste padrão-ouro anotado manualmente;
-    \item Implementar e avaliar um conjunto de baselines clássicos (TF-IDF, BM25, Levenshtein, Jaccard e embeddings genéricos) como referência comparativa;
-    \item Investigar um pipeline progressivo que reserve métodos de menor custo computacional para os casos triviais e o modelo especializado para os casos difíceis;
-    \item Realizar o fine-tuning de um SLM (tendo LLaMA 3.2 3B como candidato principal) para a tarefa de Entity Matching no domínio-alvo, sob a formulação de Cross-Encoder (classificação de pares);
-    \item Avaliar o modelo com métricas adequadas ao problema: Precision, Recall e F1 para classificação binária, além de MRR e Recall@K para a tarefa de ranqueamento de candidatos;
-    \item Conduzir experimentos de ablação para isolar as contribuições individuais das decisões metodológicas relevantes (por exemplo, aumentação de dados e mineração de negativos difíceis --- pares não-match textualmente muito similares, como mesma categoria de produto com marcas diferentes, mais informativos ao treino do que negativos amostrados aleatoriamente);
-    \item Conduzir análise de erro qualitativa, categorizando as falhas por tipo de ruído (abreviação, unidade, marca, categoria);
-    \item Produzir um artigo científico submetível a conferência nacional da área (BRACIS, ENIAC ou PROPOR).
-\end{itemize}
-
-As arquiteturas Bi-Encoder (embeddings especializados com recuperação por similaridade) e híbrida (recuperação seguida de reranqueamento) são reconhecidas como direções promissoras, porém deliberadamente situadas como trabalho futuro, em razão do escopo temporal do trabalho.
-
-% ============================================================
-% 4. METODOLOGIA
+% 3. METODOLOGIA
 % ============================================================
 \section{Metodologia}
+\label{sec:metodologia}
 
-% \begin{dica}
-% \noindent\textbf{Dica ao autor — Como escrever a Metodologia:}
-%
-% A metodologia é o seu \textbf{protocolo de laboratório}. Um pesquisador independente deve conseguir reproduzir todo o estudo lendo apenas esta seção. Inclua obrigatoriamente:
-% \begin{itemize}
-%     \item \textbf{Dados:} Fonte, volume, período de coleta, formato, dicionário de variáveis.
-%     \item \textbf{Pré-processamento:} Tratamento de \textit{missing values} (qual estratégia e por quê), \textit{outliers}, codificação, normalização.
-%     \item \textbf{Divisão treino/teste:} Proporção e método (\textit{holdout}, \textit{K-fold}, \textit{stratified}).
-%     \item \textbf{Algoritmos:} Quais, com quais hiperparâmetros, e por que foram escolhidos.
-%     \item \textbf{Métricas:} Quais métricas de avaliação e por que são adequadas para o problema.
-%     \item \textbf{Reprodutibilidade:} \textit{Seed}, versões de software, link do repositório.
-% \end{itemize}
-% Use verbos no \textbf{pretérito perfeito} se os experimentos já foram realizados (``foram treinados'', ``utilizou-se''), ou no \textbf{futuro} se for um projeto de pesquisa (``serão treinados'').
-% \end{dica}
+Esta seção descreve o que foi executado: a coleta e o pré-processamento dos dados, a construção dos conjuntos de dados e do padrão-ouro de teste, a formulação do modelo e do ajuste fino, a blocagem, os métodos de comparação e o protocolo de avaliação, o pipeline progressivo, a inferência local com quantização e os registros que sustentam a reprodução. Os dados vêm dos registros de preços do projeto ALTA (CNPq), que monitora supermercados da Paraíba, do Ceará e do Piauí (Seção~\ref{sec:coleta-preprocessamento}). A tarefa foi formulada em nível de produto $\times$ produto: dadas duas descrições de lojas distintas, decidir se se referem ao mesmo SKU, isto é, à mesma composição, marca, variante e tamanho. A Figura~\ref{fig:pipeline} resume as etapas e a ordem em que foram executadas.
 
-\subsection{Construção do conjunto de dados e ground truth}
+\begin{figure}[htbp]
+\centering
+\caption{Etapas do método, da base de dados à avaliação}
+\label{fig:pipeline}
+\begin{tikzpicture}[
+    etapa/.style={draw, rounded corners=2pt, align=center, font=\footnotesize, text width=4.3cm, minimum height=1.6cm, inner sep=3pt},
+    larga/.style={etapa, text width=14.3cm, minimum height=0.8cm},
+    seta/.style={-{Stealth[length=2mm]}, thick},
+    node distance=0.55cm and 0.5cm]
+\node[larga] (base) {Base ALTA: registros de preços de supermercados, sem duplicatas exatas};
+\node[larga, below=of base] (part) {Partição por componentes conexos de similaridade textual, antes de qualquer geração ou aumentação de dados};
+\node[etapa, below=of part] (val) {Validação: pool de candidatos anotado às cegas pelo autor};
+\node[etapa, left=of val] (trn) {Treino: pares de cinco origens (perturbação, tamanho diferente, anotação do autor, TAIL e sintéticos)};
+\node[etapa, right=of val] (tst) {Teste: candidatos da blocagem TF-IDF, sorteados por estrato de score};
+\node[etapa, below=of trn] (lora) {Ajuste fino LoRA do Qwen3.5-2B, formulado como Cross-Encoder};
+\node[etapa, below=of val] (lim) {Recall da blocagem e escolha do limiar de decisão};
+\node[etapa, below=of tst] (anot) {Anotação manual pela regra de SKU, com reteste e adjudicação};
+\node[larga, below=of lim] (aval) {Avaliação no teste: estimativas ponderadas com intervalo de confiança e \mbox{McNemar} contra baselines lexicais, modelo-base sem ajuste e GPT-6 Luna};
+\node[larga, below=of aval] (comp) {Análises complementares: ablação sem a TAIL, pipeline progressivo, análise de erro, conjunto externo da TAIL e inferência local com quantização};
+\draw[seta] (base) -- (part);
+\draw[seta] (part.south -| trn.north) -- (trn.north);
+\draw[seta] (part.south) -- (val.north);
+\draw[seta] (part.south -| tst.north) -- (tst.north);
+\draw[seta] (trn) -- (lora);
+\draw[seta] (val) -- (lim);
+\draw[seta] (tst) -- (anot);
+\draw[seta] (lora) -- (lim);
+\draw[seta] (lora.south) -- (lora.south |- aval.north);
+\draw[seta] (lim.south) -- (aval.north);
+\draw[seta] (anot.south) -- (anot.south |- aval.north);
+\draw[seta] (aval) -- (comp);
+\end{tikzpicture}
+\vspace{2mm}
+\fonte{Elaborado pelo autor}
+\end{figure}
+
+\subsection{Coleta e Pré-processamento}
+\label{sec:coleta-preprocessamento}
+
+Os dados vieram de um extrato consolidado de preços do projeto ALTA, de 10 de setembro de 2026, com 30.259 registros. Desses, 1.129 (3,7\%) eram duplicatas exatas, idênticas em todas as colunas, removidas na limpeza; o resultado foram 29.130 registros, a base limpa em que se apoiam a caracterização da Seção~\ref{sec:analise-exploratoria} e os conjuntos descritos adiante. A limpeza removeu só defeitos objetivos de coleta e preservou o ruído linguístico de PDV, que é o objeto do estudo.
+
+\subsection{Construção do Conjunto de Dados e Padrão-Ouro}
 \label{sec:construcao-dataset}
 
-O maior risco técnico do projeto é a inexistência de ground truth anotado --- condição que inviabiliza treinamento supervisionado e avaliação rigorosa sem trabalho prévio de rotulagem. Este desafio é tratado como parte integrante da contribuição do trabalho, e não como limitação a ser minimizada. A estratégia adotada separa deliberadamente as origens dos rótulos de treino e de teste, de modo a preservar a validade da avaliação.
+A base não tinha pares rotulados. As origens dos rótulos de treino e de avaliação foram mantidas separadas por construção: todos os rótulos de validação e de teste vieram de anotação manual do autor, e nenhum modelo de linguagem, gerador de dados ou regra automática produziu ou rotulou um par de validação ou de teste. Se o teste tivesse sido produzido por um gerador, a avaliação mediria a aderência do modelo à distribuição desse gerador, e não a capacidade de resolver o problema real.
 
-\textbf{Treino.} O conjunto de treino é construído a partir de três mecanismos combinados: (i) geração de pares rotulados assistida por ferramenta de geração de dados sintéticos, disponibilizada pela Dharma-AI; (ii) supervisão distante --- técnica que deriva rótulos automaticamente de uma fonte estruturada preexistente, sem anotação humana direta ---, em que o mapeamento inferível ao dicionário canônico (por exemplo, correspondência de marca e unidade normalizada) fornece rótulos provisórios; e (iii) aumentação sintética por perturbação controlada de tokens (abreviação, troca de unidades, inversão de ordem). A ferramenta de geração é movida por modelos de linguagem de grande porte; por essa razão, seu uso é restrito ao conjunto de treino.
+\textbf{Regra de rotulagem.} Dois produtos são o mesmo SKU quando coincidem composição, marca, variante e tamanho. Unidades equivalentes (0,9~L e 900~ML) e diferenças de abreviação, de ordem das palavras ou de ruído tipográfico não impedem o \textit{match}. Marca diferente (inclusive marca própria contra marca nacional), tamanho diferente, kit ou promoção contra item avulso, variante diferente e categoria diferente da mesma marca são \textit{não-match}. Quando a descrição não bastava para decidir, o par recebia o rótulo transitório \textit{incerto}.
 
-\textbf{Teste e validação.} O conjunto de teste é um padrão-ouro de aproximadamente 300 a 500 pares, anotado manualmente pelo autor diretamente sobre os dados reais do projeto, de forma independente da ferramenta de geração. Esta separação é uma decisão metodológica central: caso o conjunto de teste fosse produzido pela mesma ferramenta baseada em modelo de linguagem empregada no treino, a avaliação seria circular e mediria a aderência do modelo à distribuição do gerador, e não sua capacidade de resolver o problema real. Os produtos que compõem o conjunto de teste são removidos da base que alimenta a geração de treino, aplicando-se a partição por produto canônico antes da geração, de modo a impedir vazamento.
+\textbf{Partição.} A divisão em treino, validação e teste foi feita antes de qualquer geração ou aumentação de dados, sobre os 28.921 produtos distintos da base (descrição normalizada e loja). Os produtos foram ligados por similaridade textual (cosseno TF-IDF de palavras maior ou igual a 0,7), e cada componente conexo, acrescido das arestas dos pares do teste, foi inteiro para uma única partição: o que toca o teste foi para o teste, o que toca o pool de validação descrito adiante foi para a validação, e o restante foi para o treino. O resultado foram 12.656 produtos no treino (43,8\% da base), 9.953 na validação (34,4\%) e 6.312 no teste (21,8\%). O corte em 0,7 não separa todos os pares equivalentes: dos 81 pares positivos do pool de validação, 23 (28,4\%) têm os dois produtos em componentes diferentes, e só 25 desses 81 positivos ficaram na validação.
 
-\textbf{Confiabilidade da anotação.} Sendo a anotação conduzida por um único anotador, não é aplicável o cálculo de concordância inter-anotadores (Cohen's Kappa). Adota-se, em seu lugar, um procedimento de teste-reteste (concordância intra-anotador): um subconjunto correspondente a pelo menos 50\% do conjunto de teste é reanotado após intervalo de pelo menos sete dias, sem acesso aos rótulos originais, e a concordância entre as duas passagens é reportada como medida de consistência interna (faixa desejável de Kappa superior a 0,75). Casos genuinamente indecidíveis recebem rótulo transitório e são adjudicados por consulta ao dicionário canônico oficial, não integrando o conjunto de teste. A alternativa de recrutar um segundo anotador --- ainda que sobre um subconjunto restrito e sem acesso ao pipeline de geração e às heurísticas de supervisão distante, o que permitiria reportar uma concordância inter-anotadores genuína --- foi considerada e descartada por indisponibilidade de um colaborador com esse perfil no horizonte deste trabalho; o risco de vazamento de critério do treino para os rótulos de teste, decorrente de o mesmo autor conhecer ambas as etapas, é reconhecido explicitamente como limitação, mitigada apenas parcialmente pelo teste-reteste.
+\textbf{Validação.} A validação foi formada a partir do pool anotado para medir a blocagem (Seção~\ref{sec:blocagem}): 75 âncoras sorteadas sem filtro de similaridade, cada uma com a união dos 100 candidatos mais similares de outras lojas segundo o TF-IDF de palavras, o BM25 e o TF-IDF de $n$-gramas de caracteres, apresentados ao autor em ordem alfabética e sem indicar o método nem a posição de cada candidato. O autor anotou 11.002 pares únicos, com 81 \textit{match} e 37 \textit{incerto}. A validação é o subconjunto desses pares cujos dois produtos ficaram na partição de validação, sem os \textit{incerto} e os duplicados: 5.906 pares, dos quais 25 \textit{match}. Desses, 1.129 pares estão dentro da blocagem congelada, e é só neles que se escolhe o limiar de decisão (Seção~\ref{sec:baselines-avaliacao}).
 
-\textbf{Guidelines de anotação.} As regras de decisão para match/não-match --- incluindo casos-limite como variantes de composição (integral vs. desnatado), marcas próprias vs. nacionais e diferenças de tamanho/unidade --- estão documentadas em protocolo próprio (\texttt{docs/protocolo\_anotacao.md}, repositório do projeto), mantido como artefato versionado e auditável. O dicionário canônico recebido do projeto ALTA confirma a granularidade por produto genérico (por exemplo, uma única entrada ``ARROZ BRANCO'', sem variantes por marca ou tamanho de embalagem); a regra de tamanho/unidade documentada no protocolo é a correspondente a essa granularidade.
+\textbf{Teste.} O teste teve 300 pares sorteados entre os candidatos da blocagem congelada (pares únicos dos 20 produtos mais similares de outras lojas), estratificados em seis estratos: quatro faixas de score TF-IDF, um estrato de pares de tamanho divergente com score de 0,50 ou mais (negativos difíceis, 20\% do teste) e um estrato de textos idênticos entre lojas. Cada par tem probabilidade de inclusão conhecida, e a população de cada estrato ($N_h$) sustenta as estimativas ponderadas da avaliação (Tabela~\ref{tab:composicao-teste-pxp}).
 
-\textbf{Divisão dos dados e prevenção de vazamento.} O particionamento é estratificado por produto canônico: todos os pares que envolvem um dado produto do dicionário permanecem integralmente em uma única partição, com proporção sugerida de 70\% para treino, 15\% para validação e 15\% para teste. A aumentação sintética é aplicada exclusivamente ao treino, após o particionamento. O dicionário canônico recebido possui uma coluna adicional (\texttt{cod\_padrao}) cujo significado não foi confirmado com o time do ALTA; optou-se por não utilizá-la como sinal de categoria, de modo que a estratificação e a geração de candidatos não incorporam balanceamento por categoria de produto.
+\input{tabelas/tab_composicao_teste_pxp}
 
-\subsection{Formulação e modelo}
-\label{sec:formulacao-modelo}
+A primeira passada de anotação ocorreu em 15 e 16 de novembro de 2026 e resultou em 140 \textit{match}, 141 \textit{não-match} e 19 \textit{incerto}. Os 19 \textit{incerto} foram adjudicados pelo próprio autor, em arquivo separado e com a fonte registrada como distinta (\texttt{autor\_adjudicacao}): 9 viraram rótulo definitivo (2 \textit{match} e 7 \textit{não-match}) e 10 permaneceram indecididos e ficaram fora do teste. O teste final tem 290 pares, 142 \textit{match} e 148 \textit{não-match}. A ausência de informação na descrição não foi tratada como \textit{não-match}, e todas as tabelas do teste foram calculadas com e sem os 9 pares adjudicados.
 
-O problema é formulado como uma tarefa de Cross-Encoder: dado um par de descrições de produtos, o modelo produz uma decisão binária de match / não-match. Esta formulação privilegia a precisão e simplifica a avaliação; seu custo de inferência quadrático é mitigado por uma etapa prévia de blocagem sobre o dicionário canônico de aproximadamente 1.500 entradas.
+\textbf{Confiabilidade da anotação.} Havendo um único anotador, não se calculou concordância entre anotadores. O procedimento foi o teste-reteste intra-anotador: 150 dos 300 pares (50\%), sorteados por estrato com semente fixada antes de qualquer leitura de rótulo, foram reanotados sem acesso aos rótulos da primeira passada, e a concordância foi medida pelo $\kappa$ de Cohen \cite{cohen1960}. O protocolo previa intervalo de pelo menos sete dias e $\kappa$ acima de 0,75. \textbf{Desvio:} por restrição de prazo, o reteste foi feito 39 minutos depois da primeira passada; a concordância mede, portanto, a consistência de curto prazo e deve ser lida como limite superior da consistência do critério, e não como teste-reteste no intervalo planejado. O $\kappa$ foi de 0,812 para as três classes e de 0,896 na versão binária, sem os pares \textit{incerto} (Tabela~\ref{tab:kappa-reteste-pxp}). A anotação por um segundo anotador, que permitiria medir concordância entre anotadores, não foi realizada; o risco de o mesmo autor conhecer a construção do treino e rotular o teste é tratado como limitação (Seção~\ref{sec:res-ameacas}).
 
-A seleção do SLM segue critérios explícitos de tamanho, suporte a português, custo de fine-tuning e licença, resumidos na Tabela~\ref{tab:criterios_slm}. A comparação é deliberadamente restrita a modelos na faixa de 2 a 4 bilhões de parâmetros, e não estendida a modelos maiores (10 a 30 bilhões de parâmetros, quantizados e/ou com arquitetura de mistura de especialistas) que a infraestrutura de treino da Dharma-AI também suportaria em inferência: o critério decisivo é a viabilidade de operação continuada do modelo fine-tuned pelo próprio projeto ALTA após o encerramento deste trabalho, sem depender de GPUs de alta capacidade (48 a 141 GB de VRAM) cuja disponibilidade de longo prazo para a infraestrutura de produção do ALTA não está garantida. Um modelo na faixa de 2 a 4 bilhões de parâmetros preserva essa portabilidade operacional mesmo em hardware modesto. Adota-se o LLaMA 3.2 3B como candidato principal, por ser o único dos três a listar explicitamente o português entre seus idiomas de suporte, por equilibrar custo de adaptação e capacidade, e por dispor de documentação madura --- fatores relevantes ao horizonte temporal do trabalho. O Gemma 2 2B é mantido como candidato secundário de menor custo.
+\input{tabelas/tab_kappa_reteste_pxp}
 
-\input{tabelas/tab_criterios_selecao_slm}
-
-% \begin{dica}
-% \noindent\textbf{Dica ao autor:} As tabelas geradas pelos scripts Python são salvas em \texttt{latex/tabelas/} e importadas com \texttt{\textbackslash input\{../tabelas/nome\}}. Isso garante que, ao reexecutar o pipeline, os dados da tabela sejam atualizados sem que você precise editá-los manualmente.
-% \end{dica}
-%
-% \begin{dica}
-% \noindent\textbf{Dica ao autor:} Sempre referencie as figuras no texto antes de apresentá-las. Use \texttt{\textbackslash label\allowbreak \{fig:nome\}} e \texttt{\textbackslash ref\{fig:nome\}} para referência cruzada. O prefixo \texttt{fig:} ajuda a organizar as labels. Para figuras geradas pela pipeline, os arquivos \texttt{.eps} estão em \texttt{latex/figuras/}.
-% \end{dica}
-
-O fine-tuning será conduzido por meio de LoRA (Low-Rank Adaptation) em precisão bf16, sem quantização de 4 bits. LoRA insere matrizes treináveis de baixo posto em camadas do modelo, mantendo os pesos originais congelados --- reduzindo drasticamente o número de parâmetros ajustados; bf16 é um formato de ponto flutuante de 16 bits com a mesma faixa dinâmica do float32, evitando os problemas de overflow numérico comuns em fp16. Essa escolha é viabilizada pela infraestrutura da Dharma-AI, que disponibiliza GPUs com 48 GB (NVIDIA L40S) a 141 GB (NVIDIA H200) de memória de vídeo --- capacidade ampla para um modelo de 3 bilhões de parâmetros, tornando a quantização agressiva desnecessária e preservando maior precisão numérica no ajuste fino. [a confirmar oficialmente com o time de plataforma da Dharma-AI: configuração de produção vs. configuração de testes do ambiente.]
-
-\textbf{Plano de contingência computacional.} Caso a infraestrutura da Dharma-AI se torne indisponível, atrase ou ofereça VRAM inferior ao documentado, duas mitigações estão previstas: (i) migração para recursos de nuvem acadêmica ou Google Colab Pro como ambiente alternativo de treino; e (ii) redução do modelo-alvo para o Gemma 2 2B, candidato secundário já justificado na Tabela~\ref{tab:criterios_slm}, que demanda menos memória e mantém o cronograma viável sem necessidade de requalificar o pipeline de fine-tuning.
-
-\subsection{Blocagem e formulação de recuperação}
-
-A Figura~\ref{fig:pipeline} sintetiza o encadeamento entre blocagem lexical, geração de candidatos, reranqueamento pelo Cross-Encoder, roteamento pelo pipeline progressivo e a comparação experimental contra os baselines, descrito em detalhe ao longo desta e das próximas subseções.
-
-\input{figuras/fig_pipeline}
-
-A blocagem --- etapa que reduz o espaço de candidatos antes da aplicação do Cross-Encoder --- é realizada por meio de TF-IDF ou BM25 sobre o dicionário canônico, reaproveitando os mesmos métodos já implementados como baselines (Seção~\ref{sec:baselines-avaliacao}). Para cada produto de entrada, os k candidatos mais similares do dicionário são recuperados por similaridade lexical, e o Cross-Encoder pontua cada par (produto, candidato) com uma probabilidade de match. É importante demarcar que essa blocagem é um filtro lexical clássico, não uma arquitetura Bi-Encoder aprendida: a decisão de matching permanece inteiramente a cargo do Cross-Encoder, e o termo ``formulação de Cross-Encoder'' refere-se a esse modelo de decisão, não ao pipeline de produção como um todo --- distinção também adotada por trabalhos que tratam a blocagem como etapa independente do modelo de matching \cite{thirumuruganathan2021}.
-
-Essa arquitetura de recuperação define precisamente as métricas de ranqueamento: o Recall@K mede se o match verdadeiro está entre os k candidatos retornados pela blocagem após o reranqueamento do Cross-Encoder, e o MRR é calculado sobre a posição do match verdadeiro nessa lista reordenada. Consequentemente, a blocagem impõe um teto de recall que o Cross-Encoder não recupera sozinho --- limitação que será quantificada reportando-se o recall da blocagem isoladamente, antes do reranqueamento.
-
-\subsection{Baselines e avaliação}
-\label{sec:baselines-avaliacao}
-
-Antes de qualquer modelo especializado, um conjunto de baselines clássicos (TF-IDF, BM25, Levenshtein, Jaccard e embeddings genéricos) será implementado e avaliado sobre o mesmo conjunto de teste, com protocolo de avaliação congelado. Adicionalmente, o próprio LLaMA 3.2 3B sem fine-tuning (zero-shot, via prompt estruturado para a decisão de match/não-match) compõe o conjunto de baselines. O uso do mesmo modelo-base do fine-tuning como baseline zero-shot isola o efeito da especialização: eventuais diferenças de desempenho são atribuíveis ao processo de fine-tuning, e não a diferenças de arquitetura ou capacidade do modelo --- condição necessária para testar integralmente a hipótese central deste trabalho, que contrapõe o modelo especializado tanto a métodos tradicionais quanto a modelos genéricos.
-
-A avaliação reportará Precision, Recall e F1 para a decisão binária e, para o ranqueamento de candidatos, MRR e Recall@K. A diferença de desempenho entre o modelo especializado e os baselines será submetida a teste de significância estatística, em resposta direta à hipótese central (Seção~\ref{sec:hipotese-central}). Complementarmente, a fatia suplementar de pares produto--produto (Seção~\ref{sec:delimitacao-escopo}) é avaliada separadamente, para demonstrar que a formulação de Cross-Encoder generaliza à subtarefa de matching intra-base sem necessidade de retreinamento.
-
-\subsection{Pipeline progressivo}
-
-A investigação do pipeline progressivo (Seção~\ref{sec:objetivos-especificos}) é operacionalizada como uma análise pós-hoc sobre as saídas já geradas na Seção~\ref{sec:baselines-avaliacao}: define-se um limiar de confiança sobre a pontuação do baseline lexical mais forte (TF-IDF ou BM25) acima do qual a decisão de match/não-match é aceita sem consultar o SLM. Pares abaixo desse limiar --- os casos ambíguos --- são roteados ao Cross-Encoder fine-tuned. A análise mede a fração de pares resolvida pelo método barato, a economia computacional resultante e a eventual perda de acurácia frente a rodar o SLM sobre a totalidade dos pares, reaproveitando as avaliações da Semana 12 sem exigir novo treinamento.
-
-\subsection{Reprodutibilidade}
-
-A reprodutibilidade é tratada como requisito. O código será disponibilizado em repositório público após a defesa, com seeds fixas em todas as etapas estocásticas (particionamento, geração e treino), configurações versionadas (YAML/Hydra), ambiente com dependências travadas e rastreamento de experimentos por meio de uma única ferramenta (Weights \& Biases ou MLflow). Uma vez que a geração de treino recorre a modelos de linguagem, cujas chamadas podem não ser determinísticas, o próprio conjunto de treino gerado será versionado e publicado como artefato, garantindo a reprodutibilidade dos experimentos mesmo sem a reprodução bit a bit da geração. [a confirmar: a disponibilização do repositório de código e do conjunto de teste anotado está condicionada à autorização dos coordenadores do projeto ALTA/CNPq, dadas as possíveis restrições de compartilhamento dos dados, e também da Dharma-AI, cuja ferramenta de geração de dados e infraestrutura sustentam o treino e cujo código-fonte de apoio pode estar embutido no repositório a ser publicado.]
-
-\subsection{Caracterização da base (análise exploratória planejada)}
-
-A caracterização quantitativa da base ALTA será conduzida na etapa inicial de execução, com os dados brutos já disponíveis: um extrato consolidado de 30.260 registros de preços, coletado em 10 de setembro de 2026 a partir de oito redes de supermercado nos três estados monitorados, e o dicionário canônico de 1.593 entradas recebido do projeto ALTA. Este extrato é uma coleta pontual disponibilizada para viabilizar o desenvolvimento do TCC, não a série histórica completa acumulada pelo ALTA --- volume suficiente para sustentar tanto a geração de treino assistida por ferramenta quanto a fatia suplementar de validação sem dicionário (Seção~\ref{sec:delimitacao-escopo}). A análise exploratória reportará, com precisão: número total de registros coletados, número de estabelecimentos e sua distribuição pelos três estados (Paraíba, Ceará e Piauí), número de entradas do dicionário canônico e taxa estimada de sobreposição de produtos entre lojas. A distribuição de produtos por categoria não será reportada: o dicionário canônico possui uma coluna candidata (\texttt{cod\_padrao}) cujo significado não foi confirmado com o time do ALTA, e optou-se por não utilizá-la como campo de categoria. A proporção entre pares de match e não-match será conhecida somente após a construção do conjunto rotulado e reportada junto às métricas do conjunto de dados.
-
-% ============================================================
-% 5. CRONOGRAMA DE EXECUÇÃO
-% ============================================================
-\section{Cronograma de Execução}
-
-O trabalho é planejado para execução individual ao longo de dezesseis semanas, com dedicação parcial. Os marcos possuem critério de conclusão verificável. Dada a criticidade da construção do ground truth, adota-se a regra de que eventuais atrasos serão absorvidos pela etapa de ablação (Semana 13), nunca pela etapa de anotação ou pela redação.
-
-\textbf{Redação incremental.} Para mitigar o risco de concentrar a redação do TCC em uma única semana final, a Introdução, a Revisão de Literatura e a Metodologia são redigidas em paralelo à execução técnica, ao longo das Semanas 1 a 9 --- seções que não dependem de resultados experimentais. Um checkpoint de escrita ao final da Semana 8 exige pelo menos 60\% do texto do TCC redigido (todas as seções exceto Resultados e Discussão). Isso libera a Semana 15 exclusivamente para a redação de Resultados, Discussão e Conclusão, e reserva espaço explícito para revisão do orientador antes da entrega final.
-
-\input{tabelas/tab_cronograma_execucao}
-
-A redação do artigo de conferência será conduzida a partir do TCC, posteriormente à Semana 16, com folga em relação à entrega institucional.
-
-% ============================================================
-% 6. JUSTIFICATIVA E CONTRIBUIÇÃO CIENTÍFICA
-% ============================================================
-\section{Justificativa e Contribuição Científica}
-
-\subsection{Relevância aplicada}
-
-O problema de Entity Matching em bases de preços de varejo possui impacto direto na qualidade das análises do projeto ALTA/CNPq. Sem a resolução de entidades, registros do mesmo produto em lojas diferentes permanecem incomparáveis, inviabilizando estudos de cesta básica, análise de competitividade regional e monitoramento inflacionário. A solução desenvolvida contribui diretamente para a infraestrutura analítica do projeto.
-
-\subsection{Lacuna científica}
-
-Conforme detalhado na revisão de literatura, a pesquisa em EM concentra-se em dados estruturados em inglês, com benchmarks consolidados. O matching de produtos em português brasileiro, com o perfil de ruído específico de sistemas de PDV de varejo regional, constitui cenário pouco explorado. O fine-tuning de um SLM para este domínio representa uma contribuição metodológica original, especialmente por operar em regime de baixo recurso, a partir de ausência total de rótulos.
-
-\subsection{Hipótese central}
-\label{sec:hipotese-central}
-
-A hipótese central deste trabalho é que um SLM com fine-tuning supervisionado no domínio de produtos de supermercado supera tanto os métodos tradicionais de similaridade de strings quanto o mesmo modelo sem especialização (zero-shot), mesmo com um conjunto de treinamento de escala moderada. Dado o tamanho do conjunto de teste (300 a 500 pares, Seção~\ref{sec:construcao-dataset}), a significância estatística é avaliada por teste pareado adequado à comparação de classificadores sobre o mesmo conjunto (por exemplo, teste de McNemar), reportando-se também o tamanho do efeito e os intervalos de confiança independentemente do resultado do teste de hipótese --- uma vez que, com esse N, diferenças de pequena magnitude podem não atingir significância estatística sem que isso invalide a direção do efeito observado.
-
-\subsection{Alinhamento com o horizonte de pesquisa}
-
-O trabalho é concebido para produzir três entregas simultâneas: o TCC como entrega institucional na UFPB; um artigo científico submetível a conferência nacional; e uma base metodológica sólida para possível continuidade em programa de pós-graduação. O desenvolvimento ocorre com infraestrutura da Dharma-AI, startup especializada em fine-tuning de SLMs para domínios específicos, o que assegura recursos computacionais adequados e conhecimento técnico especializado. O uso desses recursos é conduzido com conhecimento interno da empresa, da qual o autor é colaborador; [a confirmar formalmente, por escrito, com a liderança da Dharma-AI: autorização para uso de sua infraestrutura e ferramenta de geração de dados no âmbito deste TCC.] [a levantar com o orientador, antes da defesa: avaliação conjunta do potencial de proteção por patente ou registro sobre a solução desenvolvida (modelo fine-tuned, pipeline ou artefatos gerados); a conversa ainda não ocorreu, e a decisão sobre o que abrir e quando depende de seu resultado.]
-
-% ============================================================
-% 7. TRABALHOS FUTUROS
-% ============================================================
-\section{Trabalhos Futuros}
-
-Delimitações de escopo adotadas neste trabalho, motivadas pelo horizonte temporal de dezesseis semanas em execução individual, definem direções naturais de continuidade:
-
+\textbf{Treino.} O planejamento inicial previa rotular o treino por supervisão distante, a partir de marca e unidade normalizada iguais. A regra foi medida antes de montar o treino e abandonada: nos produtos de treino e na validação anotada, a regra de tamanho igual e marca em comum teve precisão de 3,1\% (11 \textit{match} em 350 pares disparados). O conjunto de treino reuniu 41.071 pares (20.097 \textit{match} e 20.974 \textit{não-match}) de cinco origens, todas restritas à partição de treino e identificadas por uma coluna de origem:
 \begin{itemize}
-    \item Arquiteturas Bi-Encoder e híbrida (recuperação neural seguida de reranqueamento) --- direções reconhecidamente promissoras (Seção~\ref{sec:objetivos-especificos}), situadas fora do escopo deste trabalho em favor da formulação de Cross-Encoder único;
-    \item Avaliação plena da subtarefa de matching intra-base (produto--produto, sem intermediação do dicionário canônico) em escala, incluindo uma estratégia de blocagem própria para esse cenário --- este trabalho valida a generalização do Cross-Encoder a essa subtarefa apenas em uma fatia suplementar de teste (Seção~\ref{sec:delimitacao-escopo});
-    \item Transferência de domínio a partir de benchmarks de EM em inglês, seguida de fine-tuning no domínio de produtos em português brasileiro;
-    \item Publicação do conjunto de teste anotado como benchmark aberto de EM de produtos em português brasileiro, mediante autorização dos coordenadores do projeto ALTA/CNPq.
+    \item \textbf{Negativos por tamanho diferente:} 8.200 pares em que os dois lados trazem tamanho reconhecível e diferente, entre lojas e na mesma loja, amostrados por faixa de similaridade para que os negativos difíceis não ficassem diluídos e com no máximo três por produto. Pela regra de SKU, esses pares são \textit{não-match} com certeza.
+    \item \textbf{Positivos por perturbação:} 6.000 pares formados por um produto e uma versão perturbada do próprio texto, com marca e tamanho preservados: unidade escrita de outro modo (1.333 pares), troca de dois tokens de lugar (2.116), abreviação por tabela fechada de 23 palavras (573) e ruído tipográfico (1.978).
+    \item \textbf{Anotação do autor:} 1.974 pares (1.079 \textit{match} e 895 \textit{não-match}), escolhidos entre os pares de lojas diferentes, de mesmo tamanho e cosseno TF-IDF de 0,5 ou mais (3.974 candidatos). A anotação foi encerrada antes de cobrir todos os candidatos e, na etapa final, a ordem de leitura foi guiada por uma triagem automática por modelo de linguagem, que só ordenou a leitura (nenhum rótulo veio dela); a parte anotada não é, por isso, uma amostra sem viés dos candidatos.
+    \item \textbf{Pares derivados da TAIL:} 23.758 pares (57,8\% do treino), derivados de títulos de produtos de e-commerce da TAIL \cite{lira2026tail}: 11.719 positivos formados por variantes sintéticas do mesmo título, 160 positivos formados por descrições de notas fiscais e 11.879 negativos por tamanho diferente. Variantes sem tamanho reconhecível foram excluídas. Nenhum título do conjunto de avaliação externo da TAIL (Seção~\ref{sec:baselines-avaliacao}) entrou no treino: o grupo inteiro seria excluído se um título fosse idêntico ou tivesse cosseno TF-IDF de 0,9 ou mais com algum título desse conjunto, e nenhum grupo precisou sê-lo.
+    \item \textbf{Positivos sintéticos:} 1.139 positivos produzidos pela ferramenta de geração de dados da Dharma-AI, restritos a positivos de treino. O modelo gerador foi o GPT-6 Luna, o mesmo que serve de referência externa na avaliação (Seção~\ref{sec:res-ameacas}). Passaram por filtros contra cópia, quase-duplicata e vazamento (pelo filtro do lote, com o IDF ajustado sobre os textos sintéticos e os da validação, do teste e da TAIL, nenhum texto gerado tem cosseno TF-IDF de 0,9 ou mais contra os textos dessas três bases; a Seção~\ref{sec:res-ameacas} traz o diagnóstico com o vocabulário do treino, que encontrou quatro descrições) e por duas conferências manuais por amostragem, que não encontraram erro de SKU em 72 pares gerados (0 em 72, com limite superior de 5,1\% pelo intervalo de Wilson e cegamento parcial). Esses positivos são 2,8\% dos pares de treino e 5,7\% dos positivos.
 \end{itemize}
 
-% \begin{dica}
-% \noindent\textbf{Dica ao autor — Como escrever Resultados e Discussão:}
-%
-% Esta é a seção mais importante. Siga o padrão \textbf{OII} para cada resultado:
-% \begin{enumerate}
-%     \item \textbf{Observação:} O que os dados mostram? (fato objetivo)
-%     \item \textbf{Interpretação:} O que isso significa? (sua análise)
-%     \item \textbf{Implicação:} Como se relaciona com a literatura? (conexão)
-% \end{enumerate}
-% \textbf{Exemplo:} ``O LightGBM obteve AUC-ROC de 0,877, superando a Regressão Logística (0,823). [Observação] O desempenho superior pode ser atribuído à capacidade de capturar interações não-lineares. [Interpretação] Este resultado corrobora Fernandes (2023), que obteve AUC de 0,89 com dados reais. [Implicação]''
-%
-% \textbf{Erros comuns:} (1)~Apenas descrever tabelas sem interpretar: ``A Tabela~3 mostra os resultados.'' — e daí? (2)~Não comparar com a literatura. (3)~Ignorar resultados negativos --- se algo não funcionou, explique por quê. Toda figura e tabela \textbf{deve ser mencionada e interpretada no texto}.
-% \end{dica}
-%
-% \begin{dica}
-% \noindent\textbf{Dica ao autor — Como escrever as Considerações Finais:}
-%
-% A conclusão \textbf{não} é um resumo do trabalho. É uma avaliação de fechamento. Estruture assim:
-% \begin{enumerate}
-%     \item \textbf{Retomada dos objetivos:} Cada objetivo específico foi alcançado? Avalie honestamente.
-%     \item \textbf{Contribuições:} O que o trabalho acrescenta ao campo? (1 parágrafo)
-%     \item \textbf{Limitações:} O que não foi possível fazer e por quê? Reconhecer limitações demonstra \textbf{maturidade intelectual} --- os avaliadores valorizam isso.
-%     \item \textbf{Trabalhos futuros:} Sugestões concretas e viáveis para pesquisas subsequentes.
-% \end{enumerate}
-% \textbf{Regras de ouro:}
-% \begin{itemize}
-%     \item Não introduza referências novas nem dados que não foram discutidos.
-%     \item Não comece com ``Em suma'' ou ``Portanto'' --- comece com conteúdo substantivo.
-%     \item Seja específico nos trabalhos futuros: ``testar SMOTE para balanceamento'' é melhor que ``explorar outras técnicas''.
-% \end{itemize}
-% \end{dica}
-% Nota: as duas dicas acima (Resultados/Discussão e Considerações Finais) são preservadas do
-% template original; este documento é a PROPOSTA (sem essas seções ainda) — aplicam-se na
-% versão final do TCC (spec 005), quando as seções Resultados, Discussão e Conclusão existirem.
+As origens automáticas foram auditadas por amostragem: 150 pares (100 positivos por perturbação, 25 de cada tipo, e 50 negativos por tamanho), embaralhados e apresentados às cegas ao autor. Na primeira passada, 99 dos 100 positivos e os 50 negativos concordaram com o rótulo automático; a única discordância, num par de troca de ordem, foi atribuída pelo autor a lapso próprio ao conhecer a chave.
+
+\subsection{Formulação e Modelo}
+\label{sec:formulacao-modelo}
+
+O problema foi formulado como Cross-Encoder \cite{devlin2019,li2020}: o modelo recebe o par de descrições e produz a decisão de \textit{match} ou \textit{não-match}. Como a plataforma de treino ajusta modelos de linguagem generativos, a formulação foi implementada como ajuste supervisionado com resposta verbalizada, na forma de ajuste supervisionado com instruções \cite{wei2022}, mas com resposta de uma só letra. O par é apresentado como uma pergunta de duas alternativas (Apêndice~\ref{ap:prompt}), e o modelo foi treinado a responder \textit{A} (mesmo SKU) ou \textit{B} (produtos diferentes), com a perda calculada só sobre a resposta. O enunciado traz apenas as duas descrições, sem mensagem de sistema nem indicação do tipo de par.
+
+Na inferência, a resposta foi restrita aos tokens \textit{A} e \textit{B} e amostrada 64 vezes por par (temperatura 1,0, semente 20261125); o score do par é a fração das 64 amostras que responderam \textit{A}. O score é, portanto, discreto (múltiplo de 1/64) e não é uma probabilidade calibrada, o que limita o ranqueamento e é discutido como ameaça à validade (Seção~\ref{sec:res-ameacas}). O limiar de decisão foi escolhido na validação (Seção~\ref{sec:baselines-avaliacao}).
+
+O modelo-base foi o Qwen3.5-2B \cite{qwen2026} (versão pós-treinada, licença Apache~2.0), na revisão \texttt{15852e8c…} do Hugging Face Hub, a mesma para o adaptador e para o \textit{zero-shot}. O planejamento inicial previa o LLaMA 3.2 3B; o Qwen3.5-2B o substituiu antes do treino por orientação do operador da plataforma, por ser menor, ter treino mais barato, dispensar o aceite da licença do LLaMA e já ter sido exercitado na plataforma. Não se encontrou comparação publicada dos dois modelos para pareamento de entidades nas fontes consultadas, e a escolha não foi validada contra o LLaMA: qualquer ganho dela decorrente não foi medido. A opção por um modelo de 2 bilhões de parâmetros teve também o propósito de permitir que o modelo ajustado seja operado em hardware modesto, o que foi testado na Seção~\ref{sec:inferencia-local}. Modelos de 10 a 30 bilhões de parâmetros, mesmo quantizados ou de mistura de especialistas, foram considerados desproporcionais à tarefa, uma decisão binária sobre duas descrições curtas (em média 6,3 tokens; Tabela~\ref{tab:comprimento-descricoes}). A expectativa, não testada aqui, é que, com mais dados de treino, mesmo um modelo com menos de 1 bilhão de parâmetros possa bastar.
+
+O ajuste fino usou LoRA \cite{hu2022}, que congela os pesos originais e treina matrizes de baixo posto (posto 16, \textit{alpha} 32, \textit{dropout} 0,05) nas projeções de atenção e de camadas densas do modelo, em precisão bf16 \cite{kalamkar2019} e sem quantização do modelo-base. O bf16 mantém a faixa dinâmica do ponto flutuante de 32 bits com menos bits de mantissa. Os demais hiperparâmetros foram: taxa de aprendizado de $2 \times 10^{-4}$, duas épocas, lotes de 32 pares, 50 passos de aquecimento, decaimento linear e comprimento máximo de 256 tokens (Apêndice~\ref{ap:hiperparametros}). A perda de validação foi medida a cada 200 passos, e o ponto de verificação de menor perda de validação foi o usado em todas as inferências. Foi uma única execução, com semente 42 e sem busca de hiperparâmetros.
+
+O treino e a inferência foram executados na plataforma da Dharma-AI, empresa da qual o autor é colaborador, por meio de sua biblioteca interna de treinamento\footnote{Biblioteca de uso interno e sem distribuição pública. O procedimento é descrito em nível suficiente para ser repetido com as bibliotecas abertas subjacentes (Transformers \cite{wolf2020}, TRL e PEFT \cite{mangrulkar2022peft}), ainda que não com a mesma plataforma. A execução registrou a versão v0.5.9 da biblioteca, sem identificação de \textit{commit}.}, em uma GPU H100 de 80~GB (\textit{tier} \texttt{h100-x1}). Os dados de treino e de validação ficaram no armazenamento da plataforma; o teste e o conjunto externo foram enviados sem rótulos, só para gerar scores, e o confronto com o gabarito foi feito localmente. Cada envio foi precedido de validação prévia (\textit{dry run}) e registrado.
+
+\subsection{Blocagem}
+\label{sec:blocagem}
+
+A blocagem reduz o espaço de candidatos antes da decisão do modelo \cite{papadakis2020}. Foi usado o TF-IDF clássico \cite{sparckjones1972} sobre as palavras da descrição normalizada (sem acentos, em caixa alta e com números decimais preservados como um único token), com o cosseno como similaridade, entre produtos de lojas distintas; o BM25 \cite{robertson2009} foi a alternativa avaliada. O vocabulário e o IDF vêm de todo o universo de 28.921 produtos, o que é estatística sem rótulo, mas inclui os produtos do teste. Para cada produto, os $k$ candidatos mais similares de outras lojas formam os pares a decidir. A blocagem é um filtro lexical, e não uma arquitetura aprendida: a decisão de \textit{match} cabe inteiramente ao Cross-Encoder. Isso contrasta com a blocagem aprendida por aprendizado profundo, estudada por \citeonline{thirumuruganathan2021}.
+
+O recall da blocagem isolada foi medido no pool anotado (Seção~\ref{sec:construcao-dataset}): é a fração dos 81 pares positivos do pool recuperada entre os $k$ candidatos (Tabela~\ref{tab:recall-blocagem-pxp}). Medir o recall só sobre os pares do teste seria otimista, pois os pares que a blocagem perde nunca seriam anotados. O pool traz só o que as três medidas lexicais recuperaram entre os 100 mais similares; por isso o recall é um limite superior. Adotou-se o TF-IDF com $k=20$, congelado em 3 de novembro de 2026, antes do sorteio do teste: recall de 93,8\% por par (76 de 81) e de 97\% das âncoras com positivo (32 de 33). O BM25 não diferiu estatisticamente do TF-IDF nesse valor de $k$ (95,1\% por par). O teto que a blocagem impõe ao modelo é o recall isolado reportado aqui.
+
+\input{tabelas/tab_recall_blocagem_pxp}
+
+\subsection{Baselines e Avaliação}
+\label{sec:baselines-avaliacao}
+
+\textbf{Métodos comparados.} Quatro baselines lexicais pontuaram cada par sobre as descrições normalizadas: cosseno TF-IDF e BM25 (com $k_1 = 1{,}5$ e $b = 0{,}75$, simetrizado pela média das duas direções), ambos com vocabulário e IDF do universo de produtos; similaridade de Levenshtein normalizada, por caractere; e índice de Jaccard sobre os conjuntos de tokens. O modelo-base \textit{zero-shot} (Qwen3.5-2B sem adaptador) recebeu o mesmo enunciado e a mesma leitura de score do modelo ajustado, o que isola o efeito da especialização\footnote{O método é chamado \texttt{llama\_zero\_shot} nos registros do projeto, nome herdado do planejamento inicial, que previa o LLaMA 3.2 3B; refere-se ao Qwen3.5-2B.}. Como referência externa exploratória, fora da hipótese central, o mesmo enunciado foi aplicado ao GPT-6 Luna (versão \texttt{gpt-6-luna-2026-09-22}), modelo de grande porte acessado remotamente, \textit{zero-shot} e com raciocínio desligado: o modelo recebeu só as duas descrições, nunca o rótulo, e nenhuma saída sua virou rótulo. Como o serviço não devolveu probabilidades utilizáveis para a segunda alternativa (num piloto de 30 pares da validação, elas saturaram em 0 ou 1), cada par foi consultado três vezes e a decisão foi a maioria, com limiar de 0,5 fixado a priori e sem validação. Esse é um desvio da regra de limiar dos demais métodos, declarado em pré-registro antes da leitura do teste. Chamadas recusadas por limite de taxa foram repetidas com espera crescente, em até seis tentativas. Embeddings genéricos não foram avaliados.
+
+\textbf{Limiar e métricas.} O limiar de cada método foi o de maior F1 ponderado na validação, restrita aos pares dentro da blocagem congelada e reponderada pela população de cada estrato; o empate de F1 foi resolvido pelo maior limiar, a regra foi a mesma para todos os métodos e o intervalo do limiar foi obtido por \textit{bootstrap}. A precisão, o recall e o F1 do teste são estimativas pós-estratificadas (peso $N_h/n_h$ por par, Equação~\ref{eq:peso}) e saem com intervalo de confiança de 95\% por \textit{bootstrap} estratificado \cite{efron1979}, com 10.000 reamostras e semente 42; a PR-AUC ponderada foi calculada na validação e no conjunto externo, e não no teste. A sensibilidade pré-registrada do teste refaz o cálculo sem os pares adjudicados e sem o estrato de score abaixo de 0,50; a do limiar, escolhido também sem pesos, foi feita na validação (Tabela~\ref{tab:limiares-validacao-pxp-limiar}). A comparação entre métodos usou o teste de McNemar exato \cite{mcnemar1947} nos 290 pares, sem peso, e a diferença de F1 ponderado com intervalo de confiança; os p-valores não têm correção para múltiplas comparações.
+
+\textbf{Ablação sem os dados da TAIL.} Como mais da metade do treino derivou de títulos da TAIL, o mesmo adaptador foi treinado de novo sem esses pares, com hiperparâmetros, semente, modelo-base, validação e teste idênticos e com o limiar escolhido de novo na validação. A hipótese, registrada antes da execução, era que a TAIL não ajuda ou prejudica o desempenho na ALTA. O critério fixado foi o intervalo de confiança da diferença de F1 ponderado (sem a TAIL menos principal), com o McNemar só como confirmação; o adaptador principal seguiria como o modelo reportado qualquer que fosse o desfecho. Os efeitos da aumentação, dos negativos difíceis e dos positivos sintéticos não foram isolados por ablação.
+
+\textbf{Conjunto externo da TAIL.} O modelo ajustado foi também aplicado ao conjunto externo da TAIL, com 1.200 pares dos quais 30 positivos, de anúncios de marketplace. O trabalho da TAIL \cite{lira2026tail} avaliou modelos de linguagem \textit{zero-shot} na normalização de títulos de produtos de e-commerce em português; além dos pares, foram usadas as predições salvas pelos autores (Gemini, GPT, DeepSeek e dois TF-IDF), recalculadas com o mesmo código de avaliação deste trabalho. Esse conjunto é exploratório e de outro domínio, com ruído diferente do de PDV, e nunca foi usado como rótulo de treino. O limiar de decisão foi o da validação deste trabalho, nunca ajustado a esse conjunto. Os resultados vêm em tabela separada e rotulada como exploratória: com 30 positivos, só diferenças grandes seriam detectáveis.
+
+\subsection{Pipeline Progressivo}
+\label{sec:pipeline-progressivo}
+
+O pipeline progressivo foi avaliado como análise \textit{post hoc} sobre as pontuações já geradas no teste, sem novo treino: um par cujo score do filtro lexical alcança um limiar de confiança é aceito como \textit{match} sem consultar o modelo, e os demais vão ao Cross-Encoder. O filtro foi o método lexical de maior F1 ponderado na validação entre os de escala de 0 a 1 (o TF-IDF; o BM25 foi excluído por ter score sem limite superior). O limiar percorreu uma grade fixa (0,50, 0,70 e 0,90), sem escolha de ponto no teste, e os pares de dígito divergente foram sempre ao modelo, pois têm score alto e SKU diferente. A análise mediu a fração de pares resolvida pelo filtro, a precisão do filtro nessa fração e o F1 do pipeline contra o do modelo sozinho. A medida conta chamadas ao modelo, e não custo.
+
+\subsection{Inferência Local e Quantização}
+\label{sec:inferencia-local}
+
+Para saber se o modelo final roda fora da plataforma e quanto a quantização custa em qualidade, o adaptador final foi executado localmente num Apple M4 com 16~GiB de memória unificada. As variantes foram definidas e os critérios de aceitação foram fixados em pré-registro aprovado em 6 de dezembro de 2026, antes de qualquer leitura do teste na inferência local; a verificação preliminar usou só a validação. O adaptador foi o do ponto de verificação de menor perda de validação (passo 1.400), com soma de verificação \texttt{ff90bf2b…}. As variantes foram: L1, adaptador separado sobre o modelo-base (PyTorch \cite{paszke2019} e PEFT \cite{mangrulkar2022peft}, bf16); L1m, adaptador mesclado ao modelo; M16, o modelo mesclado em MLX (biblioteca de arrays para aprendizado de máquina em processadores Apple), com bf16; e M8 e M4, o mesmo modelo quantizado para 8 e 4 bits. A quantização foi afim, só dos pesos (\textit{weight-only}), feita com o \texttt{mlx\_lm} em grupos de 64 valores, sem calibração: cada grupo guarda inteiros de 8 ou 4 bits com escala e viés próprios, e o cálculo segue em bf16. O esquema afim é o de \citeonline{jacob2018}, que o aplica também às ativações; aqui só os pesos foram quantizados. Não foram testadas a quantização das ativações, o GPTQ, o AWQ, o formato GGUF nem a quantização pela plataforma.
+
+Na inferência local, o score foi a probabilidade exata de \textit{A}, o \textit{softmax} entre os tokens \textit{A} e \textit{B} no primeiro token gerado, e o limiar foi o da validação, 0,890625, congelado e aplicado a priori. Duas hipóteses foram avaliadas com critérios fixados antes de rodar. Na primeira, o L1 reproduz a execução da plataforma (L0, fração de 64 amostras): com a contagem de \textit{A} do L0 modelada como binomial de parâmetro igual ao score do L1, exigiu-se no máximo 2 pares com p-valor binomial inferior a 0,001, razão entre a diferença média observada e a esperada de no máximo 1,25, número de decisões diferentes dentro do intervalo de 99\% esperado, massa de \textit{A} e \textit{B} de pelo menos 0,99 em todos os pares e logits do adaptador diferentes dos do modelo-base. Na segunda, uma variante é aceitável se muda no máximo 3 das 290 decisões frente ao L1 e se o limite inferior do intervalo de 95\% da diferença de F1 ponderado (variante menos L1) é de pelo menos $-0{,}05$. Além da qualidade, foram registrados memória de pico, tempo por par e potência média de CPU e GPU, estimada pelo \texttt{powermetrics} do macOS. Não se calculou custo em dólar da energia.
+
+\subsection{Reprodutibilidade}
+\label{sec:reprodutibilidade}
+
+A reprodutibilidade foi tratada como requisito. Todas as etapas estocásticas usaram sementes fixas (42 no pipeline, no treino e no \textit{bootstrap}; 43 no sorteio do reteste; 44 na auditoria; 20261125 na amostragem das respostas), e as configurações foram versionadas em arquivos YAML, com dependências do ambiente travadas. Antes da primeira leitura do teste, o \textit{hash} SHA-256 dos insumos da avaliação (configurações, scripts, partições e registros de execução) foi gravado em registros de congelamento; as mudanças posteriores foram registradas com data e justificativa. O registro de cada execução de treino, versionado e sem credenciais, guarda o enunciado e a configuração enviados, a versão da biblioteca, o modelo-base e sua revisão, o \textit{hash} de cada partição de dados, a semente, a camada de GPU e o estado da tarefa; as curvas de treino vêm do estado do treinador salvo no ponto de verificação. A reprodução é possível no nível do protocolo (mesma configuração, semente e versões): a igualdade bit a bit não é garantida, porque operações em GPU com bf16 não são determinísticas, e a execução do GPT-6 Luna não foi semeada. Os dados de origem (ALTA e TAIL) são públicos; o conjunto de teste anotado não foi publicado nesta etapa. O código interno da biblioteca de treinamento não integra o repositório, a descrição da plataforma e o uso de sua infraestrutura contam com a anuência da Dharma-AI, e nenhuma credencial é versionada.
+% Frase de reprodutibilidade a reinserir quando a PUB existir (com a URL do modelo no Hugging Face e o DOI do conceito do Zenodo):
+% O código do pipeline, as configurações e o adaptador LoRA final foram disponibilizados publicamente, em repositório de código (DOI do Zenodo: ...) e no Hugging Face Hub (URL do modelo: ...).
 
 % ============================================================
-% 8. REFERÊNCIAS
+% 4. RESULTADOS E DISCUSSÃO
+% ============================================================
+\section{Resultados e Discussão}
+\label{sec:resultados}
+
+Esta seção reporta os resultados do protocolo congelado antes da primeira leitura do teste (Seção~\ref{sec:baselines-avaliacao}). Os métodos comparados são o Cross-Encoder com adaptador LoRA sobre o Qwen3.5-2B; o mesmo modelo-base sem adaptador (Qwen \textit{zero-shot}), que isola o efeito da especialização; quatro baselines lexicais (TF-IDF, BM25, Levenshtein e Jaccard); e, como referência externa exploratória, o GPT-6 Luna. Todas as estimativas de teste são pós-estratificadas e saem com intervalo de confiança (IC) \textit{bootstrap} estratificado, com e sem os pares adjudicados pelo autor. O texto relata o que foi feito e inclui os resultados nulos e negativos com o mesmo destaque dos positivos.
+
+
+\subsection{Análise Exploratória}
+\label{sec:analise-exploratoria}
+
+A caracterização da base ALTA refere-se à base limpa de 29.130 registros, obtida do extrato e da limpeza descritos na Seção~\ref{sec:coleta-preprocessamento}.
+
+Os registros vêm de oito redes de supermercado em sete localizações: seis localizações correspondem a estabelecimentos individuais e uma (\textit{CE, Várias Unidades}, 1.625 registros de uma única rede) agrega lojas sem identificá-las. A distribuição pelos três estados é equilibrada: 10.286 registros na Paraíba, 9.881 no Piauí e 8.963 no Ceará. Como a coleta foi pontual, de um único dia, a base não constitui série temporal nem representa o histórico acumulado pelo projeto, e nada nesta caracterização permite afirmar a estabilidade das descrições ao longo do tempo. Só 2,1\% das descrições distintas, após normalização de caixa e acentuação, aparecem de forma idêntica em mais de uma rede. Esse valor é um piso, e não a sobreposição real de produtos entre lojas: o mesmo produto raramente recebe a mesma descrição em redes diferentes.
+
+As descrições têm em média 38,7 caracteres e 6,3 tokens (Tabela~\ref{tab:comprimento-descricoes} e Figura~\ref{fig:comprimento-descricoes}), e carregam marca, embalagem, tamanho e variante.
+
+\input{tabelas/tab_comprimento_descricoes}
+
+\input{figuras/fig_comprimento_descricoes}
+
+Quanto ao ruído, 90,3\% das descrições trazem a quantidade colada à unidade de medida (por exemplo, \texttt{500G}), 74,2\% não contêm nenhum caractere acentuado, 24,0\% estão inteiramente em caixa alta e 3,4\% exibem marca explícita de abreviação ou truncamento, que é um piso, já que abreviações sem marca gráfica não são detectadas. Cada unidade de medida aparece em várias grafias; o grama, por exemplo, em cinco (Tabela~\ref{tab:formas-unidade}). Além disso, 376 grupos de produtos aparecem com os mesmos tokens em ordens diferentes entre redes. A Tabela~\ref{tab:exemplos-ruido} reúne exemplos reais de cada tipo; nos pares de unidade, as duas descrições são de produtos diferentes e ilustram apenas a variação de grafia da mesma unidade. A unidade estruturada (campos de valor e unidade normalizada) está ausente em 5,9\% dos registros, e entre esses só 7,8\% trazem a unidade no texto da descrição, o que limita a comparação de tamanho entre itens vendidos a peso ou por unidade.
+
+\input{tabelas/tab_formas_unidade}
+
+\input{tabelas/tab_exemplos_ruido}
+
+O vocabulário evidencia a especificidade do domínio (Tabela~\ref{tab:vocabulario}): dos 10.031 tipos de token, após normalização, 37\% ocorrem uma única vez e 60\% aparecem em uma única rede, e a similaridade de Jaccard entre os vocabulários das redes varia de 0,08 a 0,37 (Figura~\ref{fig:jaccard-lojas}). Esse quadro é evidência descritiva de que o mesmo produto é escrito de formas muito diferentes entre redes. Ele sustenta, mas não demonstra, a hipótese de que a similaridade textual simples é insuficiente: a comparação de desempenho cabe às seções seguintes.
+
+\input{tabelas/tab_vocabulario}
+
+\input{figuras/fig_jaccard_lojas}
+
+\subsection{Execução do Treino}
+\label{sec:res-treino}
+
+O adaptador foi treinado em uma única execução (semente 42, sem busca de hiperparâmetros), em uma GPU H100 de 80~GB (\textit{tier} \texttt{h100-x1}), em 20,5 minutos contados do envio ao término da tarefa, o que inclui a fila e não é tempo de GPU (Tabela~\ref{tab:custo-computacional-pxp}); a configuração está no Apêndice~\ref{ap:hiperparametros}. O treino teve 41.071 pares (20.097 \textit{match} e 20.974 \textit{não-match}), dos quais 57,8\% derivam de títulos da TAIL, e a validação do treino, usada só para a perda de validação, teve 5.906 pares, 25 deles positivos. O limiar de decisão foi escolhido apenas nos 1.129 pares da validação que estão dentro da blocagem congelada (Seção~\ref{sec:res-validacao}).
+
+A menor perda de validação (0,0037) ocorreu no passo 1.400, de 2.568 passos em duas épocas, e esse ponto de verificação foi o usado em todas as inferências (Figura~\ref{fig:curvas-treino-pxp}). A perda de validação teve um pico no passo 1.600, já na segunda época, de cerca de seis vezes o mínimo, e se recuperou nas medições seguintes (0,0052 no passo 1.800); a causa do pico não foi investigada. Ao fim das duas épocas, a perda de validação ficou em 0,0041, próxima do mínimo.
+
+\input{figuras/fig_curvas_treino_pxp}
+
+\subsection{Limiar e Desempenho na Validação}
+\label{sec:res-validacao}
+
+O limiar de cada método foi o de maior F1 ponderado na validação, dentro da blocagem congelada (Tabelas~\ref{tab:limiares-validacao-pxp-limiar} e~\ref{tab:limiares-validacao-pxp-qualidade}); os estratos da validação estão na Tabela~\ref{tab:validacao-por-estrato-pxp}. O Cross-Encoder obteve F1 ponderado de 0,776 e PR-AUC de 0,704, contra 0,297 e 0,242 do Qwen \textit{zero-shot} e F1 entre 0,270 e 0,511 dos baselines lexicais (PR-AUC entre 0,259 e 0,444). A ordem dos métodos é a da hipótese, mas a validação tem só 24 positivos dentro da blocagem, e isso aparece no intervalo do limiar do Cross-Encoder, que vai de 0,531 a 1,000, e no da PR-AUC (0,486 a 0,909, que se sobrepõe ao do BM25, de 0,255 a 0,684). O limiar escolhido (0,891, ou 57 das 64 amostras) também depende do peso dos estratos: sem os pesos, o mesmo critério daria 0,531. Na validação, portanto, o Cross-Encoder é o melhor método, mas a diferença de ranqueamento não está estabelecida; o ganho de F1 é o que aparece com mais clareza, e a seção seguinte o testa em dados não usados para escolher o limiar.
+
+\input{tabelas/tab_limiares_validacao_pxp}
+\input{tabelas/tab_validacao_por_estrato_pxp}
+
+\subsection{Desempenho no Teste}
+\label{sec:res-teste}
+
+A Tabela~\ref{tab:resultados-teste-pxp} e a Figura~\ref{fig:f1-ic-pxp} resumem o desempenho; o relato por estrato está nas Tabelas~\ref{tab:teste-por-estrato-pxp-com} e~\ref{tab:teste-por-estrato-pxp-sem}, a composição do teste por estrato está na Tabela~\ref{tab:composicao-teste-pxp}, e a sensibilidade pré-registrada à adjudicação e à faixa de score mais baixa está na Tabela~\ref{tab:sensibilidade-teste-pxp}.
+
+O Cross-Encoder obteve F1 ponderado de 0,846 (IC de 0,678 a 0,957), com precisão de 0,788 e revocação de 0,913, contra 0,427 a 0,478 dos baselines lexicais, cujos intervalos (no máximo 0,626) ficam abaixo do limite inferior do Cross-Encoder. O Qwen \textit{zero-shot} obteve 0,477 e errou principalmente por omissão (106 falsos negativos e um único falso positivo): o modelo sem especialização quase nunca responde que os produtos são o mesmo SKU nos estratos de score alto (revocação de 0,146 no estrato de 0,70 a 0,90 e de 0,193 no de 0,90 a 1,00). O GPT-6 Luna obteve 0,845 (0,679 a 0,955), estimativa pontual muito próxima da do Cross-Encoder; a comparação pareada (Seção~\ref{sec:res-comparacao}) não detecta diferença entre os dois, o que não equivale a afirmar equivalência. As quatro versões da sensibilidade (com e sem adjudicação, com e sem o estrato de score abaixo de 0,50) deram entre 0,845 e 0,846 para o Cross-Encoder, e a adjudicação não altera a leitura.
+
+A vantagem do Cross-Encoder sobre os métodos lexicais se concentra em dois lugares. No estrato de score de 0,70 a 0,90, onde a similaridade lexical é ambígua, o F1 foi de 0,875, contra 0,607 do TF-IDF, que acerta todos os positivos, mas com 53 falsos positivos para 41 positivos. E no estrato de dígito divergente (59 pares, nenhum \textit{match}), o Cross-Encoder não errou nenhum, enquanto os baselines lexicais erraram de 5 a 13: é o caso de produtos que diferem por tamanho ou quantidade, que a regra de SKU trata como distintos. No estrato de 0,90 a 1,00, onde 88 dos 97 pares são positivos, não há diferença prática (F1 de 0,960 contra 0,951 do TF-IDF). Como os estratos são definidos pelo próprio score do TF-IDF, parte do desempenho lexical por estrato é efeito do desenho (em um estrato quase todo positivo, responder \textit{match} para tudo já funciona), e por isso o relato por estrato é a leitura principal e o F1 global, a síntese.
+
+\input{tabelas/tab_resultados_teste_pxp}
+\input{figuras/fig_f1_ic_pxp}
+\input{tabelas/tab_teste_por_estrato_pxp}
+\input{tabelas/tab_sensibilidade_teste_pxp}
+
+\subsection{Comparação Estatística entre Métodos}
+\label{sec:res-comparacao}
+
+A Tabela~\ref{tab:mcnemar-pxp} traz o teste de McNemar exato e a diferença de F1 ponderado com intervalo de confiança, e a Figura~\ref{fig:delta-f1-pxp} a diferença com seu intervalo; as discordâncias por estrato estão nas Tabelas~\ref{tab:mcnemar-por-estrato-pxp-com} e~\ref{tab:mcnemar-por-estrato-pxp-sem}. Os p-valores não têm correção para múltiplas comparações.
+
+Contra o Qwen \textit{zero-shot} e contra cada baseline lexical, o Cross-Encoder acerta muito mais pares onde o outro erra do que o contrário (por exemplo, 98 contra 9 no caso do Qwen), com $p<0{,}001$ em todas as cinco comparações, e a diferença de F1 ponderado vai de 0,368 a 0,419, com intervalos que excluem zero. Esses resultados sustentam a hipótese central: na decisão de se duas descrições de lojas distintas são o mesmo SKU, o modelo especializado superou tanto os métodos tradicionais de similaridade de strings quanto o mesmo modelo sem especialização, neste teste.
+
+Contra o GPT-6 Luna, não há diferença detectável: 7 pares só o Cross-Encoder acerta e 8 só o Luna acerta ($p=1{,}000$), com diferença de F1 de 0,002 (de $-$0,041 a 0,045); sem os pares adjudicados, a diferença é de $-$0,011 (de $-$0,052 a 0,028; $p=0{,}581$). A seção de análise de erro examina os 18 erros do Cross-Encoder; a coincidência com os erros do Luna não foi examinada. O Luna também é superior ao Qwen \textit{zero-shot} (diferença de 0,368, de 0,212 a 0,588; Tabela~\ref{tab:mcnemar-luna-zero-shot-pxp}): o problema é resolvível sem treino por um modelo genérico maior, enquanto o modelo-base pequeno só o resolve depois da especialização. O resultado, então, é que um modelo de 2 bilhões de parâmetros especializado não se distinguiu, nesta amostra, de um modelo de grande porte, e não que o supere: o intervalo da diferença de F1 ponderado vai de $-$0,041 a 0,045, e o trabalho não incluiu teste de equivalência nem cálculo de poder. O protocolo do Luna difere do dos demais métodos (maioria de três execuções e limiar a priori, contra 64 amostras e limiar da validação), e a comparação deve ser lida com essa ressalva.
+
+\input{tabelas/tab_mcnemar_pxp}
+\input{figuras/fig_delta_f1_pxp}
+\input{tabelas/tab_mcnemar_por_estrato_pxp}
+\input{tabelas/tab_mcnemar_luna_zero_shot_pxp}
+
+\subsection{Ablação: Treino sem os Dados da TAIL}
+\label{sec:res-ablacao}
+
+O adaptador principal treinou com 23.758 pares derivados de títulos da TAIL (57,8\% do treino), quase todos variações sintéticas de títulos de comércio eletrônico e negativos que diferem só no tamanho, de um domínio distinto do supermercado. O mesmo adaptador foi treinado de novo sem esses pares, com a hipótese, registrada antes da execução, de que a TAIL não ajuda ou prejudica (a hipótese nula é que ajuda ou é neutra). O treino ficou com 17.313 pares (8.218 \textit{match} e 9.095 não-\textit{match}), mantidos os 1.139 positivos sintéticos. Hiperparâmetros, semente, modelo-base, validação e os mesmos 290 pares de teste não mudaram, e o limiar foi escolhido de novo na validação (0,906, contra 0,891 do adaptador principal) antes de qualquer leitura do teste. Com menos dados, o treino teve 1.084 passos em vez de 2.568, em cerca de 12 minutos do envio ao término; a menor perda de validação (0,0043) ocorreu no passo 400, a cerca de três quartos da primeira época, e é o ponto de verificação usado nas inferências. A perda de validação teve um pico no passo 600, de cerca de 2,5 vezes o mínimo, e voltou a valores próximos do mínimo no passo 800.
+
+A Tabela~\ref{tab:ablacao-pxp} traz o resultado. O F1 ponderado do adaptador sem TAIL foi de 0,896 (IC de 0,824 a 0,946), contra 0,846 (0,678 a 0,957) do principal. A diferença, a favor do modelo sem TAIL, é de 0,050 (de $-$0,070 a 0,204), e o intervalo inclui zero. No teste de McNemar exato, em 8 pares só o modelo sem TAIL acerta e em 10 só o principal acerta ($p=0{,}815$); sem os pares adjudicados, a diferença é de 0,062 (de $-$0,053 a 0,216), com 8 pares para cada lado ($p=1{,}000$). Pelo critério fixado antes da execução (decide o intervalo da diferença de F1 ponderado, e o McNemar só confirma), o desfecho é de empate: o teste não detecta efeito da TAIL, nem a favor nem contra. O adaptador principal segue como o modelo reportado nesta seção, qualquer que fosse o desfecho da ablação.
+
+Esse empate não é evidência de que a TAIL seja irrelevante. Só 18 dos 290 pares discordam, o intervalo da diferença vai de $-$0,07 a 0,20 e apenas diferenças grandes seriam detectadas (o poder não foi calculado). Cada variante foi treinada uma vez, com a semente 42, de modo que a estimativa pontual de $+0{,}05$ não se separa da variação entre sementes, que não foi medida. O F1 ponderado é maior para o modelo sem TAIL mesmo com mais pares que só o principal acerta (10 contra 8) porque o F1 pondera os estratos de score, enquanto o McNemar conta pares sem peso. Na validação, que tem 24 positivos, os dois também se parecem (F1 ponderado de 0,767 contra 0,776), e nada foi decidido por ela. Tirar a TAIL tampouco remove os negativos difíceis do treino: 90,2\% dos negativos restantes são pares que diferem só no tamanho, e os negativos difíceis reais são os 895 rotulados pelo autor. O conjunto externo da TAIL (Seção~\ref{sec:res-tail}) não foi inferido com o modelo sem TAIL.
+
+\input{tabelas/tab_ablacao_pxp}
+
+\subsection{Pipeline Progressivo}
+\label{sec:res-pipeline}
+
+A Tabela~\ref{tab:pipeline-progressivo-pxp-gate} e a Figura~\ref{fig:pipeline-progressivo-pxp} mostram, para a grade fixa de limiares, a fração de chamadas ao modelo evitadas quando o TF-IDF resolve sozinho os pares de score alto, e a precisão do filtro lexical nessa fração; a Tabela~\ref{tab:pipeline-progressivo-pxp-f1} traz o F1 do pipeline combinado contra o do modelo sozinho. Nenhum ponto da grade foi escolhido no teste.
+
+O filtro lexical só é inócuo quando é conservador. Com limiar de 0,90, o pipeline combinado tem o mesmo F1 do modelo sozinho (diferença de $-$0,001, de $-$0,007 a 0,005), mas evita só 0,8\% das chamadas. Com 0,70, evita 4,1\% e perde 0,160 de F1; com 0,50, evita 13,9\% e perde 0,523. A razão é a composição da população de candidatos: 80\% dos pares da blocagem estão no estrato de score abaixo de 0,50, que o filtro não resolve, e os pares de score intermediário têm precisão lexical baixa (0,193 com limiar de 0,50). Nesta configuração, portanto, o pipeline progressivo não entregou a economia que motivou a sua investigação: a fração de chamadas poupada sem perda de acurácia é desprezível. A medida conta chamadas ao modelo, e não custo. Um filtro do outro lado, que descartasse os pares de score muito baixo sem consultar o modelo, não foi avaliado, e a validação indica que esses pares contêm positivos (7 em 1.000), o que torna a perda de revocação provável.
+
+\input{tabelas/tab_pipeline_progressivo_pxp}
+\input{figuras/fig_pipeline_progressivo_pxp}
+
+\subsection{Análise de Erro}
+\label{sec:res-erros}
+
+O Cross-Encoder errou 18 pares no teste, 9 falsos positivos e 9 falsos negativos. O autor leu os 18 e os classificou numa taxonomia de nove categorias, definida por ele antes da classificação e registrada em arquivo (Tabela~\ref{tab:taxonomia-erros-pxp}); os 18 pares, com a categoria e a observação do autor, estão no Apêndice~\ref{ap:erros}. Todos os 18 têm rótulo da primeira passada de anotação (nenhum é par adjudicado), 17 estão nos estratos de score de 0,70 a 1,00 e nenhum envolve tamanho divergente, o que combina com o resultado do estrato de dígito divergente (Seção~\ref{sec:res-teste}).
+
+\input{tabelas/tab_taxonomia_erros_pxp}
+
+A categoria mais frequente é a de variante (5 falsos positivos): o modelo aceitou como o mesmo SKU pares que diferem num atributo de variante, como \textit{Cabernet Sauvignon} contra \textit{Gran Reserva}, ou \textit{Com Gás} contra \textit{Sem Gás}, quando o resto da descrição coincide. Três erros são de atributo ausente (um falso positivo e dois falsos negativos), em que uma descrição omite informação que a outra traz; sem ela, o par é indecidível pelo texto. Os demais erros ficaram em abreviação ou ruído de grafia (um), em produto ou apresentação (um) e em rótulo discutível (um). Nenhum erro foi classificado como de unidade ou tamanho, nem de marca ou linha.
+
+Em 7 dos 18 pares (3 falsos positivos e 4 falsos negativos), o autor julgou, ao relê-los, que o modelo estava certo e que o rótulo final do teste é contestável, seja porque o próprio autor passou a discordar dele, seja porque o protocolo não resolve o caso. Nesses pares, a divergência estaria no rótulo e não no modelo. O rótulo do teste não foi alterado e nenhuma métrica foi recalculada com essa leitura: ela é uma observação posterior, feita com conhecimento do resultado do modelo, e entra apenas como limitação (Seção~\ref{sec:consideracoes}). Entre os 18 pares, 9 estavam na amostra do reteste, e em 2 deles o rótulo da segunda passada diferiu do da primeira, o que é coerente com a existência de casos de fronteira na regra de SKU.
+
+\subsection{Conjunto Externo da TAIL (Exploratório)}
+\label{sec:res-tail}
+
+Este é um resultado exploratório, de outro domínio (anúncios de marketplace, com ruído diferente do de PDV) e com 30 positivos entre 1.200 pares (Tabelas~\ref{tab:tail-metricas}, \ref{tab:tail-mcnemar-completo} e~\ref{tab:tail-mcnemar-sem-sufixo}); não é extrapolável para supermercado. O limiar do Cross-Encoder é o da validação deste trabalho e não foi ajustado a esse conjunto.
+
+O Cross-Encoder teve F1 de 0,318 (0,129 a 0,485), com revocação de 0,233 (7 dos 30 positivos), abaixo do Qwen \textit{zero-shot} (0,408) e de três dos quatro baselines lexicais (0,371 a 0,543; o BM25 teve 0,296). Com a PR-AUC, que não depende de limiar, o Cross-Encoder (0,434) também fica abaixo do TF-IDF (0,527) e do Jaccard (0,572), de modo que o problema não é só o limiar. Entre as predições salvas pela TAIL, o Gemini obteve 0,784 (0,625 a 0,895), com diferença contra o Cross-Encoder de $-$0,466 ($p<0{,}001$), enquanto contra o GPT (0,448) e o DeepSeek (0,444) as diferenças não são distinguíveis (de $-$0,130 e $-$0,126, com intervalos que incluem zero). Contra os dois TF-IDF da TAIL, o intervalo da diferença de F1 exclui zero, mas o McNemar não, possivelmente porque os negativos dominam a contagem de acertos. Sem os 16 pares que diferem só pelo sufixo, o Cross-Encoder cai para 0,267. Não há, portanto, evidência de que o adaptador treinado em dados de supermercado (mesmo com mais da metade dos pares de treino derivada de títulos da TAIL) transfira para o domínio de marketplace; com 30 positivos, só diferenças grandes seriam detectadas, e este resultado não sustenta uma conclusão sobre generalização, apenas a ausência de sinal de transferência.
+
+\input{tabelas/tab_tail_metricas}
+\input{tabelas/tab_tail_mcnemar}
+
+\subsection{Referência Externa e Custo Computacional}
+\label{sec:res-custo}
+
+O GPT-6 Luna foi aplicado aos 290 pares do teste com o mesmo enunciado do Cross-Encoder, recebendo apenas as duas descrições, em três execuções por par (870 chamadas, sem tokens de raciocínio). Todas as 870 chamadas foram concluídas com sucesso, mas 66 só depois de repetição por limite de taxa (HTTP 429), com até seis tentativas, e uma chamada esgotou as seis tentativas e foi refeita; o código repete as recusadas com espera crescente. A Tabela~\ref{tab:custo-computacional-pxp} traz os tempos e os preços.
+
+Na plataforma, o treino do adaptador levou 20,5 minutos, a inferência na validação 16,9 minutos, no teste 10,6 minutos e no conjunto externo da TAIL 18,3 minutos. Esses tempos vão do envio ao término da tarefa e incluem a fila e o fechamento; não são tempo de GPU e não foram convertidos em dólar, porque o custo efetivo da infraestrutura utilizada não foi medido. Para o Luna, os 75.534 tokens de entrada e os 3.480 de saída das 870 chamadas custariam, a preço de lista da API da OpenAI (US\$ 0,10 por milhão de tokens de entrada e US\$ 0,50 por milhão de saída, nível Standard, acesso em 7 de dezembro de 2026) \cite{openai2026precos}, cerca de US\$ 0,009; o serviço usado foi o do Azure, cujo faturamento real pode diferir do preço de lista.
+
+\input{tabelas/tab_custo_computacional_pxp}
+
+Sem diferença detectável de desempenho no teste, a comparação de custo registrada é só esta: a preço de lista, as 870 chamadas do Luna somariam cerca de US\$ 0,009, e o faturamento real do Azure pode diferir; o treino e a inferência do modelo especializado em GPU não foram convertidos em dólar, de modo que as duas colunas não são comparáveis em moeda. Não se afirma, por isso, vantagem de custo do modelo ajustado frente ao Luna. A inferência local, descrita na seção seguinte, mostra que o modelo especializado roda num laptop sem enviar as descrições a um serviço externo; essa propriedade foi observada, mas a sua vantagem prática sobre o uso de uma API não foi quantificada.
+
+\subsection{Inferência Local e Quantização}
+\label{sec:res-inferencia-local}
+
+A Tabela~\ref{tab:inferencia-local-pxp} resume a inferência local no teste de 290 pares. Na coluna \textit{Trocas}, está o número de decisões que mudam em relação ao L1; na coluna \textit{Aceit.}, o veredito da regra fixada antes de rodar (no máximo 3 trocas e limite inferior do intervalo de $\Delta$F1 de pelo menos $-0{,}05$).
+
+\textbf{O modelo local reproduz o da plataforma.} Nos dois conjuntos, os critérios pré-registrados de equivalência entre o L1 e a execução da plataforma foram cumpridos. Na validação (1.129 pares), nenhum par teve p-valor binomial inferior a 0,001, a razão entre a diferença média observada e a esperada foi de 0,94 e 2 decisões diferiram no limiar, contra 0,45 esperadas (intervalo de 99\% de 0 a 2). No teste, nenhum par teve p-valor inferior a 0,001, a razão foi de 0,80 e 1 decisão diferiu, contra 1,39 esperadas (intervalo de 0 a 4). A massa de probabilidade em \textit{A} e \textit{B} foi de pelo menos 0,9985 em todos os pares. Um controle negativo confirmou que a plataforma usou o ponto de verificação do passo 1.400: o ponto do passo 200 (o que a pasta rotulada como melhor guardava) teve p-valor binomial inferior a 0,001 em 56 de 122 pares examinados, e o do passo 1.400 em nenhum. O F1 ponderado do L1 foi de 0,847 (0,679 a 0,958), contra 0,846 da plataforma.
+
+\textbf{A quantização de 8 bits perdeu pouco; a de 4 bits, não foi aceitável.} O M16 trocou 0 decisões (o L1m também, segundo o registro) e igualou o L1. O M8 teve F1 ponderado de 0,841, com 2 trocas e $\Delta$F1 de $-$0,0064 (de $-$0,0210 a 0,0000): aceitável. O M4 teve F1 de 0,826, com 5 trocas e $\Delta$F1 de $-$0,0217 (de $-$0,0502 a $-$0,0047): reprovou nas duas condições (5 trocas contra o limite de 3, e limite inferior de $-$0,0502 contra o de $-$0,05). Sem os pares adjudicados, a conclusão é a mesma. Todas as decisões trocadas pelo M8 e pelo M4 são erros novos. Os intervalos são largos (cerca de 0,28 de amplitude), de modo que L0, L1, M8 e Luna estão dentro do ruído entre si, e ``sem diferença detectável'' não é ``equivalente'': o poder não foi calculado, e o teste tem 142 \textit{match}.
+
+\input{tabelas/tab_inferencia_local_pxp}
+
+\textbf{Recursos.} O modelo coube em 1,4 a 5,0~GB de memória de pico e rodou a 0,19 a 0,23 s por par; a quantização reduziu a memória (de 3,98~GB no M16 para 2,30~GB no M8 e 1,36~GB no M4) e o espaço em disco (de 3,5 para 1,9 e 1,0~GB), mas não o tempo nem a energia, porque só os pesos foram quantizados e o cálculo segue em bf16. O MLX levou cerca de 17\% menos tempo por par que o PyTorch com MPS neste equipamento. A energia por par ficou entre 0,74 e 0,91~mWh, a potência média de CPU entre 0,31 e 0,55~W e a de GPU entre 11,2 e 17,1~W; o motor neural não foi usado. O custo em dólar da energia não foi calculado.
+
+\textbf{Limites da medição.} O hardware é único (um Apple M4) e a medição foi feita num só dia; as potências são estimativas do \texttt{powermetrics}, e não leitura de tomada; o pico de memória do PyTorch e o do MLX vêm de contadores diferentes e se comparam com reserva; o pico de GPU do M8 (33,9~W) é uma amostra isolada de um segundo; e a atenção linear do Qwen3.5 caiu numa implementação de referência do PyTorch no Mac, correta, porém lenta. Uma primeira tentativa de medir o M8 no teste foi interrompida por ação do usuário com a máquina ocupada, após 50 dos 290 pares, e foi descartada e refeita do zero sem que nenhum score do M8 tivesse sido visto antes da repetição.
+
+\subsection{Discussão dos Resultados}
+\label{sec:discussao}
+
+A hipótese central era que um modelo de linguagem pequeno, ajustado no domínio, superaria tanto os métodos tradicionais de similaridade de strings quanto o mesmo modelo sem especialização na decisão de se duas descrições de lojas distintas são o mesmo SKU. Neste teste ela se sustentou. O Cross-Encoder obteve F1 ponderado de 0,846 (IC de 0,678 a 0,957), contra 0,427 a 0,478 dos baselines lexicais e 0,477 do Qwen3.5-2B sem adaptador, com $p<0{,}001$ no McNemar em todas as cinco comparações e diferenças de F1 entre 0,368 e 0,419, de intervalos que excluem zero (Seção~\ref{sec:res-comparacao}). Como o modelo-base é o mesmo nos dois braços, a diferença pode ser atribuída ao ajuste fino e não à capacidade do modelo. O intervalo do próprio Cross-Encoder, porém, é largo, e a seção seguinte de ameaças explica por quê: a população de candidatos é dominada por pares de score lexical baixo, e o teste tem só 28 pares nesses estratos.
+
+O ganho se concentra onde a regra de SKU exige leitura de detalhe. No estrato de score de 0,70 a 0,90, onde a similaridade lexical é ambígua, o F1 foi de 0,875, e no estrato de dígito divergente, formado por pares que diferem em tamanho ou quantidade, o modelo não errou nenhum dos 59 pares, enquanto os baselines lexicais erraram de 5 a 13. No estrato de 0,90 a 1,00, quase todo positivo, o F1 de 0,960 mal se distingue do 0,951 do TF-IDF. Esse padrão é o esperado de um método que aprende a regra, e não só a proximidade textual, mas parte dele é efeito do desenho amostral, pois os estratos são definidos pelo próprio score do TF-IDF. A precisão ponderada (0,788) é bem menor que a precisão bruta (133 de 142, ou 0,937) porque os poucos falsos positivos dos estratos de score baixo representam muitos pares da população. Para uma aplicação que varre todos os candidatos de uma blocagem, é essa precisão ponderada, e não a bruta, que indica o volume de revisão manual que o modelo geraria, e ela não foi o ponto forte do modelo.
+
+Contra o GPT-6 Luna, um modelo de grande porte usado como referência externa, o Cross-Encoder obteve F1 ponderado de 0,846 [0,678; 0,957] e o Luna, 0,845 [0,679; 0,955]: sem diferença detectável ($\Delta$ 0,002 [$-$0,041; 0,045]), o que não equivale a afirmar equivalência; 7 pares só o Cross-Encoder acerta e 8 só o Luna acerta. Como os positivos sintéticos de treino foram gerados por esse mesmo modelo, a comparação deve ser lida também com a ressalva da Seção~\ref{sec:res-ameacas}. Isso não autoriza dizer que os dois são equivalentes, já que o trabalho não incluiu teste de equivalência nem cálculo de poder, nem que um supera o outro; o que se observa é que um modelo de 2 bilhões de parâmetros, depois de ajustado, ficou sem diferença detectável em relação a um modelo de grande porte sem ajuste, enquanto o mesmo modelo pequeno sem ajuste ficou 0,368 abaixo do Luna. Os protocolos de decisão diferem (maioria de três execuções e limiar a priori, de um lado; 64 amostras e limiar da validação, do outro), e a comparação deve ser lida com essa ressalva. Os trabalhos mais próximos encontrados (Seção~\ref{sec:trabalhos-correlatos}) não permitem comparar números com o teste da ALTA: o STEPMatch reporta F1 de 98,6 com um Cross-Encoder BERT multilíngue \cite{alves2025stepmatch}, em dados, rótulos e protocolos diferentes dos deste trabalho; os autores da TAIL reportam, no resumo do artigo, F1 de matching de 0,44 a 0,78 com modelos \textit{zero-shot} \cite{lira2026tail}, mas no benchmark de \textit{marketplace}, no qual a comparação direta está na Seção~\ref{sec:res-tail}, com o Cross-Encoder abaixo dos modelos avaliados pela TAIL.
+
+Três resultados não confirmaram o que se esperava, e os três são informativos. Os dados derivados da TAIL, que compõem mais da metade do treino, não mostraram efeito detectável sobre o desempenho na ALTA: o adaptador treinado sem eles obteve 0,896 (0,824 a 0,946), com diferença de 0,050 (de $-$0,070 a 0,204) a favor dessa variante, e o desfecho pré-registrado foi de empate. Não se pode concluir que esses dados sejam inúteis, nem que sejam necessários; cada variante foi treinada uma vez e só 18 pares discordam. No conjunto externo da TAIL, o adaptador teve F1 de 0,318, abaixo do Qwen \textit{zero-shot} e da maioria dos baselines lexicais, de modo que não há sinal de transferência para anúncios de marketplace; com 30 positivos, o resultado é só exploratório. O pipeline progressivo, por sua vez, não entregou a economia que o motivou: o único limiar sem perda de F1 (0,90) evita 0,8\% das chamadas ao modelo, e limiares mais agressivos evitam até 13,9\% ao custo de 0,523 de F1.
+
+A análise dos 18 erros mostra que a maioria está no limite da regra de SKU, e não em falhas de leitura de tamanho ou unidade: cinco falsos positivos são pares que diferem num atributo de variante e três erros envolvem informação ausente numa das descrições, e nenhum erro foi de tamanho. Em 7 dos 18 pares, o autor julgou, ao relê-los, que o modelo estava certo e que o rótulo do teste é contestável. Essa leitura é posterior ao resultado e não altera rótulo nem métrica, mas é coerente com o reteste, em que 2 dos 9 pares da amostra do reteste que estão entre os erros receberam rótulo diferente na segunda passada. O que o resultado indica é que parte do erro residual é incerteza do próprio critério, e que o teto de desempenho medido contra um único anotador é menor do que o teto do problema.
+
+Por fim, a inferência local mostrou que o adaptador final roda fora da plataforma, num laptop, com resultado que reproduz o da plataforma (F1 de 0,847 contra 0,846), e que a quantização de pesos para 8 bits custou pouco (F1 de 0,841, duas decisões trocadas) e a de 4 bits não foi aceitável pelos critérios pré-registrados (F1 de 0,826, cinco decisões trocadas, limite inferior da diferença de $-$0,0502). A memória de pico caiu de 3,98 para 2,30 e 1,36~GB, mas o tempo e a energia por par não caíram, porque só os pesos foram quantizados. Para quem precisa manter as descrições dentro da própria infraestrutura, isso mostra que a opção existe; não se mediu, porém, o quanto ela compensa frente a uma API, e o custo em dólar da GPU e da energia não foi calculado.
+
+\subsection{Ameaças à Validade}
+\label{sec:res-ameacas}
+
+\textbf{Rótulos e anotação.} O teste foi rotulado por um único anotador, o autor, que também conhecia a construção do treino. Não houve concordância entre anotadores, e o reteste, feito 39 minutos depois da primeira passada, mede consistência de curto prazo e é um limite superior (Seção~\ref{sec:construcao-dataset}). Dez pares indecidíveis foram excluídos do teste, o que torna a não resposta não ignorável, e nove foram adjudicados pelo autor; os resultados foram calculados com e sem a adjudicação e a leitura não muda. A releitura posterior de 7 dos 18 erros, em que o autor julga o rótulo contestável, é uma observação feita com conhecimento do resultado do modelo; o rótulo do teste foi mantido e nenhuma métrica foi recalculada, de modo que o desempenho reportado não incorpora essa leitura.
+
+\textbf{Partição e vazamento.} A partição por componentes conexos com corte de cosseno em 0,7 não separa todos os pares equivalentes: no pool de validação, 23 dos 81 positivos (28,4\%) têm os dois produtos em componentes diferentes. Essa medida foi calculada só para o pool da validação. Para o teste, um diagnóstico posterior e descritivo, que não alterou nenhuma métrica, comparou cada descrição com as de treino pelo cosseno TF-IDF (vocabulário ajustado só no treino): 8 dos 290 pares (2,8\%) têm ao menos uma descrição com cosseno de 0,9 ou mais, e 85 (29,3\%) com 0,7 ou mais. Nos 8 pares o modelo errou 1 (F1 bruto de 0,857, contra 0,939 nos 282 demais), um grupo pequeno demais para qualquer inferência. No sentido inverso, com o mesmo vocabulário, 4 das 2.251 descrições sintéticas de treino têm cosseno de 0,9 ou mais contra descrições do teste, enquanto o filtro do lote, que gravou os sintéticos, não achou nenhuma. A diferença vem do corpus em que o IDF é ajustado (sintéticos, validação, teste e TAIL no filtro; todo o treino no diagnóstico): com o vocabulário do filtro, reproduzido sem a TAIL, as mesmas quatro descrições ficam entre 0,82 e 0,87; com o do treino, entre 0,90 e 0,95; a tokenização não contribui. Os quatro casos são três pares sintéticos e dois pares do teste, ambos \textit{não-match}, que o modelo acertou; nenhum positivo sintético reproduz o par do teste (o outro lado fica entre 0,34 e 0,70). Isso é uma limitação do conjunto de treino, e não se infere efeito sobre o resultado. Essas checagens são lexicais e não excluem proximidade de outro tipo.
+
+\textbf{Dados sintéticos e referência externa.} Os 1.139 positivos sintéticos do treino (2,8\% dos pares e 5,7\% dos positivos) foram gerados pelo GPT-6 Luna, o mesmo modelo que serve de referência externa na comparação. A validação e o teste têm rótulo humano, do autor, e nunca passaram por gerador, de modo que essa circularidade não contamina o rótulo de avaliação. A hipótese, não testada, é que ela pode aproximar o comportamento do modelo ajustado do comportamento do Luna e, assim, favorecer a comparação com ele. O efeito não foi isolado, porque a ablação sem os sintéticos não foi executada.
+
+\textbf{Poder e variação.} A validação tem 24 positivos dentro da blocagem, o que torna largos o intervalo do limiar do Cross-Encoder (0,531 a 1,000) e o da PR-AUC. No teste, os 28 pares com score abaixo de 0,70 representam 90\% da população de candidatos, e um único falso positivo do estrato de 0,50 a 0,70 responde por cerca de 74\% da massa ponderada de falsos positivos; por isso a precisão ponderada (0,788) é muito menor que a bruta (0,937) e os intervalos são largos. O treino foi feito uma vez, com semente 42 e sem busca de hiperparâmetros, de modo que a variação entre sementes não foi medida, e o mesmo vale para a ablação sem TAIL, em que a diferença estimada não se separa dessa variação. Os p-valores do McNemar não têm correção para comparações múltiplas, e o trabalho não calculou poder estatístico nem fez teste de equivalência: a ausência de diferença contra o Luna e na ablação é ausência de evidência, e não evidência de ausência.
+
+\textbf{Score e protocolos de decisão.} O score do Cross-Encoder é a fração de 64 amostras que respondem \textit{A}; no teste ele assume 31 valores distintos, com 130 pares no valor 1,0 e 108 no valor 0,0. Isso limita o ranqueamento e a PR-AUC e não é uma probabilidade calibrada. O Luna foi avaliado com outro protocolo (maioria de três execuções e limiar de 0,5 fixado a priori), e a comparação direta entre os dois deve ser lida com essa diferença em mente.
+
+\textbf{Generalização.} A base ALTA vem de uma coleta de um único dia, em oito redes de três estados, e os resultados não permitem afirmar nada sobre outros períodos, regiões ou redes. O conjunto externo da TAIL tem 30 positivos, é de outro domínio e não passou por blocagem, e só permite um resultado exploratório. Há um único modelo-base, e a inferência local foi medida num único equipamento, num só dia, com estimativas de potência do \texttt{powermetrics} e quantização só dos pesos, sem calibração.
+
+\textbf{Reprodução e custos.} A biblioteca de treino foi registrada na versão 0.5.9 com identificação de \textit{commit} desconhecida (sufixo \textit{unknown}), de modo que a reprodução exata do treino depende do registro da execução e da plataforma. O preço do Luna é o de lista da API da OpenAI e o faturamento real no Azure pode diferir; o tempo de plataforma inclui a fila e não foi convertido em dólar.
+
+% ============================================================
+% 5. CONSIDERAÇÕES FINAIS
+% ============================================================
+\section{Considerações Finais}
+\label{sec:consideracoes}
+
+Este trabalho investigou se um modelo de linguagem pequeno, ajustado por LoRA e formulado como Cross-Encoder, decide melhor que métodos tradicionais e que o mesmo modelo sem ajuste se duas descrições de produtos de supermercado, vindas de lojas distintas e com o ruído de sistemas de ponto de venda, referem-se ao mesmo SKU. O objetivo geral foi cumprido para essa tarefa: o modelo foi construído, treinado e avaliado em um teste anotado manualmente, com estimativas ponderadas pela amostragem e intervalos de confiança. Dos objetivos específicos, foram cumpridos a construção do conjunto de dados, com treino de 41.071 pares e teste de 290 pares; a implementação de baselines lexicais (TF-IDF, BM25, Levenshtein e Jaccard) e do modelo-base sem ajuste; a medição do recall da blocagem isolada (93,8\%, 76 de 81 positivos do pool); o ajuste fino do Qwen3.5-2B com um adaptador LoRA; a avaliação por precisão, revocação e F1 no teste e por PR-AUC na validação e no conjunto externo; a investigação do pipeline progressivo; a análise dos 18 erros por categorias; e a verificação da inferência local, com e sem quantização dos pesos. A ablação foi cumprida só em parte, para os dados da TAIL. O que não foi feito aparece a seguir como limitação.
+
+A hipótese central se sustentou neste teste. O Cross-Encoder obteve F1 ponderado de 0,846 [0,678; 0,957], acima dos baselines lexicais (0,427 a 0,478) e do modelo-base sem ajuste (0,477), com $p<0{,}001$ nessas cinco comparações. Contra o GPT-6 Luna, usado como referência externa, ficou sem diferença detectável ($\Delta$ 0,002 [$-$0,041; 0,045]), o que não equivale a afirmar equivalência, porque o trabalho não incluiu teste para isso. O resultado é uma evidência a favor da hipótese em uma amostra de 290 pares, com intervalo largo, e não uma estimativa precisa do desempenho em produção.
+
+As contribuições do trabalho são quatro. Uma é um conjunto de teste anotado e um protocolo de anotação documentado: 290 pares rotulados pela regra de SKU, com amostragem estratificada, estimativas pós-estratificadas e relato com e sem os pares adjudicados. Outra é a evidência de que um modelo de 2 bilhões de parâmetros, ajustado com um adaptador, supera os métodos lexicais e o modelo-base e, contra um modelo de grande porte sem ajuste, fica sem diferença detectável, neste teste, o que não equivale a afirmar equivalência. A terceira são os resultados nulos e negativos, que também informam: a ablação sem os dados da TAIL terminou em empate, o conjunto externo da TAIL não mostrou transferência e o pipeline progressivo não gerou economia de chamadas sem perda de acurácia. A quarta é a medição, com critérios fixados antes da execução, de que o adaptador roda localmente num laptop e de que a quantização de pesos para 8 bits é aceitável, e a de 4 bits, não.
+
+As limitações são as de um trabalho individual e de prazo curto. O teste tem um único anotador, que conhecia a construção do treino, e o reteste foi feito 39 minutos depois da primeira passada, de modo que a confiabilidade da anotação não foi medida como planejado. Sete dos 18 erros do modelo foram, em releitura posterior, julgados pelo autor como casos em que o modelo está certo e o rótulo é contestável; nenhuma métrica foi recalculada com essa leitura. O treino foi feito uma vez, sem busca de hiperparâmetros e sem medida da variação entre sementes, e a validação tem 24 positivos. A ablação não isolou o efeito da aumentação, dos negativos difíceis e dos positivos sintéticos, e estes foram gerados pelo GPT-6 Luna, o mesmo modelo da referência externa, de modo que a comparação com ele pode estar favorecida (Seção~\ref{sec:res-ameacas}). Um diagnóstico lexical posterior, descritivo, encontrou 8 dos 290 pares do teste com ao menos uma descrição de cosseno TF-IDF de 0,9 ou mais contra o treino, sem que se infira efeito sobre o resultado (Seção~\ref{sec:res-ameacas}). Os embeddings genéricos não foram usados como baseline. Não houve teste de equivalência nem cálculo de poder. A base ALTA veio de um único dia de coleta, e o conjunto externo da TAIL, de 30 positivos, só permite leitura exploratória. O custo da GPU e da energia não foi convertido em dólar.
+
+Quatro direções de continuidade decorrem diretamente dessas limitações. A primeira é ampliar e refazer a anotação do teste: um segundo anotador, o reteste no intervalo de pelo menos sete dias previsto no protocolo, a reanotação independente dos pares contestados e mais pares nos estratos de score baixo, que dominam a população e causam a largura dos intervalos. A segunda é repetir o treino com várias sementes e executar as ablações que faltaram (sem os positivos sintéticos, sem aumentação e sem negativos difíceis), além de inferir o conjunto externo da TAIL com o modelo treinado sem os dados da TAIL e de avaliar, com mais dados de treino, modelos-base com menos de 1 bilhão de parâmetros. A terceira é testar outras formas de quantização (GPTQ, AWQ e ativações em inteiro, que ficaram fora da medição) e avaliar, na inferência local, o ranqueamento com o score exato de \textit{A}, que não depende de amostragem. A quarta é avaliar um filtro do outro lado do pipeline progressivo, que descarte pares de score muito baixo sem consultar o modelo, e comparar o Cross-Encoder com arquiteturas Bi-Encoder e híbridas, que ficaram fora do escopo.
+
+% ============================================================
+% REFERÊNCIAS
 % ============================================================
 \bibliographystyle{abntex2-alf}
 \bibliography{referencias}
+
+% ============================================================
+% APÊNDICES
+% ============================================================
+\begin{apendicesenv}
+
+\setcounter{section}{0}
+\renewcommand{\thesection}{\Alph{section}}
+
+\section{Template do Prompt}
+\label{ap:prompt}
+
+O enunciado abaixo é o campo \texttt{prompt} do arquivo \texttt{configs/\allowbreak template\_\allowbreak prompt\_\allowbreak pxp.yaml} (versão 1), copiado sem alteração; \texttt{\{descricao\_a\}} e \texttt{\{descricao\_b\}} são substituídos pelas duas descrições do par. Uma única função monta o enunciado do treino, da validação, do teste e da inferência, sem mensagem de sistema e sem indicação do tipo de par. A resposta esperada é \textit{A} (mesmo SKU) ou \textit{B} (produtos diferentes). O arquivo tem SHA-256 \texttt{0c242385\ldots}, o mesmo gravado no registro de execução do treino. A pergunta e a instrução final estão em inglês porque o formato de decisão da plataforma é esse; o conteúdo do par fica como veio da base.
+
+\begin{scriptsize}
+\begin{verbatim}
+Produto A: {descricao_a}
+Produto B: {descricao_b}
+
+Question: Os produtos A e B são o mesmo SKU (mesma marca, mesma variante e mesmo tamanho)?
+A: Sim, é o mesmo produto.
+B: Não, são produtos diferentes.
+Answer with the letter of one option only.
+\end{verbatim}
+\end{scriptsize}
+
+\section{Hiperparâmetros do Treino}
+\label{ap:hiperparametros}
+
+A Tabela~\ref{tab:hiperparametros-pxp} reúne a configuração do treino e da inferência do adaptador final, lida de \texttt{configs/\allowbreak finetuning\_\allowbreak pxp.yaml} e do registro de execução do treino (\texttt{resultados/\allowbreak treino/\allowbreak }). O treino terminou em 2.568 passos; o ponto de verificação de menor perda de validação foi o do passo 1.400, com a biblioteca da plataforma registrada como v0.5.9+\allowbreak unknown.
+
+% Tabela digitada a partir de configs/finetuning_pxp.yaml e dos registros de execução (resultados/treino/);
+% exceção ao AGENTS.md §4 aprovada pelo autor em 2026-12-07.
+\begin{table}[htbp]
+\centering
+\caption{Configuração do treino e da inferência do adaptador final}
+\label{tab:hiperparametros-pxp}
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{5.2cm}>{\raggedright\arraybackslash}p{9cm}}
+\toprule
+Parâmetro & Valor \\
+\midrule
+\multicolumn{2}{l}{\textit{Modelo e plataforma}} \\
+Modelo-base & Qwen/Qwen3.5-2B, revisão \texttt{15852e8c16360a2fea060d615a32b45270f8a8fc} \\
+Precisão numérica & bfloat16, sem quantização do modelo-base \\
+Máquina e prioridade & \texttt{h100-x1}, prioridade LOW \\
+Perda calculada & só sobre a resposta (prompt-completion, estrito) \\
+\midrule
+\multicolumn{2}{l}{\textit{LoRA}} \\
+Posto ($r$) e \textit{alpha} & 16 e 32 \\
+\textit{Dropout} e viés & 0,05 e nenhum \\
+Módulos-alvo & \texttt{q\_proj}, \texttt{k\_proj}, \texttt{v\_proj}, \texttt{o\_proj}, \texttt{in\_proj\_qkv}, \texttt{in\_proj\_z}, \texttt{out\_proj}, \texttt{gate\_proj}, \texttt{up\_proj}, \texttt{down\_proj} \\
+\midrule
+\multicolumn{2}{l}{\textit{Treino}} \\
+Taxa de aprendizado & $2 \times 10^{-4}$, decaimento linear, 50 passos de aquecimento \\
+Épocas e lote por dispositivo & 2 e 32 (acumulação de gradiente: 1) \\
+Decaimento de pesos (\textit{weight decay}) & 0,0 \\
+Comprimento máximo & 256 tokens \\
+Sementes & 42 (treino e ordem dos dados) \\
+Avaliação e \textit{checkpoint} & a cada 200 passos; critério: menor perda de validação; guarda 3 \textit{checkpoints} \\
+Pares de treino e de validação do treino & 41.071 e 5.906 \\
+\midrule
+\multicolumn{2}{l}{\textit{Inferência}} \\
+Amostras por par & 64, temperatura 1,0, semente 20261125 (a amostra $i$ usa a semente $+\,i$) \\
+Resposta e tokens permitidos & 1 token, restrito aos ids 32 (\textit{A}) e 33 (\textit{B}) \\
+Comprimento máximo do modelo e lote & 1.024 tokens e 64 pares \\
+Fração mínima de amostras válidas & 0,9 por par \\
+\bottomrule
+\end{tabular}
+\vspace{2mm}
+\fonte{Elaborado pelo autor a partir de \texttt{configs/\allowbreak finetuning\_\allowbreak pxp.yaml} e dos registros de execução em \texttt{resultados/\allowbreak treino/\allowbreak }}
+\end{table}
+
+\section{Os 18 Erros do Adaptador Final}
+\label{ap:erros}
+
+A Tabela~\ref{tab:exemplos-erros-pxp} lista os 18 pares que o Cross-Encoder errou no teste, com o tipo de erro (FP, falso positivo; FN, falso negativo), o score e a categoria da taxonomia da Tabela~\ref{tab:taxonomia-erros-pxp}, definida na Seção~\ref{sec:res-erros}. O score é o definido na Seção~\ref{sec:formulacao-modelo}. A observação é do autor, transcrita como foi registrada, e o traço indica par sem observação. Os pares na categoria T9 são aqueles em que o autor julgou, ao relê-los, que o modelo acertou e que o rótulo é contestável; o rótulo do teste foi mantido.
+
+\input{tabelas/tab_exemplos_erros_pxp}
+
+\end{apendicesenv}
 
 \end{document}

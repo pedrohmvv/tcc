@@ -1,0 +1,20 @@
+{
+  "adaptador": "pxp",
+  "conjunto": "validacao",
+  "dataset_id": "tcc-em-pxp-validacao-30b26cd4",
+  "fracao_invalidas": 0.0,
+  "hash_config": "a4f65b61b6d67925da969475e1e8dfdcdea9a10731de6eef965b371428203cd8",
+  "k": 64,
+  "leitura": "amostragem",
+  "limiar": 0.890625,
+  "lora_path": "dharma/tcc-em/qwen35-2b-pxp-lora-s42",
+  "maior_empate": 1025,
+  "metodo": "cross_encoder_lora",
+  "modelo": "dharma/tcc-em/qwen35-2b-pxp-lora-s42",
+  "n_ids": 1129,
+  "n_linhas_saida": 72256,
+  "n_scores_distintos": 31,
+  "n_sem_predicao": 0,
+  "seed": 20261125,
+  "sha256_saida": "926af3d8871e2922122169fbbde91def91c77661cae4d2c44e688e3479fced7f"
+}

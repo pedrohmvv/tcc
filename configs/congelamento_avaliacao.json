@@ -1,0 +1,61 @@
+{
+  "congelado_em": "2026-11-16",
+  "descongelamentos": [
+    {
+      "antes_de_qualquer_predicao_do_fine_tuned": true,
+      "data": "2026-11-25",
+      "insumo": "harness",
+      "motivo": "o nome do método fine-tuned não estava previsto no congelamento de 2026-11-16 (ADR-0019 item 7, decisão A10 do autor)",
+      "mudanca": "METODOS_VALIDOS ganha 'cross_encoder_lora'; nenhuma outra linha do harness mudou",
+      "sha256_anterior": "61565098a3083dd42a947c52ed661020ad046302252da842dda9d96dd6e04a57",
+      "sha256_novo": "717e1a5c7d03c85923e95d186416fce7b23428757a9d421c4e2ce8d3876c855e"
+    }
+  ],
+  "insumos": {
+    "baselines": {
+      "caminho": "scripts/04_baselines.py",
+      "sha256": "43c67800695cbadce33c0910404c10305607d65253f0f64bce62e24725649f7a"
+    },
+    "benchmark_tail": {
+      "caminho": "dados/brutos/tail/pairs_to_label.csv",
+      "sha256": "3f8e737b7340b9f22ff9e06a68b910339f72b379134b1153ed95754bde293211"
+    },
+    "config_avaliacao": {
+      "caminho": "configs/avaliacao.yaml",
+      "sha256": "0e1cda2cbc3783e102f8f5cc8d283615cda4788f14e57e54ab9b27eb884a2512"
+    },
+    "config_blocagem": {
+      "caminho": "configs/blocagem_pxp.yaml",
+      "sha256": "8d25c367e1c738e223108f8973ef1061b28888f3d5951f9693d92279d9270f85"
+    },
+    "harness": {
+      "caminho": "scripts/harness_avaliacao.py",
+      "sha256": "717e1a5c7d03c85923e95d186416fce7b23428757a9d421c4e2ce8d3876c855e"
+    },
+    "limiares": {
+      "caminho": "resultados/metricas/limiares_pxp.csv",
+      "sha256": "c19977983304488f2333c2491d91deb3a024ff6e9ff6563b48ba61ab1c3e2fdc"
+    },
+    "manifest_tail": {
+      "caminho": "dados/brutos/tail/MANIFEST.sha256",
+      "sha256": "7975c15ade7e9885a6b79fdb68db2eeb27cf768bc59d6a2b1829a86de58be436"
+    },
+    "produtos_limpos": {
+      "caminho": "dados/processados/produtos_limpos.parquet",
+      "sha256": "242466ee84f7462e02eff60abb9ffcb2b79ea9324b607ebff39186eb1cae2706"
+    },
+    "resumo_teste": {
+      "caminho": "resultados/metricas/teste_pxp_resumo.csv",
+      "sha256": "7ac69292f2f12166cf686e7a5ee010ddde31294e50207647eb334affda10bf29"
+    },
+    "teste": {
+      "caminho": "dados/processados/teste_pxp.parquet",
+      "sha256": "75e9e319d6b38200890698fdda2616aea963998feeb7e965a73295a7082a8293"
+    },
+    "validacao": {
+      "caminho": "dados/processados/validacao_pxp.parquet",
+      "sha256": "28d5d74b77d0265f744de705c0ec8cdcdcb64f8b0986dcdd74f4530f002513e3"
+    }
+  },
+  "versao": 1
+}

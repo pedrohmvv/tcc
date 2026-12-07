@@ -1,0 +1,88 @@
+{
+  "congelado_em": "2026-12-03",
+  "descongelamentos": [
+    {
+      "antes_de_qualquer_predicao_do_luna": true,
+      "data": "2026-12-04",
+      "insumo": "script_06",
+      "motivo": "baseline externo gpt-6-luna (spec 002 RF6, nota de 2026-12-04 no ADR-0013): o 06 precisa ler o parquet do Luna, fora de METODOS_VALIDOS, e comparar Luna x LoRA e Luna x Qwen zero-shot (decisões R1, R1b, R3b do autor, 2026-12-04)",
+      "mudanca": "importa scripts/baseline_llm_luna.py; carregar_externo_luna (só no teste, exige registro próprio configs/congelamento_baseline_externo_pxp_gpt_6_luna.json, confere hash_config e limiar contra o pré-registro); gpt_6_luna em METODOS_ORDEM e NOMES_METODOS; CSV e tabela avaliacao_pxp_mcnemar_luna_zero_shot / tab_mcnemar_luna_zero_shot_pxp na allowlist; tab_mcnemar ganha o parâmetro rotulo; chave metodos_externos no relatório. Nenhuma métrica nova, nenhuma mudança no cálculo dos demais métodos. Fica fora deste descongelamento: sem TAIL e réplica por seed (não desenhados).",
+      "sha256_anterior": "28b0caec6545f574e3c25a43d92e2d581f0a1ad4b6f76d8d9b6f0f8af2675539",
+      "sha256_novo": "717c0d923c439d7f8505ef40c3069920e763e4828dd97db08e67dc25b9bd1047"
+    },
+    {
+      "antes_de_qualquer_predicao_da_variante_sem_tail": true,
+      "data": "2026-12-06",
+      "depois_de_predicao_do_pxp": true,
+      "insumo": "config_exportacao",
+      "motivo": "ablação sem TAIL do pxp (plano docs/plano_treino_sem_tail_alta_2026-12-04.md): ablacao.variantes precisa listar sem_tail antes do congelar-limiar da variante, senão descobrir_metodos derruba o 06 ao achar o registro dela",
+      "mudanca": "configs/exportacao_resultados.yaml: variantes [sem_sintetico] -> [sem_sintetico, sem_tail] e comentário. scripts/06_avaliacao_exportacao.py não muda (sha256 717c0d92…). Nenhuma métrica nova: a maquinaria de ablação já compara variantes com o cross_encoder_lora completo.",
+      "sha256_anterior": "23b50cf870ec6517593633cd127a540d5dce8603bb1f1666e041c0a8915243ed",
+      "sha256_novo": "0b73facd981bcd90bd371edd338de90c806db0b573e7ab970a4819d5507ca7c9"
+    },
+    {
+      "data": "2026-12-07",
+      "depois_de_qualquer_predicao_do_pxp_do_luna_e_da_tail": true,
+      "insumo": "script_06",
+      "motivo": "preparação do texto final (plano de finalização, decisões D14, D18 e P5 a P7 do autor, 2026-12-07): apêndice C com a classificação manual dos 18 erros do LoRA no lugar da heurística (tudo caía em «outro»); fonte correta na figura de curvas de treino; vírgula decimal na tabela de execução do treino; remoção dos resíduos do template",
+      "mudanca": "tab_taxonomia_erros_pxp e tab_exemplos_erros_pxp passam a ser geradas de dados/processados/anotacoes_erros_lora_pxp.csv e taxonomia_erros_lora_pxp.csv (insumos privados, fora do git; o 06 para com erro claro se faltarem e confere que a classificação cobre exatamente os FP e FN do LoRA no teste, com o mesmo tipo e score), só do Cross-Encoder; nova montar_longtabela; figura() ganha o parâmetro fonte e a figura de curvas cita o trainer_state.json; tab_execucao formata hiperparâmetro float com vírgula (_fmt_hiperparametro); NOMES_PROTEGIDOS perde tab_comparacao_modelos, tab_matriz_confusao, tab_coeficientes_modelo, tab_dicionario_dados e tab_estatisticas_descritivas (os cinco .tex do template foram removidos; o 06 nunca os gerou). calcular_erros, classificar_erro e o CSV avaliacao_pxp_erros ficam como estavam, mas deixam de alimentar o texto. As fontes (\\fonte) de tab_composicao_teste_pxp, tab_kappa_reteste_pxp, tab_sensibilidade_teste_pxp e tab_execucao_treino_pxp perdem a referência a ADR e a spec (o texto do TCC não cita ADR); só texto da fonte. Nenhuma métrica nova e nenhuma mudança no cálculo; allowlist sem nome novo. Verificado: os 41 CSVs de resultados/metricas/ têm sha256 idêntico antes e depois de rodar o 06 sobre os resultados existentes.",
+      "sha256_anterior": "717c0d923c439d7f8505ef40c3069920e763e4828dd97db08e67dc25b9bd1047",
+      "sha256_novo": "3e3cdcc956ed47a4ef6b61484a7e718c2bcafcdc205b81a637eb25014444a904"
+    },
+    {
+      "data": "2026-12-07",
+      "depois_de_qualquer_predicao_do_pxp_do_luna_e_da_tail": true,
+      "insumo": "script_06",
+      "motivo": "preparação do texto final (plano de finalização, D20 e D22 do autor, 2026-12-07): o comparador da inferência local passa a gerar duas tabelas .tex (inferência local e custo computacional); o teste de guarda exige dono para todo arquivo de latex/",
+      "mudanca": "NOMES_PROTEGIDOS ganha tab_inferencia_local_pxp e tab_custo_computacional_pxp (gerados por scripts/comparar_inferencia_local_pxp.py, não pelo 06); com isso o 06 recusa gravar esses dois nomes. Só a constante muda: nenhuma métrica, tabela ou figura do 06 muda, allowlist de saídas do 06 sem nome novo.",
+      "sha256_anterior": "3e3cdcc956ed47a4ef6b61484a7e718c2bcafcdc205b81a637eb25014444a904",
+      "sha256_novo": "05ad4300fb16730a54d30dcccfb3f0fb889a5c07df0bca5b93b9545a4114eb73"
+    },
+    {
+      "data": "2026-12-07",
+      "depois_de_qualquer_predicao_do_pxp_do_luna_e_da_tail": true,
+      "insumo": "script_06",
+      "motivo": "revisão final do texto (F5, decisão do autor, 2026-12-07): defeitos de formato nas tabelas geradas apontados na checagem de leitura",
+      "mudanca": "tab_composicao_teste_pxp e tab_validacao_por_estrato_pxp: a coluna $N_h$ passa de fmt_num(…, 1) para fmt_int(…) (342588,0 vira 342.588; vale também para o total); a nota de fonte de tab_exemplos_erros_pxp passa a dizer «fração das 64 amostras em que o Cross-Encoder respondeu mesmo produto» em vez de «probabilidade atribuída». Só formato de célula e texto de nota: nenhuma métrica, tabela ou figura nova, allowlist sem nome novo. Verificado: os 41 CSVs de resultados/metricas/ têm sha256 idêntico antes e depois de rodar o 06 sobre os resultados existentes.",
+      "sha256_anterior": "05ad4300fb16730a54d30dcccfb3f0fb889a5c07df0bca5b93b9545a4114eb73",
+      "sha256_novo": "fd88d245bdf2d630daabc2107e986751b21305fd1282800c9aa5f8f33b18b413"
+    },
+    {
+      "data": "2026-12-07",
+      "depois_de_qualquer_predicao_do_pxp_do_luna_e_da_tail": true,
+      "insumo": "script_06",
+      "motivo": "revisão final do texto (F6, item I11 do relatório de 2026-12-07, decisão do autor): a tabela do pipeline mostrava a contagem bruta («223 de 290») ao lado da fração ponderada («13,9%») sem dizer qual era qual",
+      "mudanca": "tab_pipeline_progressivo_pxp (tab:pipeline-progressivo-pxp-gate): cabeçalhos «Resolvidos (amostra bruta)» e «Fração resolvida (ponderada)», e a nota de fonte passa a dizer que os resolvidos são a contagem bruta da amostra e a fração é ponderada pelos estratos. Só rótulo de coluna e texto de nota: nenhuma métrica, tabela ou figura nova, allowlist sem nome novo. Verificado: os CSVs de resultados/metricas/ têm sha256 idêntico antes e depois de rodar o 06 sobre os resultados existentes.",
+      "sha256_anterior": "fd88d245bdf2d630daabc2107e986751b21305fd1282800c9aa5f8f33b18b413",
+      "sha256_novo": "b0de8181653babf4bb4d161ee60c6f19325adeb332faf24c91a4a555e57d30d0"
+    },
+    {
+      "data": "2026-12-07",
+      "depois_de_qualquer_predicao_do_pxp_do_luna_e_da_tail": true,
+      "insumo": "script_06",
+      "motivo": "revisão final do texto (M1 e M2 do relatório de 2026-12-07, decisão do autor): rótulos internos nas tabelas e figuras geradas (sigla P2, «gate», «sem tail», «vs. completo», «Cohen's Kappa», «tipo de par», «nao_match», título e vírgula decimal nos eixos, «Loss/train»)",
+      "mudanca": "06: legenda do limiar «regra P2» vira «com ponderação pelos estratos» e a nota de tab_validacao_por_estrato_pxp perde «(P2)»; «gate» vira «filtro» nas tabelas e na figura do pipeline progressivo; NOMES_VARIANTE_ABLACAO («sem os dados da TAIL») e «vs. principal» na tabela da ablação; NOMES_VERSAO_TAIL «conjunto completo» e «Conjunto externo da TAIL» nas legendas das tabelas da TAIL; tab_kappa_reteste_pxp: «$\\kappa$ de Cohen», sem a coluna «Tipo de par» (só produto × produto) e «não-match»; _eixo_com_virgula nas figuras de F1, ΔF1, pipeline e curvas; NOMES_SERIES_CURVA («Perda de treino», «Perda de validação»). Só rótulo, formato de eixo e texto de nota: nenhuma métrica, tabela ou figura nova, allowlist sem nome novo, nomes de coluna dos CSVs intactos. Verificado: os CSVs de resultados/metricas/ têm sha256 idêntico antes e depois de rodar o 06 sobre os resultados existentes.",
+      "sha256_anterior": "b0de8181653babf4bb4d161ee60c6f19325adeb332faf24c91a4a555e57d30d0",
+      "sha256_novo": "27eec609b6c4e267390694ba4d717323c834291076b1fbba6dfa3e95770be3a0"
+    }
+  ],
+  "insumos": {
+    "config_avaliacao": {
+      "caminho": "configs/avaliacao.yaml",
+      "sha256": "0e1cda2cbc3783e102f8f5cc8d283615cda4788f14e57e54ab9b27eb884a2512"
+    },
+    "config_exportacao": {
+      "caminho": "configs/exportacao_resultados.yaml",
+      "sha256": "0b73facd981bcd90bd371edd338de90c806db0b573e7ab970a4819d5507ca7c9"
+    },
+    "registro_avaliacao": {
+      "caminho": "configs/congelamento_avaliacao.json",
+      "sha256": "44f8e5a01e38a297bf54ee7458fe327866d646c3ac58c3045cf0684d808cfccd"
+    },
+    "script_06": {
+      "caminho": "scripts/06_avaliacao_exportacao.py",
+      "sha256": "27eec609b6c4e267390694ba4d717323c834291076b1fbba6dfa3e95770be3a0"
+    }
+  },
+  "versao": 1
+}

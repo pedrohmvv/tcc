@@ -1,0 +1,187 @@
+# Piloto de positivos sintéticos de TREINO produto × produto (Dataset Generator, deployment Luna).
+# Três braços: (1) `extend`, (2) `generate` ancorado em produtos reais do treino, (3) híbrido.
+# Lido por scripts/piloto_sintetico_pxp.py. Sem segredo: só os NOMES das variáveis de ambiente.
+#
+# ADR-0022 (texto aprovado pelo autor em 2026-11-27). Só positivos, só treino: validação, teste,
+# amostra cega e TAIL nunca são gerados nem rotulados (ADR-0004).
+# PRÉ-REGISTRO: os gates e a regra de decisão abaixo são fixados ANTES de ver qualquer saída. O
+# sha256 deste arquivo e do `limites.json` (calculado do hold-out) vai para a nota datada em docs/
+# antes da primeira chamada paga. Nunca ajustar olhando o resultado.
+seed: 20261127
+
+# ── Pool de sementes: B2 consolidada (original + restante), positivos da partição de treino ──────
+holdout_fracao: 0.15 # estratificado por faixa; nunca vira semente, exemplo nem documento
+n_clusters: 10 # KMeans sobre TF-IDF de caracteres do par normalizado (diversidade dos sorteios)
+df_raro: 0.005 # token "raro" = presente em <= 0,5% dos produtos do treino (proxy de marca/linha)
+n_tipos: 150 # palavras de tipo (proxy de categoria): primeiras palavras mais frequentes do treino
+
+# Faixas de distância (sim_tok = Jaccard de tokens normalizados; sim_car = SequenceMatcher.ratio
+# da string normalizada). Caixa, acento e apóstrofo não contam como distância.
+faixas:
+  a_sim_tok_max: 0.45 # A (muito distante): sim_tok < 0,45 OU sim_car < 0,55
+  a_sim_car_max: 0.55
+  b_sim_tok_max: 0.75 # B (intermediária): 0,45 <= sim_tok < 0,75; C (próxima): 0,75 <= sim_tok < 1
+  # D (trivial): sim_tok == 1 (só caixa, acento ou ordem): sai das sementes e é descartada na saída
+
+proporcao_faixas: { A: 0.50, B: 0.35, C: 0.15 } # volume-alvo por faixa em todos os braços
+
+# Composição dos 10 exemplos de cada rotação do extend (sorteio 1 por cluster, uso balanceado).
+composicao_base: { A: [6, 3, 1], B: [3, 5, 2], C: [2, 3, 5] } # [n_A, n_B, n_C] por faixa-alvo
+
+# ── Braço 1: extend (ExtensionAgent chamado direto pelo executor; uma chamada por rotação) ──────
+braco1:
+  rotacoes: 30
+  exemplos_por_rotacao: 15 # = examples_per_sample_set = num_examples (1 análise por rotação)
+  sample_size: 10 # a base de cada rotação tem exatamente estes 10 exemplos
+  analysis_sample_size: 5
+  teto_usd: 3.00
+
+# ── Braço 2: generate ancorado (SyntheticDataAgent; documentos = produtos reais do treino) ──────
+braco2:
+  lotes: 25
+  documentos_por_lote: 10 # 1 plano por lote (instrução própria por lote)
+  exemplos_por_documento: 2
+  exemplos_no_documento: 4 # pares-semente embutidos no texto do documento (o canal dinâmico)
+  strict_context: true
+  teto_usd: 2.00
+  # Variantes de redação da instrução (uma sorteada por lote). Pedem SÓ o campo `positivo`.
+  instrucoes:
+    - >-
+      Cada documento traz um PRODUTO real de supermercado, exemplos de como lojas diferentes
+      escrevem um mesmo produto e um ESTILO-ALVO. Para o PRODUTO, escreva outra descrição do MESMO
+      produto (mesma marca, mesma variante ou sabor e mesmo tamanho), como outra loja escreveria,
+      seguindo o ESTILO-ALVO. Não invente atributo, não mude a marca, a variante nem o tamanho, e
+      não copie marcas nem palavras dos exemplos (eles são outros produtos). Responda com um
+      objeto JSON por exemplo, com um único campo "positivo" (string).
+    - >-
+      Você reescreve descrições de produtos de supermercado como diferentes lojas e sistemas de
+      caixa as cadastram. Para o PRODUTO de cada documento, gere uma descrição alternativa do mesmo
+      SKU (marca, variante e tamanho idênticos) no ESTILO-ALVO indicado. Os exemplos do documento
+      mostram só o tipo de diferença entre lojas; eles são de outros produtos e nada deles pode
+      aparecer na resposta. Saída: objetos JSON com o campo "positivo".
+    - >-
+      Tarefa: dado o PRODUTO de um documento, escreva como ele apareceria no cadastro de OUTRA loja
+      (abreviação de caixa, catálogo de e-commerce, etiqueta de atacado), conforme o ESTILO-ALVO.
+      Preserve marca, variante/sabor e tamanho; a unidade pode ser escrita de outro jeito
+      equivalente. Não acrescente informação que o PRODUTO não tem e não reaproveite os exemplos.
+      Cada exemplo é um JSON com o campo "positivo".
+    - >-
+      Gere variações realistas de cadastro de produto entre lojas brasileiras. Para cada documento,
+      leia o PRODUTO e o ESTILO-ALVO e devolva outra descrição do MESMO produto, como um operador de
+      outra loja digitaria. Regras: mesma marca, mesma variante, mesmo tamanho; nada copiado dos
+      exemplos, que são de outros produtos. Formato: JSON com o campo "positivo".
+    - >-
+      Para cada documento, escreva a descrição que outra rede de supermercados usaria para o
+      PRODUTO informado, aplicando o ESTILO-ALVO (pode abreviar, expandir, reordenar ou trocar o
+      nome do tipo por sinônimo). Marca, variante e tamanho não mudam. Os exemplos servem só de
+      referência de estilo e pertencem a outros produtos. Responda em JSON, campo "positivo".
+    - >-
+      Simule o ruído real de cadastro de PDV e de e-commerce: para o PRODUTO de cada documento,
+      produza uma descrição diferente do mesmo item (mesmo SKU: marca, variante e tamanho),
+      obedecendo ao ESTILO-ALVO. Nada de atributos inventados nem de palavras dos exemplos. Cada
+      exemplo deve ser um objeto JSON com o campo "positivo".
+
+# ── Braço 3: híbrido (extend com base = 5 sementes + 5 sobreviventes do braço 2) ───────────────
+braco3:
+  rotacoes: 27
+  exemplos_por_rotacao: 15
+  sample_size: 10
+  analysis_sample_size: 5
+  sementes_por_rotacao: 5 # o resto da base vem dos sobreviventes do braço 2 (faixas A e B)
+  teto_usd: 2.50
+
+# Diretivas de estilo por faixa-alvo (sorteadas por documento ou rotação). `direcao`: expandir
+# (produto curto/caixa alta -> catálogo), abreviar (produto longo -> PDV) ou neutra.
+diretivas:
+  A:
+    - { direcao: expandir, texto: "escreva como descrição de e-commerce: tipo do produto por extenso, marca, linha, variante ou sabor, embalagem (pote, lata, garrafa, pacote, caixa) e o tamanho no fim" }
+    - { direcao: expandir, texto: "desfaça as abreviações (choc -> chocolate, c.manha -> café da manhã) e acrescente o nome do tipo e da embalagem, sem acrescentar variante" }
+    - { direcao: expandir, texto: "troque o nome do tipo por um sinônimo ou nome de catálogo (caninha -> cachaça; refri -> refrigerante; bisc -> biscoito) e acrescente a categoria do produto" }
+    - { direcao: abreviar, texto: "escreva como cupom fiscal de PDV: caixa alta, sem acento, tipo e sabor abreviados (biscoito -> bisc, chocolate -> choc), até 30 caracteres, tamanho colado à unidade (170G)" }
+    - { direcao: abreviar, texto: "tire o nome do tipo e deixe só marca, linha, variante abreviada e tamanho, como muitos caixas fazem (ex.: RECHEADINHO BAUDUCCO CHOC 104G)" }
+    - { direcao: abreviar, texto: "escreva como etiqueta de atacado: marca primeiro, tipo e variante abreviados com ponto (P.SOLAR, C.MANHA), embalagem abreviada (PET, LT, PCT) e unidade em caixa alta" }
+  B:
+    - { direcao: neutra, texto: "mude a ordem das palavras (marca antes do tipo) e escreva a unidade de outro jeito equivalente (1L -> 1000ML; 275 ML -> 275ml; 0,5kg -> 500g)" }
+    - { direcao: neutra, texto: "acrescente ou remova uma ou duas palavras descritivas que não mudam o produto (embalagem, categoria) e use outra caixa" }
+    - { direcao: abreviar, texto: "abrevie duas ou três palavras (não a marca) e mantenha o resto" }
+    - { direcao: expandir, texto: "acrescente o nome do tipo do produto e da embalagem, mantendo as abreviações que já existem" }
+    - { direcao: neutra, texto: "escreva a marca como lojas costumam grafar (sem apóstrofo, junto ou separado: Hellmann's -> HELLMANNS; Coca-Cola -> COCA COLA) e troque uma palavra por sinônimo" }
+  C:
+    - { direcao: neutra, texto: "introduza um erro de digitação plausível de caixa em uma palavra que não seja a marca nem o tamanho (troca, falta ou repetição de uma letra)" }
+    - { direcao: neutra, texto: "acrescente ou remova só uma palavra de embalagem (pote, lata, pet, garrafa, pacote, sachê)" }
+    - { direcao: neutra, texto: "escreva a unidade de outro jeito equivalente e abrevie uma palavra" }
+
+# Neutraliza o prompt interno do extend (que é de extração de OCR de relatórios técnicos).
+custom_instructions_base: |-
+  CONTEXTO DESTE CONJUNTO (vale sobre as instruções genéricas acima de extração, OCR, relatórios, empresas, equipamentos ou localizações, que não se aplicam): cada exemplo é um par de descrições de UM MESMO produto de supermercado, escritas por lojas diferentes, e a resposta é sempre a letra "A" (mesmo SKU: mesma marca, mesma variante e mesmo tamanho).
+  Copie o campo "system" exatamente. O campo "user" segue EXATAMENTE o formato dos exemplos: muda só o texto depois de "Produto A:" e de "Produto B:"; a pergunta e as opções ficam idênticas. O campo "assistant" é só a letra "A".
+  Os dois lados descrevem o MESMO produto real (marca que existe no Brasil), com o mesmo tamanho; a unidade pode ser escrita de outro jeito equivalente. Não copie os exemplos nem reaproveite os produtos ou as marcas deles.
+
+system_fixo: "Diga se os dois produtos de supermercado são o mesmo SKU."
+template: configs/template_prompt_pxp.yaml
+
+# Léxico de conflito de variante (sem LLM). Cada grupo é exclusivo: se os dois lados têm tokens do
+# mesmo grupo e algum token de um lado não casa com nenhum do outro (abreviação conta), é conflito.
+# `presenca`: com/c e sem/s seguidos do mesmo termo nos dois lados (c/ pimenta x s/ pimenta).
+lexico_variante:
+  presenca: { com: [com, c], sem: [sem, s] }
+  grupos:
+    teor: [zero, diet, light] # original/tradicional ficam fora: na B2 são sinônimos (Maille, Águia)
+    paprica: [picante, doce, defumada]
+    leite: [integral, desnatado, semidesnatado]
+    sabor: [morango, chocolate, baunilha, limao, laranja, uva, maracuja, abacaxi, coco, menta, cereja, pessego, manga, goiaba, caju, acerola, banana, framboesa, amora, cebola, alho, queijo, bacon, frango, carne, picanha, costela, churrasco, pimenta, ervas, tomate, mostarda, mel, caramelo, avela, amendoim, napolitano]
+    cor_vinho: [tinto, branco, rose]
+    teor_vinho: [seco, suave, demi, brut]
+    cerveja: [pilsen, lager, ipa, weiss, stout]
+
+# ── Pré-registro: gates (por braço) e regra de decisão ─────────────────────────────────────────
+limiar_quase_duplicata: 0.9 # cópia, quase-duplicata interna e vazamento (mesmo critério da TAIL)
+gates:
+  formato_valido_minimo: 0.90 # G1 fração dos brutos com formato válido
+  copia_maxima: 0.10 # G2 fração dos brutos descartada por cópia ou contaminação
+  quase_duplicata_maxima: 0.20 # G3 fração dos brutos descartada por quase-duplicata interna
+  trivial_maxima: 0.15 # G4 fração dos brutos descartada por trivial (só caixa/acento/ordem)
+  sku_descarte_maximo: 0.10 # G5 fração dos brutos descartada pela regra de SKU
+  # G6: fração com o token mais raro preservado >= limite inferior de Wilson do hold-out
+  # G7: medianas de sim_tok e sim_car <= as do hold-out; faixa A >= 30%; sim_tok < 0,20 <= 5%
+  faixa_a_minima: 0.30
+  sim_tok_absurdo: 0.20
+  absurdo_maximo: 0.05
+  # G8: vazamento residual = 0 (aborta; não é gate de decisão)
+  sobreviventes_minimo: 120 # G9
+  conferencia: # G10, 12 itens por braço; os controles reais do hold-out validam a sessão
+    mesmo_sku_n_maximo: 2
+    plausivel_n_maximo: 3
+    controles_s_minimo: 3
+  conferencia_vencedor: { n: 40, mesmo_sku_n_maximo: 4 }
+
+decisao:
+  bootstraps: 200
+  n_subamostra_maximo: 200 # diversidade numa subamostra de tamanho igual (o menor braço, até 200)
+  custo_empate_relativo: 0.20 # custos por sobrevivente a menos de 20% => empate => mais simples
+  simplicidade: [braco2, braco1, braco3] # ordem de preferência no empate (1 etapa e ancorado antes)
+
+conferencia:
+  por_braco: 12 # 4 por faixa A, B e C
+  controles: 4 # positivos reais do hold-out
+  bloco: 10 # cada bloco de 10 tem 3 por braço + 1 controle (para quem parar no item 30)
+
+# Preço por 1M de tokens: o autor informa no executor (--preco-*); sem preço o `completo` não roda.
+variaveis_ambiente:
+  chave: TCC_GERADOR_API_KEY
+  base_url: TCC_GERADOR_BASE_URL
+  deployment: TCC_GERADOR_DEPLOYMENT
+max_concurrent: 4
+prompt_cache_options: { mode: explicit }
+supports_temperature: false # o deployment só aceita a temperatura padrão
+
+fontes:
+  produtos_treino: dados/processados/produtos_treino_pxp.parquet
+  componentes: dados/processados/componentes_pxp.parquet
+  b2_planilha: dados/processados/anotacoes_treino_b2_pxp.csv
+  b2_restante: dados/processados/anotacoes_treino_b2_pxp_restante.csv
+  b2_pares: dados/processados/pares_b2_pxp.csv
+  validacao: dados/processados/validacao_pxp.parquet
+  teste: dados/processados/teste_pxp.parquet
+  amostra_cega: dados/processados/anotacoes_amostra_cega.csv
+  tail: dados/brutos/tail

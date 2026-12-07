@@ -1,0 +1,20 @@
+% Gerado automaticamente por scripts/06_avaliacao_exportacao.py — não editar à mão.
+% Insumos: congelamento_avaliacao.json 44f8e5a01e38; avaliacao.yaml 0e1cda2cbc37; exportacao_resultados.yaml 0b73facd981b; cross_encoder_lora registro 3385146156ae hash_config a4f65b61b6d6; llama_zero_shot registro 13b6c891c1e0 hash_config 5f3a197c571d; gpt_6_luna registro 2c5b2d9c0c4b hash_config 396d375f8718; tfidf hash_config 0e1cda2cbc37; bm25 hash_config 0e1cda2cbc37; levenshtein hash_config 0e1cda2cbc37; jaccard hash_config 0e1cda2cbc37
+\begin{table}[htbp]
+\centering
+\caption{McNemar exato e diferença de F1 ponderado no teste produto $\times$ produto: GPT-6 Luna (zero-shot) contra cada método}
+\label{tab:mcnemar-luna-zero-shot-pxp}
+\small
+\begin{tabular}{lrrrl}
+\toprule
+Comparado com & $b$ & $c$ & $p$ (exato) & $\Delta$F1 [IC] \\
+\midrule
+\multicolumn{5}{l}{\textit{com adjudicação}} \\
+Qwen zero-shot & 98 & 8 & $<$ 0,001 & 0,368 [0,212; 0,588] \\
+\multicolumn{5}{l}{\textit{sem adjudicação}} \\
+Qwen zero-shot & 97 & 7 & $<$ 0,001 & 0,380 [0,224; 0,599] \\
+\bottomrule
+\end{tabular}
+\vspace{2mm}
+\fonte{Elaborado pelo autor. $b$: só GPT-6 Luna (zero-shot) acerta; $c$: só o outro método acerta (pares não ponderados); $\Delta$F1 = F1 ponderado da referência menos o do outro método, com IC bootstrap estratificado pareado. Sem correção para múltiplas comparações}
+\end{table}

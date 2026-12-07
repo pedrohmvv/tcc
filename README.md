@@ -1,126 +1,86 @@
 # Entity Matching em Produtos de Supermercado com Small Language Models Fine-Tuned
 
-> TCC — Ciência de Dados para Negócios, UFPB. Orientador: Prof. Hilton Martins de Brito Ramalho.
+Trabalho de Conclusão de Curso do Curso de Ciência de Dados para Negócios da Universidade Federal da Paraíba (UFPB). Autor: Pedro Henrique Medeiros Vieira. Orientador: Prof. Hilton Martins de Brito Ramalho. Vinculado ao projeto CNPq/ALTA (monitoramento de preços de supermercados na Paraíba, no Ceará e no Piauí).
 
-Trabalho de Conclusão de Curso que investiga o uso de *fine-tuning* de um Small Language Model (SLM), formulado como Cross-Encoder, para mapear descrições heterogêneas de produtos de supermercado (com ruído típico de PDV) a um dicionário canônico de ~1.500 entradas.
+## O que é
 
-O trabalho está vinculado ao projeto **CNPq/ALTA** (monitoramento de preços em PB/CE/PI) — fonte dos dados reais — e usa a infraestrutura de fine-tuning da **Dharma-AI**.
+Descrições do mesmo produto variam muito entre sistemas de ponto de venda (PDV): abreviações, ordem de palavras, unidades escritas de formas diferentes. O trabalho decide se duas descrições de lojas diferentes são o **mesmo SKU** (mesma marca, mesma variante e mesmo tamanho), ou seja, uma comparação produto × produto. Para isso ajusta, com LoRA, o **Qwen3.5-2B** como Cross-Encoder: o modelo recebe o par e responde com uma letra (`A`, mesmo produto; `B`, produtos diferentes), e o score é a probabilidade de `A`.
 
-**A proposta de TCC aprovada pelo orientador (v3) é a fonte de verdade** para objetivos, metodologia e cronograma. Este repositório implementa essa proposta; as decisões que derivam dela estão registradas como ADRs, e a implementação de cada componente está detalhada em specs antes do código.
+## Resultado principal
 
----
+Teste anotado pelo autor com 290 pares, pela regra de SKU. F1 ponderado pelos estratos, com intervalo de confiança de 95% por *bootstrap* percentil (10.000 réplicas, semente 42), com adjudicação:
 
-## O problema
-
-Bases de precificação como a do ALTA trazem descrições de produto diretamente do PDV das lojas — abreviadas, com ruído tipográfico, ordens de token diferentes ("OLEO SOJA LIZA 900ML" vs. "OLEO COMP SOJA LIZA 0,9L"). Para agregar preços do mesmo produto entre lojas e ao longo do tempo, cada descrição bruta precisa ser mapeada a uma entrada de um dicionário canônico (~1.500 produtos).
-
-Este TCC avalia se um SLM fine-tuned, formulado como Cross-Encoder (classificação binária de pares produto × entrada canônica), supera baselines clássicos (TF-IDF, BM25, Levenshtein, Jaccard, embeddings genéricos) e o mesmo modelo em zero-shot.
-
----
-
-## Decisões arquiteturais (ADRs)
-
-Decisões não devem ser reabertas sem um novo ADR substituindo o anterior. Ver `docs/adr/` para o texto completo (contexto, decisão, consequências).
-
-| ADR | Decisão |
+| Método | F1 ponderado [IC 95%] |
 |---|---|
-| [0001](docs/adr/0001-formulacao-cross-encoder.md) | Cross-Encoder é a única arquitetura de matching — Bi-Encoder e híbrido ficam como trabalho futuro |
-| [0002](docs/adr/0002-modelo-llama-3-2-3b.md) | LLaMA 3.2 3B como SLM principal (Gemma 2 2B como fallback) |
-| [0003](docs/adr/0003-lora-bf16-sem-quantizacao.md) | LoRA em bf16, sem quantização de 4 bits |
-| [0004](docs/adr/0004-estrategia-ground-truth-treino-teste.md) | **Crítico:** treino via Dataset Generator (Dharma), teste 100% anotado manualmente e independente do Generator |
-| [0005](docs/adr/0005-confiabilidade-teste-reteste.md) | Confiabilidade via teste-reteste intra-anotador (Kappa ≥ 0,75), não Kappa inter-anotador |
-| [0006](docs/adr/0006-blocagem-classica-tfidf-bm25.md) | Blocagem via TF-IDF/BM25 clássico, não uma arquitetura aprendida |
-| [0007](docs/adr/0007-escopo-catalogo-dicionario.md) | Escopo fechado na subtarefa catálogo-dicionário; matching intra-base é consequência transitiva |
-| [0008](docs/adr/0008-teste-estatistico-mcnemar.md) | Significância via teste de McNemar + tamanho de efeito, sem superdimensionar a hipótese |
-| [0009](docs/adr/0009-contingencia-computacional.md) | Plano de contingência computacional (nuvem acadêmica / Colab Pro / fallback Gemma 2 2B) |
+| Cross-Encoder LoRA (Qwen3.5-2B) | 0,846 [0,678; 0,957] |
+| GPT-6 Luna (*zero-shot*, referência externa) | 0,845 [0,679; 0,955] |
+| TF-IDF | 0,478 [0,381; 0,587] |
+| BM25 | 0,475 [0,365; 0,609] |
+| Qwen3.5-2B sem ajuste (*zero-shot*) | 0,477 [0,228; 0,701] |
+| Levenshtein | 0,447 [0,275; 0,626] |
+| Jaccard | 0,427 [0,331; 0,552] |
 
-As duas restrições mais rígidas do projeto são o **ADR-0001** (nunca implementar Bi-Encoder/híbrido) e o **ADR-0004** (nunca usar o Dataset Generator para gerar ou rotular o conjunto de teste — isso invalidaria a avaliação inteira).
+O adaptador supera o *zero-shot* e os quatro baselines lexicais (McNemar exato, p < 0,001 nas cinco comparações). Contra o GPT-6 Luna não há diferença detectável (p = 1,000), o que não prova equivalência. As tabelas completas, com e sem adjudicação, a análise por estrato e as limitações (teste de 290 pares com intervalos largos, anotador único, positivos sintéticos gerados por LLM, uma única execução com semente 42) estão no texto em `latex/tcc_artigo/`.
 
----
+## Modelo publicado
 
-## Estrutura do repositório
+O adaptador LoRA está no Hugging Face Hub, na revisão `c2e103331e9440f00a24bdce02914b0968f362bc`: [pedrohmvv/tcc-em-pxp-qwen3.5-2b-lora](https://huggingface.co/pedrohmvv/tcc-em-pxp-qwen3.5-2b-lora/tree/c2e103331e9440f00a24bdce02914b0968f362bc). É o checkpoint do passo 1.400, com sha256 `ff90bf2b5a922054ea50b6ff95f546401fadce593dded70b2c7c88f8d5fa2fde`. O cartão do modelo traz o enunciado, como carregar e pontuar, o treino e as limitações. Só o adaptador é publicado; o modelo-base é o Qwen3.5-2B, na revisão fixada no cartão.
 
-```
-latex/tcc_artigo/        ← formato final do TCC (abntex2[article])
-  main.tex                  texto do TCC
-  referencias.bib           só entradas verificadas (skill verificacao-citacoes)
-  figuras/, tabelas/         gerados pelo pipeline, nunca editados à mão
+## O que este repositório contém e o que não contém
 
-dados/
-  brutos/                   dados originais do ALTA (imutáveis)
-  processados/              partições treino/val/teste, candidatos, anotações
+**Contém:**
 
-scripts/                  ← pipeline numerado, roda via `make pipeline`
-  01_coleta_dados.py          carrega base ALTA + dicionário canônico
-  02_analise_exploratoria.py  estatísticas descritivas (spec 001)
-  03 → 06                     construção do dataset, baselines, fine-tuning, avaliação
-                               (ver "Estado atual" abaixo — nomes ainda em transição)
+- o texto do TCC em LaTeX, com as tabelas e as figuras, que são geradas pelos scripts;
+- os scripts de preparação dos dados (01 a 03), a análise exploratória (02), os baselines (04), a avaliação, a ablação e a exportação para o texto (06), e a inferência local e a quantização do modelo final;
+- as configurações versionadas (YAML) com sementes fixas, os registros de congelamento dos protocolos (SHA-256 dos insumos), os pré-registros e os registros de execução;
+- o protocolo de anotação (`docs/protocolo_anotacao.md`), as especificações (`specs/`) e os testes automatizados.
 
-docs/
-  adr/                      decisões arquiteturais (Nygard: Contexto/Decisão/Consequências)
-  protocolo_anotacao.md     regras de match/não-match para a anotação manual do teste
+**Não contém:**
 
-specs/                    ← requisitos + design por componente, escritos antes do código
-.claude/skills/           ← convenções carregadas automaticamente pelo Claude Code
+- os **dados**: a base do ALTA, as anotações, os pares de treino, validação e teste, e os dados da TAIL. O teste anotado não é publicado como arquivo; os 18 pares que o modelo errou aparecem no Apêndice C do texto, com a observação do autor;
+- os **pesos** do modelo-base; o adaptador está no Hugging Face;
+- o **código de comunicação com a plataforma de treino** da Dharma-AI (autenticação, transporte e envio das tarefas). Essa parte não é pública por restrição do operador da plataforma. O procedimento de treino está descrito no texto;
+- o **YAML e os registros de execução do baseline GPT-6 Luna**, que ficam fora do repositório;
+- credenciais de qualquer tipo.
+
+Por isso, o treino na plataforma e a execução do baseline GPT-6 Luna **não são reexecutáveis a partir deste repositório**. O script 06 confere o registro de congelamento do Luna quando há predições dele e recusa rodar sem esse registro; como ele não é público, as comparações com o Luna não se refazem aqui. As demais tabelas e registros estão versionados para conferência.
+
+## Como reproduzir o que é reproduzível
+
+Testado em um clone limpo do repositório, sem os dados e sem o código de comunicação com a plataforma:
+
+```bash
+make check                     # instala as dependências com uv na primeira vez; lint, tipos e testes
+make auditar-tcc               # audita o texto: citações, rótulos, tabelas e marcadores
+make latex DOC=tcc_artigo      # compila o PDF do TCC (requer uma distribuição LaTeX com abntex2)
+make finetuning                # lista os subcomandos do script 05
 ```
 
----
+Resultado no clone limpo: `make check` passou, com 2.279 testes aprovados e 82 pulados (os que dependem dos dados ou do código de comunicação). `make auditar-tcc` ficou sem erros e `make latex` gerou o PDF.
 
-## Pipeline (specs)
+O pipeline completo (`make pipeline`) começa pela base do ALTA, que não está no repositório: sem `dados/brutos/`, o script 01 para com uma mensagem que indica a origem esperada. Com os dados, os scripts 01 a 06 seguem a ordem do `Makefile`; essa execução de ponta a ponta não foi testada neste repositório público. A inferência local (`scripts/inferencia_local_pxp.py`) também depende do adaptador e dos dados de teste. Sem eles, o que se confere é o código, as configurações e os registros.
 
-Cada etapa tem uma spec própria em `specs/`, com objetivo e ADRs relacionados:
+## Estrutura
 
-| Script | Spec | Objetivo |
-|---|---|---|
-| `01_coleta_dados.py` | — | Carrega base ALTA + dicionário canônico |
-| `02_analise_exploratoria.py` | [001](specs/001-construcao-dataset-ground-truth/requirements.md) | Estatísticas descritivas |
-| `03_construcao_dataset.py` | [001](specs/001-construcao-dataset-ground-truth/requirements.md) | Blocagem, candidatos, geração assistida (treino), ingestão de anotação manual (teste), split sem vazamento |
-| `04_baselines.py` | [002](specs/002-baselines-classicos/requirements.md) | TF-IDF/BM25/Levenshtein/Jaccard/embeddings genéricos + LLaMA zero-shot |
-| `05_finetuning.py` | [003](specs/003-finetuning-cross-encoder/requirements.md) | LoRA do Cross-Encoder |
-| `06_avaliacao_exportacao.py` | [004](specs/004-avaliacao-e-ablacao/requirements.md) | Métricas, McNemar, ablação, análise de erro; exporta para `latex/tcc_artigo/` |
-| `latex/tcc_artigo/main.tex` | [005](specs/005-escrita-latex-tcc/requirements.md) | Texto final do TCC |
+```text
+latex/tcc_artigo/   texto do TCC (abntex2, formato artigo); tabelas e figuras são geradas por script
+scripts/            pipeline numerado (01 a 06) e auxiliares; ver scripts/README.md
+configs/            YAML versionados (sementes, blocagem, treino, congelamento da avaliação)
+docs/               protocolo de anotação, pré-registros e registros de execução
+specs/              requisitos e desenho por componente
+tests/              testes automatizados
+```
 
-A anotação manual do conjunto de teste segue as regras de `docs/protocolo_anotacao.md` — nunca inventar critério de match/não-match ad-hoc no código.
+Partes dos scripts e das especificações tratam do mapeamento a um dicionário canônico, previsto na proposta e fora do escopo do TCC; permanecem como registro histórico.
 
----
+## Como citar
 
-## Comandos
+Use o arquivo [`CITATION.cff`](CITATION.cff) (o GitHub oferece "Cite this repository" na página do repositório) ou o DOI do registro no Zenodo, quando houver.
 
-| Comando | Efeito |
-|---|---|
-| `make setup` | instala dependências com `uv` |
-| `make pipeline` | roda os scripts 01→06 |
-| `make latex DOC=tcc_artigo` | compila o PDF do TCC |
-| `make check` | lint + typecheck + testes (mesmo do CI) |
-| `make test` | pytest |
-| `make typecheck` | mypy |
-| `make clean` / `make latex-clean` | limpa caches / auxiliares do LaTeX |
+## Licença
 
-Requisitos: Python 3.14+ (via `uv`), `make`, e uma distribuição LaTeX (`mactex`/`texlive-full`/MiKTeX) para compilar o PDF.
+O código e os textos deste repositório estão sob a licença MIT (arquivo `LICENSE`), com titular Pedro Henrique Medeiros Vieira. O adaptador no Hugging Face segue a Apache 2.0, a mesma do modelo-base Qwen3.5-2B.
 
----
+## Agradecimentos
 
-## Restrições inegociáveis
-
-Resumo — a versão completa está em [CLAUDE.md](CLAUDE.md):
-
-- LaTeX (`latex/tcc_artigo/`) é a única saída de texto do TCC.
-- Cross-Encoder é a única arquitetura de matching (ADR-0001).
-- O Dataset Generator (Dharma) nunca gera ou rotula o conjunto de teste (ADR-0004).
-- Nenhuma entrada entra em `referencias.bib` sem verificação em fonte primária (skill `verificacao-citacoes`).
-- Seeds fixas e configs versionadas em toda etapa estocástica (skill `reprodutibilidade-ml`).
-- Split por produto canônico acontece antes de qualquer geração/augmentation.
-- Blocagem é TF-IDF/BM25 clássico, não uma arquitetura aprendida (ADR-0006).
-
----
-
-## Estado atual
-
-Este repositório nasceu do template genérico `lema-ufpb/modelo-academico` e está em processo de adaptação ao escopo real do TCC (ver `README-INTEGRACAO.md` para o histórico da integração). Pendências conhecidas:
-
-- Os scripts em `scripts/` e os alvos do `Makefile` ainda usam a nomenclatura genérica do template (`03_preprocessamento.py`, `04_treinamento_modelo.py`, ...); o mapeamento para os nomes referenciados pelas specs (`03_construcao_dataset.py`, `04_baselines.py`, `05_finetuning.py`, `06_avaliacao_exportacao.py`) ainda não foi aplicado.
-- `latex/` ainda contém os 8 formatos do template; só `tcc_artigo/` é usado neste TCC — os outros 7 devem ser removidos.
-- `[DECISÃO PENDENTE]` granularidade do dicionário canônico (afeta spec 001 e o protocolo de anotação).
-- `[a confirmar]` VRAM de produção vs. config de teste com o time de plataforma da Dharma-AI (ADR-0003).
-- `[a confirmar]` autorização de disponibilização do conjunto de teste anotado com a coordenação do projeto ALTA/CNPq.
-- Migração do conteúdo já escrito e aprovado pelo orientador (hoje em `.docx`) para `latex/tcc_artigo/main.tex` (spec 005).
+Ao projeto CNPq/ALTA, pela base de preços; à liga acadêmica TAIL/UFPB; e à Dharma-AI, pela plataforma de treino e inferência.

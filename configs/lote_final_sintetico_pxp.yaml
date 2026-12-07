@@ -1,0 +1,136 @@
+# Lote final de positivos sintéticos de TREINO produto × produto (Dataset Generator, deployment Luna).
+# ADR-0022, emenda de 2026-12-01: sem braço vencedor; B2′ (`generate` revisto) + B1′ (`extend`
+# revisto); braço 3 descontinuado; sobreviventes do piloto reaproveitados após os filtros novos.
+# Lido por scripts/lote_sintetico_pxp.py. Sem segredo: só os NOMES das variáveis de ambiente (que
+# vêm da config do piloto). Plano: docs/plano_geracao_final_pxp.md (§5 = este pré-registro).
+#
+# Só positivos, só treino: validação, teste, amostra cega e TAIL nunca são gerados nem rotulados
+# (ADR-0004 e 0013). PRÉ-REGISTRO: parâmetros, filtros, gates de qualidade e paradas são fixados
+# ANTES de qualquer chamada paga; o sha256 deste arquivo e do `limites.json` vai para a nota datada
+# `docs/lote_final_sintetico_pxp_preregistro_<data>.md`. Os filtros marcados "posterior" foram
+# escolhidos DEPOIS de ver o resultado do piloto e estão declarados assim na emenda.
+seed: 20261201
+
+# ── Herança: a config do piloto (sha do pré-registro de 2026-11-27) fornece medidas, faixas, léxico
+# de variante, template, system, composição da base, variáveis de ambiente, fontes e o resto. ──
+herda:
+  config: configs/piloto_sintetico_pxp.yaml
+  sha256: 1346186d970f46dd9f1b8b880435658590743a6f493cb2bdb5410aef74aa9fb0
+
+# Entrada do piloto (fora do repositório): sementes e hold-out IGUAIS aos do piloto, para a
+# distribuição de referência continuar a mesma. O sha de cada arquivo é conferido; divergiu, aborta.
+piloto:
+  base: ~/tcc-generator-teste/piloto_sintetico
+  sha256_entrada:
+    sementes.parquet: e34c9d0eed1694f960b35942ab6acb017bcf5c1f5f928ffb2d82741d9b7982f3
+    holdout.parquet: efa2fadabe5783f9c5b1762f242737feab81493dd670705454e8d9c2c3c30278
+    limites.json: af5f35a236315c5e0a00f1b01a95228dee9c3ab7a9e250c8c65946b7f76424f3
+    tipos.json: 34d1227ff29ae9da30a13e23d98ee1a2c6539dd729e84782bdcf335afc2e825e
+    ancoras.parquet: 89c2d3c8e207aa682dd6e1c05a2b17a1a10102e0a4fc7e0eb59c36ad2fc2f44a # excluídas do B2′
+    excluidos_conflito.parquet: 3306a62b75ffee54324882f770c54bad290df1113f789f632cf6601443db2dc1
+
+# ── B2′: generate revisto (70% do orçamento novo) ──────────────────────────────────────────────
+b2p:
+  lotes: 80 # 1.600 documentos preparados; o teto do braço para antes (S1 ~45 lotes, S2 ~77)
+  documentos_por_lote: 20 # 1 plano a cada 20 documentos (metade das falhas de plano)
+  exemplos_por_documento: 1 # o 2º exemplo era a origem de todas as quase-duplicatas do braço 2
+  exemplos_no_documento: 4
+  strict_context: true
+  fracao_abreviar: 0.80 # por lote: 16 âncoras "abreviar" e 4 "expandir" (estas só com diretiva neutra)
+  teto_usd: 2.30 # cenário S1 (saldo ~US$ 3,8); S2 = 4,10 só com o crédito confirmado por escrito
+  proporcao_faixas: { A: 0.60, B: 0.40 } # sem faixa C: nenhuma diretiva de C sobreviveu (§1.6)
+  # Instruções que ficam (§1.6, as 3 melhores do braço 2; texto idêntico ao do piloto).
+  instrucoes:
+    - >-
+      Cada documento traz um PRODUTO real de supermercado, exemplos de como lojas diferentes
+      escrevem um mesmo produto e um ESTILO-ALVO. Para o PRODUTO, escreva outra descrição do MESMO
+      produto (mesma marca, mesma variante ou sabor e mesmo tamanho), como outra loja escreveria,
+      seguindo o ESTILO-ALVO. Não invente atributo, não mude a marca, a variante nem o tamanho, e
+      não copie marcas nem palavras dos exemplos (eles são outros produtos). Responda com um
+      objeto JSON por exemplo, com um único campo "positivo" (string).
+    - >-
+      Você reescreve descrições de produtos de supermercado como diferentes lojas e sistemas de
+      caixa as cadastram. Para o PRODUTO de cada documento, gere uma descrição alternativa do mesmo
+      SKU (marca, variante e tamanho idênticos) no ESTILO-ALVO indicado. Os exemplos do documento
+      mostram só o tipo de diferença entre lojas; eles são de outros produtos e nada deles pode
+      aparecer na resposta. Saída: objetos JSON com o campo "positivo".
+    - >-
+      Simule o ruído real de cadastro de PDV e de e-commerce: para o PRODUTO de cada documento,
+      produza uma descrição diferente do mesmo item (mesmo SKU: marca, variante e tamanho),
+      obedecendo ao ESTILO-ALVO. Nada de atributos inventados nem de palavras dos exemplos. Cada
+      exemplo deve ser um objeto JSON com o campo "positivo".
+  # Diretivas que ficam (§1.6). "neutra" serve às duas direções; "abreviar", só às âncoras longas.
+  # A de sinônimo perdeu "e acrescente a categoria do produto" (origem do artefato `| Categoria`).
+  diretivas:
+    A:
+      - { direcao: abreviar, texto: "escreva como cupom fiscal de PDV: caixa alta, sem acento, tipo e sabor abreviados (biscoito -> bisc, chocolate -> choc), até 30 caracteres, tamanho colado à unidade (170G)" }
+      - { direcao: abreviar, texto: "escreva como etiqueta de atacado: marca primeiro, tipo e variante abreviados com ponto (P.SOLAR, C.MANHA), embalagem abreviada (PET, LT, PCT) e unidade em caixa alta" }
+      - { direcao: abreviar, texto: "tire o nome do tipo e deixe só marca, linha, variante abreviada e tamanho, como muitos caixas fazem (ex.: RECHEADINHO BAUDUCCO CHOC 104G)" }
+      - { direcao: neutra, texto: "troque o nome do tipo por um sinônimo ou nome de catálogo (caninha -> cachaça; refri -> refrigerante; bisc -> biscoito)" }
+    B:
+      - { direcao: abreviar, texto: "abrevie duas ou três palavras (não a marca) e mantenha o resto" }
+      - { direcao: neutra, texto: "escreva a marca como lojas costumam grafar (sem apóstrofo, junto ou separado: Hellmann's -> HELLMANNS; Coca-Cola -> COCA COLA) e troque uma palavra por sinônimo" }
+
+# ── B1′: extend revisto (30% do orçamento novo; faixas A e B) ──────────────────────────────────
+b1p:
+  rotacoes: 45 # S1 ~10, S2 ~41; o teto do braço para antes
+  exemplos_por_rotacao: 6 # quase-duplicatas subiam com a posição dentro da rotação de 15
+  sample_size: 10
+  analysis_sample_size: 5
+  teto_usd: 1.00 # cenário S1; S2 = 1,75 só com o crédito confirmado por escrito
+  tipos_sem_repeticao: true # 3 tipos-alvo por rotação, sem repetir enquanto houver tipos
+  proporcao_faixas: { A: 0.60, B: 0.40 }
+  # Diretivas que ficam (§1.6). A da unidade vira diretiva de baixo peso: 1 de 4 em B (~10%).
+  diretivas:
+    A:
+      - { direcao: neutra, texto: "troque o nome do tipo por um sinônimo ou nome de catálogo (caninha -> cachaça; refri -> refrigerante; bisc -> biscoito)" }
+      - { direcao: abreviar, texto: "escreva como etiqueta de atacado: marca primeiro, tipo e variante abreviados com ponto (P.SOLAR, C.MANHA), embalagem abreviada (PET, LT, PCT) e unidade em caixa alta" }
+    B:
+      - { direcao: abreviar, texto: "abrevie duas ou três palavras (não a marca) e mantenha o resto" }
+      - { direcao: expandir, texto: "acrescente o nome do tipo do produto e da embalagem, mantendo as abreviações que já existem" }
+      - { direcao: neutra, texto: "mude a ordem das palavras (marca antes do tipo)" }
+      - { direcao: neutra, texto: "escreva a unidade de outro jeito equivalente (1L -> 1000ML; 275 ML -> 275ml; 0,5kg -> 500g)" }
+  # Instrução base do piloto SEM a frase "a unidade pode ser escrita de outro jeito equivalente"
+  # (o modelo a tratava como obrigatória: 81% dos pares do braço 1 reescreviam a unidade, contra 8%).
+  custom_instructions_base: |-
+    CONTEXTO DESTE CONJUNTO (vale sobre as instruções genéricas acima de extração, OCR, relatórios, empresas, equipamentos ou localizações, que não se aplicam): cada exemplo é um par de descrições de UM MESMO produto de supermercado, escritas por lojas diferentes, e a resposta é sempre a letra "A" (mesmo SKU: mesma marca, mesma variante e mesmo tamanho).
+    Copie o campo "system" exatamente. O campo "user" segue EXATAMENTE o formato dos exemplos: muda só o texto depois de "Produto A:" e de "Produto B:"; a pergunta e as opções ficam idênticas. O campo "assistant" é só a letra "A".
+    Os dois lados descrevem o MESMO produto real (marca que existe no Brasil), com o mesmo tamanho. Não copie os exemplos nem reaproveite os produtos ou as marcas deles.
+
+# ── Filtros por item (ordem fixa): os do piloto (`aplicar_filtros`) e depois os posteriores ─────
+# Deduplicação entre fontes e lotes: par sem orientação, cosseno TF-IDF de tokens >= limiar do
+# piloto (0,9). Quem vem antes na lista fica com o par: piloto (b2 > b1 > b3), depois B2′ e B1′.
+prioridade_fontes: [braco2, braco1, braco3, b2p, b1p]
+cortes: # posteriores
+  sim_tok_minimo: 0.10 # sim_tok < 0,10 sai (extremo)
+  sim_car_maximo: 0.90 # sim_car >= 0,90 sai (quase trivial; as regras pos_* já cobrem)
+# Também posteriores: artefato de catálogo (`|` ou "categoria" no lado gerado) e texto gerado igual
+# (normalizado) a um produto real do treino. Implementados em scripts/lote_sintetico_pxp.py.
+
+# ── Gates de qualidade (reprovam) ──────────────────────────────────────────────────────────────
+# Q1: vazamento residual = 0 (aborta), na geração, na gravação e no `exportar` do 05.
+# Q2: no conjunto final, pares com sim_tok < 0,20 <= 15%; o excesso é sorteado com a seed e cortado.
+teto_absurdo: { sim_tok: 0.20, fracao_maxima: 0.15 }
+volume_maximo: 3000 # ADR-0022 item 3(b)
+# Q3: 2ª conferência cega (40 itens = 36 gerados + 4 controles do hold-out).
+conferencia2:
+  por_fonte: { braco1: 6, braco2: 6, braco3: 6, b2p: 9, b1p: 9 }
+  controles: 4
+  minimo_abaixo_de_0_20: 8 # pelo menos 8 dos 36 com sim_tok < 0,20
+  mesmo_sku_n_maximo: 3 # 3/36 dá IC de Wilson [2,9%; 21,8%]
+  plausivel_n_maximo: 4
+  fonte_mesmo_sku_n_exclusao: 2 # fonte com 2 ou mais `n` em mesmo_sku sai inteira
+  controles_s_minimo: 3 # menos de 3 de 4 controles certos invalida a sessão (refazer)
+
+# ── Monitoramento (não reprova; vai no relatório) ──────────────────────────────────────────────
+# G3 (quase-duplicata), G4 (trivial) e G7 (distribuição) do piloto viram monitoramento.
+monitoramento:
+  fracao_unidade_alvo_maxima: 0.40 # classe "unidade escrita de outro jeito"
+
+# ── Custo e paradas ────────────────────────────────────────────────────────────────────────────
+# Preços INFERIDOS (US$ por 1M tokens). Custo real = λ x custo inferido; λ medido no portal.
+precos_inferidos_por_1m: { entrada: 1.10, cache: 0.275, saida: 6.60 }
+custo_central_por_util: { b2p: 0.0042, b1p: 0.0117 } # plano §2.1, λ = 1
+fator_recalculo: 1.5 # c medido na amostra > 1,5 x central -> parar e recalcular a alocação
+falhas_seguidas_maximo: 3
+orcamento: { cenario: S1, saldo_usd: 3.80, reserva: 0.15 }

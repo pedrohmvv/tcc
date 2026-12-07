@@ -1,0 +1,42 @@
+{
+  "congelado_em": "2026-12-06",
+  "insumos": {
+    "config": {
+      "caminho": "configs/finetuning_pxp.yaml",
+      "sha256": "51c3aa4b5c7a93ac04ee9879ee188a7409decc5c0208fb231f71175cb87d3edf"
+    },
+    "config_ablacao": {
+      "caminho": "configs/finetuning_pxp_ablacao_sem_tail.yaml",
+      "sha256": "3145edcf2d00a14193acbd269fad16da37b594b802c56e985bb68446bca070ae"
+    },
+    "importacao_validacao": {
+      "caminho": "resultados/treino/ablacao_sem_tail/importacao_pxp_validacao_cross_encoder_lora.json",
+      "sha256": "1d9d06eaae2552a1a8aa211d85cbb77c2f2bba6d26d82f7d8ab224ac4c48e082"
+    },
+    "limiar": {
+      "caminho": "resultados/treino/ablacao_sem_tail/limiar_pxp_cross_encoder_lora.csv",
+      "sha256": "4817199b2a84935b3cd5186f68b70b13dd0dc7bd16657ed83195816f9e2f4e87"
+    },
+    "manifesto": {
+      "caminho": "resultados/treino/ablacao_sem_tail/manifesto_exportacao_pxp.json",
+      "sha256": "e0e6a620eb3e4a7f648a9b2387b0b90e37dba71e9edfe0616aff2418bbb6d1f0"
+    },
+    "predicoes_validacao": {
+      "caminho": "resultados/predicoes/ablacao_sem_tail/produto_produto_validacao_cross_encoder_lora.parquet",
+      "sha256": "c9c1b6ad0f2f9578e2ccefe70c9912356a0c8ced9e47ad7c9de03fc3f932e700"
+    },
+    "registro_avaliacao": {
+      "caminho": "configs/congelamento_avaliacao.json",
+      "sha256": "44f8e5a01e38a297bf54ee7458fe327866d646c3ac58c3045cf0684d808cfccd"
+    },
+    "script_05": {
+      "caminho": "scripts/05_finetuning.py",
+      "sha256": "7d4f3a92659897df4bd2ea0076799c8a0a7d6e46dcc33050aa67ca4e41f711dc"
+    },
+    "template": {
+      "caminho": "configs/template_prompt_pxp.yaml",
+      "sha256": "0c242385b03d5179d09434215a7c14534d512fded35fd94279d3627db8a7a605"
+    }
+  },
+  "versao": 1
+}

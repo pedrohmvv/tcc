@@ -1,0 +1,24 @@
+% Gerado automaticamente por scripts/06_avaliacao_exportacao.py — não editar à mão.
+% Insumos: congelamento_avaliacao.json 44f8e5a01e38; avaliacao.yaml 0e1cda2cbc37; exportacao_resultados.yaml 0b73facd981b; cross_encoder_lora registro 3385146156ae hash_config a4f65b61b6d6; llama_zero_shot registro 13b6c891c1e0 hash_config 5f3a197c571d; gpt_6_luna registro 2c5b2d9c0c4b hash_config 396d375f8718; tfidf hash_config 0e1cda2cbc37; bm25 hash_config 0e1cda2cbc37; levenshtein hash_config 0e1cda2cbc37; jaccard hash_config 0e1cda2cbc37
+\begin{table}[htbp]
+\centering
+\caption{Composição do teste produto $\times$ produto por estrato de score}
+\label{tab:composicao-teste-pxp}
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrrrr}
+\toprule
+Estrato & Sorteados & Incertos excl. & Pares finais & Match & Adjudicados & $N_h$ \\
+\midrule
+{[0,00; 0,50)} & 8 & 0 & 8 & 0 & 0 & 342.588 \\
+{[0,50; 0,70)} & 20 & 0 & 20 & 1 & 0 & 41.773 \\
+{[0,70; 0,90)} & 100 & 6 & 94 & 41 & 4 & 14.451 \\
+{[0,90; 1,00]} & 100 & 3 & 97 & 88 & 4 & 2.519 \\
+dígito divergente & 60 & 1 & 59 & 0 & 1 & 26.611 \\
+texto idêntico & 12 & 0 & 12 & 12 & 0 & 789 \\
+\midrule
+Total & 300 & 10 & 290 & 142 & 9 & 428.731 \\
+\bottomrule
+\end{tabular}
+\vspace{2mm}
+\fonte{Elaborado pelo autor. $N_h$ = sorteados / probabilidade de inclusão (pares únicos da blocagem congelada no estrato); adjudicados = rótulo \texttt{autor\_adjudicacao}}
+\end{table}

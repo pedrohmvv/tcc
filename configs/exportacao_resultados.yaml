@@ -1,0 +1,30 @@
+# Config do script 06 (spec 004). Lida por `carregar_config_exportacao`
+# (scripts/06_avaliacao_exportacao.py): só estas chaves; qualquer outra falha alto.
+# Decisões do plano do 06 (padrões recomendados, a confirmar pelo autor). O hash deste arquivo
+# entra no cabeçalho de proveniência de todo `.tex` gerado. Mudar depois de ver um resultado do
+# modelo no teste invalida a comparação: registrar o congelamento antes (`harness.registrar_congelamento`).
+# seed, n_boot e nivel vêm só de `configs/avaliacao.yaml`; nada disso é repetido aqui.
+
+pipeline_progressivo:
+  # Grade FIXA do score do gate (melhor lexical pela validação). Nenhum ponto é escolhido olhando
+  # o teste: a tabela mostra a curva inteira. Par com score >= limiar é resolvido sem o SLM.
+  grade_gate: [0.5, 0.7, 0.9]
+  # Estratos cujos pares vão sempre ao SLM (dígito divergente: score alto, mas SKU diferente).
+  estratos_sempre_slm: [digito_divergente]
+
+curvas:
+  # Task id do ClearML do run final do adaptador p×p (`curvas_pxp_{task_id}.csv`). null: usa o
+  # único `run_pxp_*.json` existente; mais de um sem este campo é erro (o vínculo não é automático).
+  task_id: null
+
+ablacao:
+  # Variantes do `cross_encoder_lora` (fase 3). Cada uma exige predições em
+  # `resultados/predicoes/ablacao_{v}/`, limiar em `resultados/treino/ablacao_{v}/` e registro
+  # `configs/congelamento_avaliacao_pxp_cross_encoder_lora_{v}.json`. Sem elas, nada é gerado.
+  # Variantes que o 05 sabe produzir (`VARIANTES_ABLACAO` em scripts/05_finetuning.py):
+  # `sem_sintetico` mede o efeito dos 1.139 positivos sintéticos do Dataset Generator (ADR-0022);
+  # `sem_tail` mede o efeito das 23.758 linhas `tail_*` do treino (ADR-0013, Consequências;
+  # docs/plano_treino_sem_tail_alta_2026-12-04.md). Variante sem predições ou sem registro é
+  # pulada e listada em `ablacao_variantes_ausentes`; registro de variante FORA desta lista
+  # derruba o 06 (`descobrir_metodos`), então atualize esta lista antes do `congelar-limiar`.
+  variantes: [sem_sintetico, sem_tail]

@@ -77,6 +77,8 @@ dados/brutos/*
 !dados/brutos/.gitkeep
 !dados/brutos/README.md
 !dados/processados/README.md
+# Anotações (padrão-ouro, B2, reteste, adjudicação): não regeneráveis, mas são dados e ficam
+# fora do git (plano de finalização, D41). Cópia de segurança só no backup (D35).
 
 # ── Resultados (regeneráveis pelos scripts) ──────────────────
 resultados/*
@@ -90,6 +92,19 @@ resultados/metricas/*
 !resultados/relatorios/
 resultados/relatorios/*
 !resultados/relatorios/.gitkeep
+# Registro de execução e curvas exportadas do ClearML (sem dados nem segredos; ADR-0020)
+!resultados/treino/
+resultados/treino/*
+!resultados/treino/*.csv
+!resultados/treino/*.json
+# Pedidos e registros de execução na plataforma: não públicos (restrição do operador)
+resultados/treino/payload_*.json
+resultados/treino/execucao_*.json
+
+# Credenciais: só no ambiente
+.env
+.env.*
+!.env.example
 
 # ── Modelos treinados (binários grandes) ─────────────────────
 modelos/*.pkl
@@ -106,9 +121,50 @@ latex/*.png
 latex/*.eps
 *.pdf
 *.eps
+# Exceção: parecer do avaliador é documento institucional, insubstituível
+# e não regenerável — não é um PDF compilado do LaTeX.
+!docs/parecer/*.pdf
 
 # ── Repo Pessoal ──────────────────
 # Makefile, pyproject.toml e uv.lock voltaram a ser rastreados: o CI
 # (.github/workflows/ci.yml) depende deles via `uv sync` e `make test`.
 CONTRIBUTING.md
 CHANGELOG.md
+
+modelo-academico/
+
+# Clone do repositório da TAIL (github.com/TailUFPB/invoice-data-normalizer):
+# sem LICENSE e sem autorização escrita (ADR-0013); contém avaliações de
+# usuários do Mercado Livre e tem .git próprio. Nunca versionar aqui.
+invoice-data-normalizer/
+
+# Clone do repositório interno da Dharma-AI (biblioteca de treino e Dataset Generator):
+# referência somente leitura, tem .git próprio e é material interno da Dharma.
+# O repositório do TCC é público. Nunca versionar aqui.
+dharma-ai/
+
+# Cópia de documentação e notebooks internos da Dharma-AI (extraída de dharma-ai/):
+# material interno da Dharma; o repositório do TCC é público. Nunca versionar aqui.
+apoio-dharma/
+
+# Camada de comunicação com a plataforma de treino e seus testes e configs: não são públicos
+# (restrição do operador da plataforma). Ficam só na máquina do autor.
+scripts/_plataforma_privada/
+configs/_privado/
+tests/privado/
+
+# Decisões arquiteturais (ADRs): ficam no disco, fora do git público (decisão do autor, 07/12).
+# As ADRs 0001 a 0009 já estão no histórico da `main` publicada desde setembro; as demais só
+# existiram em ramos locais e remotos que serão apagados após o merge com squash.
+docs/adr/
+
+# Arquivos soltos que não pertencem ao repositório público.
+test.py
+proposta_tcc.docx
+
+# Baseline GPT-6 Luna: configuração e registros de execução não são públicos (decisão do autor,
+# 2026-12-07). Ficam no disco do autor; o script e os testes do Luna continuam públicos.
+configs/congelamento_baseline_externo_pxp_gpt_6_luna.json
+docs/preregistro_baseline_luna_2026-12-04.md
+docs/nota_custo_luna_registro_2026-12-07.md
+resultados/treino/*gpt_6_luna*.json

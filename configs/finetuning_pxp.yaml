@@ -1,0 +1,109 @@
+# Adaptador produto × produto (fatia principal, ADR-0014). Lido por scripts/05_finetuning.py.
+# O payload de treino e o de inferência saem SÓ daqui (spec 003, RNF). Os valores numéricos são
+# ponto de partida não resultado: o smoke run ajusta
+# e qualquer mudança vai no registro de execução.
+# Nada secreto, nenhum bucket, equipe ou URL da plataforma: isso vem de variáveis de ambiente
+# (nomes em `ambiente`). Este arquivo pode ir para o repositório público (ADR-0021 item 7).
+adaptador: pxp
+fatia: produto_produto
+template: configs/template_prompt_pxp.yaml
+
+modelo:
+  # ADR-0025 (2026-12-01): Qwen3.5-2B (pós-treinado, Apache 2.0) no lugar do Llama 3.2 3B (ADR-0002).
+  model_name: Qwen/Qwen3.5-2B
+  # Commit do Hub, obrigatório antes de submeter (CD-17: a plataforma não fixa revisão sozinha).
+  # Pegar em huggingface.co/Qwen/Qwen3.5-2B/commits/main (40 caracteres) e CONFERIR na página do
+  # commit: nunca copiar de outra fonte. Confirmado pelo autor em 2026-12-02 (commit de 2 de março,
+  # "Update README.md"). O `tokenizer.json` e os ids de A e B devem ser deste mesmo commit.
+  revision: 15852e8c16360a2fea060d615a32b45270f8a8fc
+  torch_dtype: bfloat16 # ADR-0003: bf16, sem quantization_config
+
+dados:
+  # Um segmento só (sem "/"): o upload do webapp usa o nome da pasta como id (2026-12-01).
+  # Ids finais = prefixo + "-" + 8 primeiros hex do hash do conteúdo (`exportar`): cada mudança
+  # nos dados gera id novo, porque a plataforma sobrescreve sem versão (ADR-0021 item 6).
+  dataset_sft_prefixo: tcc-em-pxp-sft # splits train (39.034) e validation (5.906, só para o eval_loss)
+  # Validação de inferência: só os pares dentro da blocagem congelada (P2), sem rótulo (ADR-0021 item 6).
+  dataset_validacao_prefixo: tcc-em-pxp-validacao
+  dataset_teste_prefixo: tcc-em-pxp-teste # sem rótulo
+  dataset_tail_prefixo: tcc-em-pxp-tail # benchmark externo, sem rótulo
+
+saida:
+  model_id_sufixo: tcc-em/qwen35-2b-pxp-lora-s42 # <organizacao>/<sufixo>; um por adaptador, sem model_ref de entrada
+  experiment_name: tcc-em/pxp
+  run_name: qwen35-2b-pxp-lora-r16-s42
+  tags: [tcc, pxp]
+
+treino:
+  seed: 42
+  data_seed: 42
+  lora:
+    r: 16
+    lora_alpha: 32
+    lora_dropout: 0.05
+    bias: none
+    # Qwen3.5 é híbrido: 18 das 24 camadas são Gated DeltaNet (in_proj_qkv, in_proj_z, out_proj) e 6 são
+    # atenção completa (q_proj, k_proj, v_proj, o_proj); o MLP (gate/up/down_proj) é denso em todas.
+    # Nomes lidos do modeling_qwen3_5.py do transformers (ADR-0025); a torre de visão usa outros
+    # nomes (qkv, proj, linear_fc1/2) e não é tocada. in_proj_a/in_proj_b (num_v_heads saídas) ficam
+    # de fora. O smoke confirma que o PEFT acha os módulos.
+    target_modules: [q_proj, k_proj, v_proj, o_proj, in_proj_qkv, in_proj_z, out_proj, gate_proj, up_proj, down_proj]
+  # `load_best_model_at_end` e `save_total_limit` ficam em `checkpoint` (a plataforma sobrescreve
+  # o que vier aqui). `seed` e `data_seed` não são campos declarados da plataforma: vêm daqui.
+  hiperparametros:
+    learning_rate: 0.0002
+    num_train_epochs: 2
+    per_device_train_batch_size: 32
+    per_device_eval_batch_size: 64
+    gradient_accumulation_steps: 1
+    weight_decay: 0.0
+    warmup_steps: 50
+    eval_strategy: steps
+    eval_steps: 200
+    logging_strategy: steps
+    logging_steps: 20
+    bf16: true
+    max_length: 256
+    gradient_checkpointing: false
+    lr_scheduler_type: linear
+    metric_for_best_model: eval_loss # ADR-0019 item 6
+    greater_is_better: false
+    report_to: none # sem ClearML na plataforma; curvas do trainer_state.json (exportar-run)
+  checkpoint:
+    strategy: steps
+    save_interval: 200 # múltiplo de eval_steps (exigência da plataforma com best + steps)
+    load_best_model_at_end: true
+    save_total_limit: 3
+    upload_to_storage: true
+  smoke: # `payload --smoke`: pega TypeError de extras, OOM, dtype e tokenização do rótulo antes do run real
+    max_steps: 20
+    eval_steps: 10
+    save_interval: 10
+
+inferencia:
+  leitura_score: amostragem # amostragem (reserva, ADR-0019 item 3) | logprob (exige o PR D6)
+  k: 64
+  seed: 20261125 # inteiro; a amostra i usa seed + i
+  # Ids dos tokens "A" e "B" como PRIMEIRO token da resposta no tokenizer do Qwen3.5-2B. O template de
+  # chat termina o prompt de geração em `<think>\n\n</think>\n\n` por padrão (o treino renderiza o mesmo
+  # bloco vazio), então a letra é o 1º token gerado. Preencher com `05 tokens-ab` no tokenizer.json do
+  # commit de `modelo.revision` (o smoke confirma que cada letra é o 1º token).
+  # Lidos do tokenizer.json do commit fixado (05 tokens-ab, sha256 5f9e4d49…, BPE com 248.044
+  # entradas): `A` = 32 e `B` = 33. Conferir no smoke que cada letra é o 1º token gerado.
+  allowed_token_ids: [32, 33]
+  fracao_minima_validas: 0.9 # tem_predicao = amostras válidas >= ceil(fracao * k)
+  maximo_invalidas_global: 0.05 # acima disso o import falha (sinal de prompt ou token errado)
+  batch_size: 64
+  max_model_len: 1024
+  gpu_memory_utilization: 0.85
+
+# Fonte sintética opcional (ADR-0022, emenda de 2026-12-01; spec 003 RF3): positivos de treino do
+# Dataset Generator, gravados por `scripts/lote_sintetico_pxp.py gravar-treino`. Com `incluir:
+# false` (padrão) nada muda: mesmos `dataset_id` e mesmo manifesto. Com `true`, o arquivo é
+# validado (contrato, origem, rótulo, prefixo `sint_ger_`, teto, fração de match <= 0,55),
+# concatenado ao treino antes do `verificar_vazamento` e checado por quase-duplicata contra
+# validação, teste e TAIL (só textos). A ablação exporta as duas versões (spec 004 RF3).
+fonte_sintetica:
+  caminho: dados/processados/treino_sintetico_pxp.parquet
+  incluir: true # decisão do autor em 2026-12-01: o modelo principal treina COM os 1.139 sintéticos
+  teto: 3000

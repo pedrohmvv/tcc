@@ -1,0 +1,24 @@
+# Diagnóstico posterior de vazamento lexical entre o teste e o treino (D6 do relatório F6, aval do
+# autor em 2026-12-07). Só descreve; NÃO altera nenhuma métrica, partição nem rótulo. Nada aqui é
+# estocástico: a semente é registrada por convenção (reprodutibilidade-ml).
+# Definição: para cada descrição do teste, a máxima similaridade de cosseno TF-IDF contra as
+# descrições de treino. O vocabulário e o IDF vêm SÓ do treino (o teste é apenas transformado), ao
+# contrário da blocagem, cujo IDF usa o universo. Tokens: `tokenizar(normalizar=True)` do script 02.
+versao: 1
+seed: 42
+limiar_principal: 0.9 # o mesmo limiar do filtro dos sintéticos
+limiares: [0.9, 0.7] # 0,7 = corte da partição por componentes (sensibilidade)
+
+teste: dados/processados/teste_pxp.parquet
+predicoes_teste: resultados/predicoes/produto_produto_teste_cross_encoder_lora.parquet
+# Treino do modelo principal: pares reais e os positivos sintéticos (ADR-0022, emenda).
+treino:
+  - dados/processados/treino_pxp.parquet
+  - dados/processados/treino_sintetico_pxp.parquet
+sinteticos: dados/processados/treino_sintetico_pxp.parquet
+
+saida_resumo: resultados/metricas/diagnostico_vazamento_teste_pxp.csv
+saida_desempenho: resultados/metricas/diagnostico_vazamento_teste_pxp_desempenho.csv
+saida_pares: resultados/metricas/diagnostico_vazamento_teste_pxp_pares.csv
+saida_sinteticos: resultados/metricas/diagnostico_vazamento_teste_pxp_sinteticos.csv
+saida_registro: resultados/metricas/diagnostico_vazamento_teste_pxp.json

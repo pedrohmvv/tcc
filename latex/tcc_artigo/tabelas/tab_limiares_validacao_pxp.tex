@@ -1,0 +1,43 @@
+% Gerado automaticamente por scripts/06_avaliacao_exportacao.py — não editar à mão.
+% Insumos: congelamento_avaliacao.json 44f8e5a01e38; avaliacao.yaml 0e1cda2cbc37; exportacao_resultados.yaml 0b73facd981b; cross_encoder_lora registro 3385146156ae hash_config a4f65b61b6d6; llama_zero_shot registro 13b6c891c1e0 hash_config 5f3a197c571d; gpt_6_luna registro 2c5b2d9c0c4b hash_config 396d375f8718; tfidf hash_config 0e1cda2cbc37; bm25 hash_config 0e1cda2cbc37; levenshtein hash_config 0e1cda2cbc37; jaccard hash_config 0e1cda2cbc37
+\begin{table}[htbp]
+\centering
+\caption{Limiar escolhido na validação, com ponderação pelos estratos}
+\label{tab:limiares-validacao-pxp-limiar}
+\footnotesize
+\begin{tabular}{lrrrr}
+\toprule
+Método & Limiar [IC] & Limiar s/ pesos & Sem pred. & Scores dist. \\
+\midrule
+Cross-Encoder (LoRA) & 0,891 [0,531; 1,000] & 0,531 & 0 & 31 \\
+Qwen zero-shot & 0,672 [0,547; 0,781] & 0,766 & 0 & 48 \\
+TF-IDF & 0,646 [0,646; 0,922] & 0,646 & -- & -- \\
+BM25 & 21,817 [19,284; 28,575] & 21,817 & -- & -- \\
+Levenshtein & 0,692 [0,609; 0,853] & 0,833 & -- & -- \\
+Jaccard & 0,556 [0,500; 0,625] & 0,556 & -- & -- \\
+\bottomrule
+\end{tabular}
+\vspace{2mm}
+\fonte{Elaborado pelo autor. Limiar de maior F1 ponderado na validação dentro da blocagem congelada (empate: o maior limiar); com poucos positivos nos estratos de score alto, o IC é largo; IC bootstrap percentil de 95\% (10.000 réplicas, semente 42)}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Desempenho ponderado na validação no limiar escolhido e PR-AUC}
+\label{tab:limiares-validacao-pxp-qualidade}
+\footnotesize
+\begin{tabular}{lrrrr}
+\toprule
+Método & F1 & Precisão & Revocação & PR-AUC [IC] \\
+\midrule
+Cross-Encoder (LoRA) & 0,776 & 0,732 & 0,825 & 0,704 [0,486; 0,909] \\
+Qwen zero-shot & 0,297 & 0,350 & 0,257 & 0,242 [0,126; 0,440] \\
+TF-IDF & 0,505 & 0,403 & 0,676 & 0,398 [0,269; 0,573] \\
+BM25 & 0,511 & 0,432 & 0,625 & 0,444 [0,255; 0,684] \\
+Levenshtein & 0,270 & 0,278 & 0,262 & 0,259 [0,144; 0,412] \\
+Jaccard & 0,472 & 0,374 & 0,640 & 0,323 [0,221; 0,496] \\
+\bottomrule
+\end{tabular}
+\vspace{2mm}
+\fonte{Elaborado pelo autor. Limiar de maior F1 ponderado na validação dentro da blocagem congelada (empate: o maior limiar); com poucos positivos nos estratos de score alto, o IC é largo; IC bootstrap percentil de 95\% (10.000 réplicas, semente 42)}
+\end{table}

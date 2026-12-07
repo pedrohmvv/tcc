@@ -1,0 +1,50 @@
+{
+  "adaptador": "pxp",
+  "exportado_em": "2026-12-03T19:07:29Z",
+  "fonte_curvas": "trainer_state.json",
+  "gpu_registrada": "h100-x1",
+  "hiperparametros": {
+    "bf16": true,
+    "data_seed": 42,
+    "eval_steps": 200,
+    "eval_strategy": "steps",
+    "gradient_accumulation_steps": 1,
+    "gradient_checkpointing": false,
+    "greater_is_better": false,
+    "learning_rate": 0.0002,
+    "logging_steps": 20,
+    "logging_strategy": "steps",
+    "lora_bias": "none",
+    "lora_lora_alpha": 32,
+    "lora_lora_dropout": 0.05,
+    "lora_r": 16,
+    "lr_scheduler_type": "linear",
+    "max_length": 256,
+    "metric_for_best_model": "eval_loss",
+    "num_train_epochs": 2,
+    "per_device_eval_batch_size": 64,
+    "per_device_train_batch_size": 32,
+    "report_to": "none",
+    "seed": 42,
+    "warmup_steps": 50,
+    "weight_decay": 0.0
+  },
+  "melhor_checkpoint": "checkpoint-1400",
+  "melhor_metrica": 0.0036938926205039024,
+  "menor_loss_de_validacao": {
+    "passo": 1400.0,
+    "serie": "Loss/val",
+    "valor": 0.0036938926205039024
+  },
+  "passos_totais": 2568,
+  "pontos_por_serie": {
+    "Loss/train": 129,
+    "Loss/val": 13,
+    "Optimizer/learning_rate": 129
+  },
+  "status": "DONE",
+  "task_id": "c55cf9cb-0a8d-4183-b67e-01f0e665f21f",
+  "trainer_state_sha256": "46dd62aac0d6555fe2bff7305841accb6dca8c50a1bc0027f91c4f5816d82db5",
+  "versao": 2,
+  "versao_dharma_ai": "v0.5.9+unknown"
+}

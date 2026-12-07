@@ -1,0 +1,30 @@
+{
+  "title": "Entity Matching em Produtos de Supermercado com Small Language Models Fine-Tuned: código, configurações e registros",
+  "upload_type": "software",
+  "description": "Código, configurações versionadas, registros de congelamento dos protocolos de avaliação e texto do Trabalho de Conclusão de Curso sobre Entity Matching de produtos de supermercado (produto × produto) com um Cross-Encoder obtido por ajuste LoRA do Qwen3.5-2B. Os dados e os pesos do modelo não estão neste registro; o adaptador LoRA é publicado separadamente no Hugging Face Hub.",
+  "creators": [
+    {
+      "name": "Vieira, Pedro Henrique Medeiros",
+      "orcid": "0009-0001-4333-4102",
+      "affiliation": "Universidade Federal da Paraíba, Centro de Ciências Sociais Aplicadas"
+    }
+  ],
+  "contributors": [
+    {
+      "name": "Ramalho, Hilton Martins de Brito",
+      "type": "Supervisor",
+      "affiliation": "Universidade Federal da Paraíba"
+    }
+  ],
+  "license": "mit",
+  "access_right": "open",
+  "language": "por",
+  "keywords": [
+    "entity matching",
+    "small language models",
+    "fine-tuning",
+    "LoRA",
+    "produtos de supermercado",
+    "processamento de linguagem natural"
+  ]
+}
