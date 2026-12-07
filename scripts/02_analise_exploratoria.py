@@ -518,7 +518,6 @@ def gerar_figura_jaccard(matriz: pd.DataFrame, caminho: Path) -> None:
                 color="white" if matriz.iloc[i, j] < 0.5 else "black",
                 fontsize=8,
             )
-    ax.set_title("Similaridade de Jaccard do vocabulário entre lojas")
     barra = fig.colorbar(im, ax=ax, label="Jaccard")
     _eixo_com_virgula(barra.ax.yaxis)
     fig.tight_layout()
@@ -718,16 +717,16 @@ def gerar_tabela_exemplos_ruido_tex(exemplos: list[dict[str, object]], caminho: 
         "\\centering\n"
         "\\caption{Exemplos reais por tipo de ruído de PDV}\n"
         "\\label{tab:exemplos-ruido}\n"
-        "\\small\n"
-        "\\resizebox{\\textwidth}{!}{%\n"
-        "\\begin{tabular}{lll}\n"
+        "\\footnotesize\n"
+        "\\begin{tabular}{>{\\raggedright\\arraybackslash}p{20mm}"
+        ">{\\raggedright\\arraybackslash}p{62mm}"
+        ">{\\raggedright\\arraybackslash}p{62mm}}\n"
         "\\toprule\n"
         "Tipo de ruído & Descrição A & Descrição B \\\\\n"
         "\\midrule\n"
         f"{linhas_tabela}\n"
         "\\bottomrule\n"
-        "\\end{tabular}%\n"
-        "}\n"
+        "\\end{tabular}\n"
         "\\vspace{2mm}\n"
         "\\fonte{Elaborado pelo autor a partir de dados do projeto ALTA}\n"
         "\\end{table}\n"
@@ -818,7 +817,6 @@ def gerar_figura_comprimentos(df_produtos: pd.DataFrame, caminho: Path) -> None:
     ax_tokens.set_xlabel("Tokens")
     _eixo_com_virgula(ax_tokens.yaxis)
 
-    fig.suptitle("Comprimento das descrições do PDV")
     fig.tight_layout()
     fig.savefig(caminho)
     plt.close(fig)
