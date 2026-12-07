@@ -1,3 +1,5 @@
+> **Aplicado em 2026-12-07, com corte total, por `docs/adr/0023-dispensa-do-adaptador-produto-x-dicionario.md`. Este rascunho (de 2026-12-01) fica só como registro: o item 2 (blocagem de produto × dicionário no texto) e o item 3 (trabalho futuro no texto) foram superados.**
+
 # RASCUNHO — não aplicado. Proposta de 2026-12-01 para o aval do autor.
 
 > Se aprovado, vira `docs/adr/0023-dispensa-do-adaptador-produto-x-dicionario.md`, e as
