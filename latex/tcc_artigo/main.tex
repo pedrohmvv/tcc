@@ -96,16 +96,16 @@
 % RESUMO
 % ============================================================
 \begin{resumo}
-\noindent O monitoramento de preços de produtos de supermercado no Nordeste brasileiro, conduzido pelo projeto ALTA (CNPq), enfrenta um problema central de Entity Matching (EM): o mesmo produto físico é descrito com nomes heterogêneos entre diferentes sistemas de ponto de venda (PDV), dificultando sua comparação e análise. Este trabalho propõe investigar o fine-tuning de um Small Language Model (SLM) --- tendo o Qwen3.5-2B como modelo-base --- para a tarefa de Entity Matching de produtos, sob a formulação de Cross-Encoder, comparando seu desempenho a métodos tradicionais de similaridade textual e ao mesmo modelo sem especialização (zero-shot). Dada a inexistência de ground truth anotado, a metodologia propõe a construção de um conjunto de treino por supervisão distante e aumentação de dados e de um conjunto de teste padrão-ouro anotado manualmente, de forma independente, sobre dados reais do projeto ALTA, evitando circularidade na avaliação. O trabalho concentra-se na identificação do mesmo produto entre lojas distintas (matching produto--produto, em nível de SKU) e trata o mapeamento de produtos ao dicionário canônico do projeto como fatia secundária, avaliada separadamente, com um adaptador LoRA por tipo de par. Pretende-se contribuir tanto para a infraestrutura analítica do projeto ALTA quanto para a literatura de Entity Matching de baixo recurso em língua portuguesa, lacuna ainda pouco explorada, com potencial de submissão a conferência científica nacional.
+\noindent O projeto ALTA, vinculado ao CNPq, monitora preços de supermercados da Paraíba, do Ceará e do Piauí, e comparar preços entre lojas exige saber quando duas descrições com ruído de ponto de venda se referem ao mesmo produto. Este trabalho investigou se um modelo de linguagem pequeno, ajustado com LoRA e formulado como Cross-Encoder, decide melhor do que métodos tradicionais de similaridade de strings e do que o mesmo modelo sem ajuste se duas descrições correspondem ao mesmo SKU. O modelo-base foi o Qwen3.5-2B, treinado com 41.071 pares e avaliado em um teste de 290 pares anotados manualmente, com amostragem estratificada, estimativas ponderadas e intervalos de confiança por \textit{bootstrap}. O Cross-Encoder obteve F1 ponderado de 0,846 (IC de 95\%: 0,678 a 0,957), contra 0,427 a 0,478 dos métodos lexicais e 0,477 do modelo-base sem ajuste, com diferenças significativas no teste de McNemar; contra o GPT-6 Luna, usado como referência externa, o F1 foi de 0,845, sem diferença detectável. Retirar do treino os dados derivados de títulos de comércio eletrônico da TAIL não alterou o resultado de modo detectável, e o adaptador não mostrou transferência para um conjunto externo exploratório. O adaptador também foi executado fora da plataforma de treino, e a quantização dos pesos para 8 bits foi aceitável pelos critérios pré-fixados. Os resultados favorecem o ajuste fino nesta tarefa, com a ressalva de intervalos largos, anotador único e uma só execução de treino.
 \newline
-\noindent \textbf{Palavras-chave:} Entity Matching. Small Language Models. Fine-tuning. Produtos de Supermercado. Processamento de Linguagem Natural.
+\noindent \textbf{Palavras-chave:} Entity Matching. Modelos de linguagem pequenos. Ajuste fino. LoRA. Produtos de supermercado.
 \end{resumo}
 
 \begin{otherlanguage*}{english}
 \begin{resumo}[Abstract]
-\noindent Price monitoring of supermarket products in Northeastern Brazil, conducted by the ALTA project (CNPq), faces a central Entity Matching (EM) problem: the same physical product is described with heterogeneous names across different point-of-sale (POS) systems, hindering comparison and analysis. This work proposes investigating the fine-tuning of a Small Language Model (SLM) --- with Qwen3.5-2B as the base model --- for the product Entity Matching task, under a Cross-Encoder formulation, comparing its performance to traditional text similarity methods and to the same non-specialized (zero-shot) model. Given the absence of annotated ground truth, the methodology proposes building a training set through distant supervision and data augmentation and an independently, manually annotated gold-standard test set over real ALTA project data, avoiding evaluation circularity. The work focuses on identifying the same product across different stores (product-to-product matching at the SKU level) and treats mapping products to the project's canonical dictionary as a secondary slice, evaluated separately, with one LoRA adapter per pair type. It aims to contribute both to the ALTA project's analytical infrastructure and to the still underexplored literature on low-resource Entity Matching in Portuguese, with potential for submission to a national scientific conference.
+\noindent The ALTA project, linked to CNPq, monitors supermarket prices in the Brazilian states of Paraíba, Ceará and Piauí, and comparing prices across stores requires knowing when two point-of-sale descriptions, with their noise, refer to the same product. This work investigated whether a small language model, fine-tuned with LoRA and formulated as a Cross-Encoder, decides better than traditional string-similarity methods and than the same model without fine-tuning whether two descriptions correspond to the same SKU. The base model was Qwen3.5-2B, trained on 41,071 pairs and evaluated on a test set of 290 pairs manually annotated, with stratified sampling, weighted estimates and bootstrap confidence intervals. The Cross-Encoder obtained a weighted F1 of 0.846 (95\% CI: 0.678 to 0.957), against 0.427 to 0.478 for the lexical methods and 0.477 for the base model without fine-tuning, with significant differences in McNemar's test; against GPT-6 Luna, used as an external reference, F1 was 0.845, with no detectable difference. Removing from training the data derived from e-commerce titles from TAIL did not change the result in a detectable way, and the adapter showed no transfer to an exploratory external set. The adapter was also run outside the training platform, and quantizing the weights to 8 bits was acceptable under criteria fixed in advance. The results favor fine-tuning for this task, with the caveats of wide intervals, a single annotator and a single training run.
 \newline
-\noindent \textbf{Keywords:} Entity Matching. Small Language Models. Fine-tuning. Supermarket Products. Natural Language Processing.
+\noindent \textbf{Keywords:} Entity Matching. Small language models. Fine-tuning. LoRA. Supermarket products.
 \end{resumo}
 \end{otherlanguage*}
 \newpage
@@ -490,11 +490,71 @@ Quatro direções de continuidade decorrem diretamente dessas limitações. A pr
 \section{Template do prompt}
 \label{ap:prompt}
 
+O enunciado abaixo é o campo \texttt{prompt} do arquivo \path{configs/template_prompt_pxp.yaml} (versão 1), copiado sem alteração; \texttt{\{descricao\_a\}} e \texttt{\{descricao\_b\}} são substituídos pelas duas descrições do par. Uma única função monta o enunciado do treino, da validação, do teste e da inferência, sem mensagem de sistema e sem indicação do tipo de par. A resposta esperada é \textit{A} (mesmo SKU) ou \textit{B} (produtos diferentes). O arquivo tem SHA-256 \texttt{0c242385\ldots}, o mesmo gravado no registro de execução do treino. A pergunta e a instrução final estão em inglês porque o formato de decisão da plataforma é esse; o conteúdo do par fica como veio da base.
+
+\begin{scriptsize}
+\begin{verbatim}
+Produto A: {descricao_a}
+Produto B: {descricao_b}
+
+Question: Os produtos A e B são o mesmo SKU (mesma marca, mesma variante e mesmo tamanho)?
+A: Sim, é o mesmo produto.
+B: Não, são produtos diferentes.
+Answer with the letter of one option only.
+\end{verbatim}
+\end{scriptsize}
+
 \section{Hiperparâmetros do treino}
 \label{ap:hiperparametros}
 
+A Tabela~\ref{tab:hiperparametros-pxp} reúne a configuração do treino e da inferência do adaptador final, lida de \path{configs/finetuning_pxp.yaml} e do registro de execução do treino (\path{resultados/treino/}). O treino terminou em 2.568 passos; o ponto de verificação de menor perda de validação foi o do passo 1.400, com a biblioteca da plataforma registrada como v0.5.9+\allowbreak unknown.
+
+\begin{table}[htbp]
+\centering
+\caption{Configuração do treino e da inferência do adaptador final}
+\label{tab:hiperparametros-pxp}
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{5.2cm}>{\raggedright\arraybackslash}p{9cm}}
+\toprule
+Parâmetro & Valor \\
+\midrule
+\multicolumn{2}{l}{\textit{Modelo e plataforma}} \\
+Modelo-base & Qwen/Qwen3.5-2B, revisão \texttt{15852e8c16360a2fea060d615a32b45270f8a8fc} \\
+Precisão numérica & bfloat16, sem quantização do modelo-base \\
+Máquina e prioridade & \texttt{h100-x1}, prioridade LOW \\
+Perda calculada & só sobre a resposta (prompt-completion, estrito) \\
+\midrule
+\multicolumn{2}{l}{\textit{LoRA}} \\
+Posto ($r$) e \textit{alpha} & 16 e 32 \\
+\textit{Dropout} e viés & 0,05 e nenhum \\
+Módulos-alvo & \texttt{q\_proj}, \texttt{k\_proj}, \texttt{v\_proj}, \texttt{o\_proj}, \texttt{in\_proj\_qkv}, \texttt{in\_proj\_z}, \texttt{out\_proj}, \texttt{gate\_proj}, \texttt{up\_proj}, \texttt{down\_proj} \\
+\midrule
+\multicolumn{2}{l}{\textit{Treino}} \\
+Taxa de aprendizado & $2 \times 10^{-4}$, decaimento linear, 50 passos de aquecimento \\
+Épocas e lote por dispositivo & 2 e 32 (acumulação de gradiente: 1) \\
+Decaimento de pesos (\textit{weight decay}) & 0,0 \\
+Comprimento máximo & 256 tokens \\
+Sementes & 42 (treino e ordem dos dados) \\
+Avaliação e \textit{checkpoint} & a cada 200 passos; critério: menor perda de validação; guarda 3 \textit{checkpoints} \\
+Pares de treino e de validação do treino & 41.071 e 5.906 \\
+\midrule
+\multicolumn{2}{l}{\textit{Inferência}} \\
+Amostras por par & 64, temperatura 1,0, semente 20261125 (a amostra $i$ usa a semente $+\,i$) \\
+Resposta e tokens permitidos & 1 token, restrito aos ids 32 (\textit{A}) e 33 (\textit{B}) \\
+Comprimento máximo do modelo e lote & 1.024 tokens e 64 pares \\
+Fração mínima de amostras válidas & 0,9 por par \\
+\bottomrule
+\end{tabular}
+\vspace{2mm}
+\fonte{Elaborado pelo autor a partir de \texttt{configs/finetuning\_pxp.yaml} e dos registros de execução em \texttt{resultados/treino/}}
+\end{table}
+
 \section{Os 18 erros do adaptador final}
 \label{ap:erros}
+
+A Tabela~\ref{tab:exemplos-erros-pxp} lista os 18 pares que o Cross-Encoder errou no teste, com o tipo de erro (FP, falso positivo; FN, falso negativo), o score e a categoria da taxonomia da Tabela~\ref{tab:taxonomia-erros-pxp}, definida na Seção~\ref{sec:res-erros}. O score é o definido na Seção~\ref{sec:formulacao-modelo}. A observação é do autor, transcrita como foi registrada, e o traço indica par sem observação. Os pares na categoria T9 são aqueles em que o autor julgou, ao relê-los, que o modelo acertou e que o rótulo é contestável; o rótulo do teste foi mantido.
+
+\input{tabelas/tab_exemplos_erros_pxp}
 
 \end{apendicesenv}
 
