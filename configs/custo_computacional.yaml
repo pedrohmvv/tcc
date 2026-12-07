@@ -33,10 +33,24 @@ luna:
   rotulo: "Baseline externo gpt-6-luna, teste"
   importacao: resultados/treino/importacao_pxp_teste_gpt_6_luna.json
 
-# Preços em dólar (vazia de propósito, ver a regra acima). Formato de cada item:
-#   - id: luna_entrada
-#     rotulo: "gpt-6-luna, entrada (US$ por 1 milhão de tokens)"
+# Preços em dólar. Só o Luna: o dólar da GPU foi cortado por decisão do autor (2026-12-07); a tabela
+# mostra os minutos de GPU dos registros, sem convertê-los em dólar. Formato de cada item:
+#   - id: ...
+#     rotulo: "..."
 #     valor_usd: 0.0
 #     fonte: "https://..."
 #     acessado_em: 2026-12-07
-precos: []
+# Os dois valores abaixo são o preço de LISTA da API da OpenAI (nível Standard, contexto curto), lido
+# na página oficial; o deployment usado é Azure e o faturamento real pode diferir. O 1,10/6,60 antigo
+# não consta na página e não entra (docs/fichas_referencias_2026-12-07.md).
+precos:
+  - id: luna_entrada
+    rotulo: "gpt-6-luna, entrada (por 1 milhão de tokens)"
+    valor_usd: 0.10
+    fonte: "preço de lista da API da OpenAI (Standard); o faturamento real do Azure pode diferir; developers.openai.com/pt-BR/api/docs/pricing"
+    acessado_em: 2026-12-07
+  - id: luna_saida
+    rotulo: "gpt-6-luna, saída (por 1 milhão de tokens)"
+    valor_usd: 0.50
+    fonte: "preço de lista da API da OpenAI (Standard); o faturamento real do Azure pode diferir; developers.openai.com/pt-BR/api/docs/pricing"
+    acessado_em: 2026-12-07
