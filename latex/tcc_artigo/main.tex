@@ -77,7 +77,7 @@
         \textbf{CURSO DE CIÊNCIA DE DADOS PARA NEGÓCIOS}
     \end{minipage}%
     \vspace{1cm}
-    \Large \textbf{Entity Matching em Produtos de Supermercado com Small Language Models Fine-Tuned}
+    \Large \textbf{Entity Matching em Produtos de Supermercado com \textit{Small Language Models Fine-Tuned}}
 }
 \providecommand{\theforeigntitle}{}
 
@@ -250,7 +250,7 @@ Esta seção descreve o que foi executado: a coleta e o pré-processamento dos d
 
 Os dados vieram de um extrato consolidado de preços do projeto ALTA, de 10 de setembro de 2026, com 30.259 registros. Desses, 1.129 (3,7\%) eram duplicatas exatas, idênticas em todas as colunas, removidas na limpeza; o resultado foram 29.130 registros, a base limpa em que se apoiam a caracterização da Seção~\ref{sec:analise-exploratoria} e os conjuntos descritos adiante. A limpeza removeu só defeitos objetivos de coleta e preservou o ruído linguístico de PDV, que é o objeto do estudo.
 
-\subsection{Construção do conjunto de dados e ground truth}
+\subsection{Construção do Conjunto de Dados e Padrão-Ouro}
 \label{sec:construcao-dataset}
 
 A base não tinha pares rotulados. As origens dos rótulos de treino e de avaliação foram mantidas separadas por construção: todos os rótulos de validação e de teste vieram de anotação manual do autor, e nenhum modelo de linguagem, gerador de dados ou regra automática produziu ou rotulou um par de validação ou de teste. Se o teste tivesse sido produzido por um gerador, a avaliação mediria a aderência do modelo à distribuição desse gerador, e não a capacidade de resolver o problema real.
@@ -282,7 +282,7 @@ A primeira passada de anotação ocorreu em 15 e 16 de novembro de 2026 e result
 
 As origens automáticas foram auditadas por amostragem: 150 pares (100 positivos por perturbação, 25 de cada tipo, e 50 negativos por tamanho), embaralhados e apresentados às cegas ao autor. Na primeira passada, 99 dos 100 positivos e os 50 negativos concordaram com o rótulo automático; a única discordância, num par de troca de ordem, foi atribuída pelo autor a lapso próprio ao conhecer a chave.
 
-\subsection{Formulação e modelo}
+\subsection{Formulação e Modelo}
 \label{sec:formulacao-modelo}
 
 O problema foi formulado como Cross-Encoder \cite{devlin2019,li2020}: o modelo recebe o par de descrições e produz a decisão de \textit{match} ou \textit{não-match}. Como a plataforma de treino ajusta modelos de linguagem generativos, a formulação foi implementada como ajuste supervisionado com resposta verbalizada, na forma de ajuste supervisionado com instruções \cite{wei2022}, mas com resposta de uma só letra. O par é apresentado como uma pergunta de duas alternativas (Apêndice~\ref{ap:prompt}), e o modelo foi treinado a responder \textit{A} (mesmo SKU) ou \textit{B} (produtos diferentes), com a perda calculada só sobre a resposta. O enunciado traz apenas as duas descrições, sem mensagem de sistema nem indicação do tipo de par.
@@ -304,7 +304,7 @@ O recall da blocagem isolada foi medido no pool anotado (Seção~\ref{sec:constr
 
 \input{tabelas/tab_recall_blocagem_pxp}
 
-\subsection{Baselines e avaliação}
+\subsection{Baselines e Avaliação}
 \label{sec:baselines-avaliacao}
 
 \textbf{Métodos comparados.} Quatro baselines lexicais pontuaram cada par sobre as descrições normalizadas: cosseno TF-IDF e BM25 (com $k_1 = 1{,}5$ e $b = 0{,}75$, simetrizado pela média das duas direções), ambos com vocabulário e IDF do universo de produtos; similaridade de Levenshtein normalizada, por caractere; e índice de Jaccard sobre os conjuntos de tokens. O modelo-base \textit{zero-shot} (Qwen3.5-2B sem adaptador) recebeu o mesmo enunciado e a mesma leitura de score do modelo ajustado, o que isola o efeito da especialização\footnote{O método é chamado \texttt{llama\_zero\_shot} nos registros do projeto, nome herdado do planejamento inicial, que previa o LLaMA 3.2 3B; refere-se ao Qwen3.5-2B.}. Como referência externa exploratória, fora da hipótese central, o mesmo enunciado foi aplicado ao GPT-6 Luna (versão \texttt{gpt-6-luna-2026-09-22}), modelo de grande porte acessado remotamente, \textit{zero-shot} e com raciocínio desligado: o modelo recebeu só as duas descrições, nunca o rótulo, e nenhuma saída sua virou rótulo. Como o serviço não devolveu probabilidades utilizáveis para a segunda alternativa (num piloto de 30 pares da validação, elas saturaram em 0 ou 1), cada par foi consultado três vezes e a decisão foi a maioria, com limiar de 0,5 fixado a priori e sem validação. Esse é um desvio da regra de limiar dos demais métodos, declarado em pré-registro antes da leitura do teste. Chamadas recusadas por limite de taxa foram repetidas com espera crescente, em até seis tentativas. Embeddings genéricos não foram avaliados.
@@ -315,15 +315,15 @@ O recall da blocagem isolada foi medido no pool anotado (Seção~\ref{sec:constr
 
 \textbf{Conjunto externo da TAIL.} O modelo ajustado foi também aplicado ao conjunto externo da TAIL, com 1.200 pares dos quais 30 positivos, de anúncios de marketplace. O trabalho da TAIL \cite{lira2026tail} avaliou modelos de linguagem \textit{zero-shot} na normalização de títulos de produtos de e-commerce em português; além dos pares, foram usadas as predições salvas pelos autores (Gemini, GPT, DeepSeek e dois TF-IDF), recalculadas com o mesmo código de avaliação deste trabalho. Esse conjunto é exploratório e de outro domínio, com ruído diferente do de PDV, e nunca foi usado como rótulo de treino. O limiar de decisão foi o da validação deste trabalho, nunca ajustado a esse conjunto. Os resultados vêm em tabela separada e rotulada como exploratória: com 30 positivos, só diferenças grandes seriam detectáveis.
 
-\subsection{Pipeline progressivo}
+\subsection{Pipeline Progressivo}
 \label{sec:pipeline-progressivo}
 
 O pipeline progressivo foi avaliado como análise \textit{post hoc} sobre as pontuações já geradas no teste, sem novo treino: um par cujo score do filtro lexical alcança um limiar de confiança é aceito como \textit{match} sem consultar o modelo, e os demais vão ao Cross-Encoder. O filtro foi o método lexical de maior F1 ponderado na validação entre os de escala de 0 a 1 (o TF-IDF; o BM25 foi excluído por ter score sem limite superior). O limiar percorreu uma grade fixa (0,50, 0,70 e 0,90), sem escolha de ponto no teste, e os pares de dígito divergente foram sempre ao modelo, pois têm score alto e SKU diferente. A análise mediu a fração de pares resolvida pelo filtro, a precisão do filtro nessa fração e o F1 do pipeline contra o do modelo sozinho. A medida conta chamadas ao modelo, e não custo.
 
-\subsection{Inferência local e quantização}
+\subsection{Inferência Local e Quantização}
 \label{sec:inferencia-local}
 
-Para saber se o modelo final roda fora da plataforma e quanto a quantização custa em qualidade, o adaptador final foi executado localmente num Apple M4 com 16~GiB de memória unificada. As variantes foram definidas e os critérios de aceitação foram fixados em pré-registro aprovado em 6 de dezembro de 2026, antes de qualquer leitura do teste na inferência local; a fumaça de verificação usou só a validação. O adaptador foi o do ponto de verificação de menor perda de validação (passo 1.400), com soma de verificação \texttt{ff90bf2b…}. As variantes foram: L1, adaptador separado sobre o modelo-base (PyTorch \cite{paszke2019} e PEFT \cite{mangrulkar2022peft}, bf16); L1m, adaptador mesclado ao modelo; M16, o modelo mesclado em MLX (biblioteca de arrays para aprendizado de máquina em processadores Apple), com bf16; e M8 e M4, o mesmo modelo quantizado para 8 e 4 bits. A quantização foi afim, só dos pesos (\textit{weight-only}), feita com o \texttt{mlx\_lm} em grupos de 64 valores, sem calibração: cada grupo guarda inteiros de 8 ou 4 bits com escala e viés próprios, e o cálculo segue em bf16. O esquema afim é o de \citeonline{jacob2018}, que o aplica também às ativações; aqui só os pesos foram quantizados. Não foram testadas a quantização das ativações, o GPTQ, o AWQ, o formato GGUF nem a quantização pela plataforma.
+Para saber se o modelo final roda fora da plataforma e quanto a quantização custa em qualidade, o adaptador final foi executado localmente num Apple M4 com 16~GiB de memória unificada. As variantes foram definidas e os critérios de aceitação foram fixados em pré-registro aprovado em 6 de dezembro de 2026, antes de qualquer leitura do teste na inferência local; a verificação preliminar usou só a validação. O adaptador foi o do ponto de verificação de menor perda de validação (passo 1.400), com soma de verificação \texttt{ff90bf2b…}. As variantes foram: L1, adaptador separado sobre o modelo-base (PyTorch \cite{paszke2019} e PEFT \cite{mangrulkar2022peft}, bf16); L1m, adaptador mesclado ao modelo; M16, o modelo mesclado em MLX (biblioteca de arrays para aprendizado de máquina em processadores Apple), com bf16; e M8 e M4, o mesmo modelo quantizado para 8 e 4 bits. A quantização foi afim, só dos pesos (\textit{weight-only}), feita com o \texttt{mlx\_lm} em grupos de 64 valores, sem calibração: cada grupo guarda inteiros de 8 ou 4 bits com escala e viés próprios, e o cálculo segue em bf16. O esquema afim é o de \citeonline{jacob2018}, que o aplica também às ativações; aqui só os pesos foram quantizados. Não foram testadas a quantização das ativações, o GPTQ, o AWQ, o formato GGUF nem a quantização pela plataforma.
 
 Na inferência local, o score foi a probabilidade exata de \textit{A}, o \textit{softmax} entre os tokens \textit{A} e \textit{B} no primeiro token gerado, e o limiar foi o da validação, 0,890625, congelado e aplicado a priori. Duas hipóteses foram avaliadas com critérios fixados antes de rodar. Na primeira, o L1 reproduz a execução da plataforma (L0, fração de 64 amostras): com a contagem de \textit{A} do L0 modelada como binomial de parâmetro igual ao score do L1, exigiu-se no máximo 2 pares com p-valor binomial inferior a 0,001, razão entre a diferença média observada e a esperada de no máximo 1,25, número de decisões diferentes dentro do intervalo de 99\% esperado, massa de \textit{A} e \textit{B} de pelo menos 0,99 em todos os pares e logits do adaptador diferentes dos do modelo-base. Na segunda, uma variante é aceitável se muda no máximo 3 das 290 decisões frente ao L1 e se o limite inferior do intervalo de 95\% da diferença de F1 ponderado (variante menos L1) é de pelo menos $-0{,}05$. Além da qualidade, foram registrados memória de pico, tempo por par e potência média de CPU e GPU, estimada pelo \texttt{powermetrics} do macOS. Não se calculou custo em dólar da energia.
 
@@ -368,7 +368,7 @@ O vocabulário evidencia a especificidade do domínio (Tabela~\ref{tab:vocabular
 
 \input{figuras/fig_jaccard_lojas}
 
-\subsection{Execução do treino}
+\subsection{Execução do Treino}
 \label{sec:res-treino}
 
 O adaptador foi treinado em uma única execução (semente 42, sem busca de hiperparâmetros), em uma GPU H100 de 80~GB (\textit{tier} \texttt{h100-x1}), em 20,5 minutos contados do envio ao término da tarefa, o que inclui a fila e não é tempo de GPU (Tabela~\ref{tab:custo-computacional-pxp}); a configuração está no Apêndice~\ref{ap:hiperparametros}. O treino teve 41.071 pares (20.097 \textit{match} e 20.974 \textit{não-match}), dos quais 57,8\% derivam de títulos da TAIL, e a validação do treino, usada só para a perda de validação, teve 5.906 pares, 25 deles positivos. O limiar de decisão foi escolhido apenas nos 1.129 pares da validação que estão dentro da blocagem congelada (Seção~\ref{sec:res-validacao}).
@@ -377,7 +377,7 @@ A menor perda de validação (0,0037) ocorreu no passo 1.400, de 2.568 passos em
 
 \input{figuras/fig_curvas_treino_pxp}
 
-\subsection{Limiar e desempenho na validação}
+\subsection{Limiar e Desempenho na Validação}
 \label{sec:res-validacao}
 
 O limiar de cada método foi o de maior F1 ponderado na validação, dentro da blocagem congelada (Tabelas~\ref{tab:limiares-validacao-pxp-limiar} e~\ref{tab:limiares-validacao-pxp-qualidade}); os estratos da validação estão na Tabela~\ref{tab:validacao-por-estrato-pxp}. O Cross-Encoder obteve F1 ponderado de 0,776 e PR-AUC de 0,704, contra 0,297 e 0,242 do Qwen \textit{zero-shot} e F1 entre 0,270 e 0,511 dos baselines lexicais (PR-AUC entre 0,259 e 0,444). A ordem dos métodos é a da hipótese, mas a validação tem só 24 positivos dentro da blocagem, e isso aparece no intervalo do limiar do Cross-Encoder, que vai de 0,531 a 1,000, e no da PR-AUC (0,486 a 0,909, que se sobrepõe ao do BM25, de 0,255 a 0,684). O limiar escolhido (0,891, ou 57 das 64 amostras) também depende do peso dos estratos: sem os pesos, o mesmo critério daria 0,531. Na validação, portanto, o Cross-Encoder é o melhor método, mas a diferença de ranqueamento não está estabelecida; o ganho de F1 é o que aparece com mais clareza, e a seção seguinte o testa em dados não usados para escolher o limiar.
@@ -385,7 +385,7 @@ O limiar de cada método foi o de maior F1 ponderado na validação, dentro da b
 \input{tabelas/tab_limiares_validacao_pxp}
 \input{tabelas/tab_validacao_por_estrato_pxp}
 
-\subsection{Desempenho no teste}
+\subsection{Desempenho no Teste}
 \label{sec:res-teste}
 
 A Tabela~\ref{tab:resultados-teste-pxp} e a Figura~\ref{fig:f1-ic-pxp} resumem o desempenho; o relato por estrato está nas Tabelas~\ref{tab:teste-por-estrato-pxp-com} e~\ref{tab:teste-por-estrato-pxp-sem}, a composição do teste por estrato está na Tabela~\ref{tab:composicao-teste-pxp}, e a sensibilidade pré-registrada à adjudicação e à faixa de score mais baixa está na Tabela~\ref{tab:sensibilidade-teste-pxp}.
@@ -399,7 +399,7 @@ A vantagem do Cross-Encoder sobre os métodos lexicais se concentra em dois luga
 \input{tabelas/tab_teste_por_estrato_pxp}
 \input{tabelas/tab_sensibilidade_teste_pxp}
 
-\subsection{Comparação estatística entre métodos}
+\subsection{Comparação Estatística entre Métodos}
 \label{sec:res-comparacao}
 
 A Tabela~\ref{tab:mcnemar-pxp} traz o teste de McNemar exato e a diferença de F1 ponderado com intervalo de confiança, e a Figura~\ref{fig:delta-f1-pxp} a diferença com seu intervalo; as discordâncias por estrato estão nas Tabelas~\ref{tab:mcnemar-por-estrato-pxp-com} e~\ref{tab:mcnemar-por-estrato-pxp-sem}. Os p-valores não têm correção para múltiplas comparações.
@@ -413,7 +413,7 @@ Contra o GPT-6 Luna, não há diferença detectável: 7 pares só o Cross-Encode
 \input{tabelas/tab_mcnemar_por_estrato_pxp}
 \input{tabelas/tab_mcnemar_luna_zero_shot_pxp}
 
-\subsection{Ablação: treino sem os dados da TAIL}
+\subsection{Ablação: Treino sem os Dados da TAIL}
 \label{sec:res-ablacao}
 
 O adaptador principal treinou com 23.758 pares derivados de títulos da TAIL (57,8\% do treino), quase todos variações sintéticas de títulos de comércio eletrônico e negativos que diferem só no tamanho, de um domínio distinto do supermercado. O mesmo adaptador foi treinado de novo sem esses pares, com a hipótese, registrada antes da execução, de que a TAIL não ajuda ou prejudica (a hipótese nula é que ajuda ou é neutra). O treino ficou com 17.313 pares (8.218 \textit{match} e 9.095 não-\textit{match}), mantidos os 1.139 positivos sintéticos. Hiperparâmetros, semente, modelo-base, validação e os mesmos 290 pares de teste não mudaram, e o limiar foi escolhido de novo na validação (0,906, contra 0,891 do adaptador principal) antes de qualquer leitura do teste. Com menos dados, o treino teve 1.084 passos em vez de 2.568, em cerca de 12 minutos do envio ao término; a menor perda de validação (0,0043) ocorreu no passo 400, a cerca de três quartos da primeira época, e é o ponto de verificação usado nas inferências. A perda de validação teve um pico no passo 600, de cerca de 2,5 vezes o mínimo, e voltou a valores próximos do mínimo no passo 800.
@@ -424,7 +424,7 @@ Esse empate não é evidência de que a TAIL seja irrelevante. Só 18 dos 290 pa
 
 \input{tabelas/tab_ablacao_pxp}
 
-\subsection{Pipeline progressivo}
+\subsection{Pipeline Progressivo}
 \label{sec:res-pipeline}
 
 A Tabela~\ref{tab:pipeline-progressivo-pxp-gate} e a Figura~\ref{fig:pipeline-progressivo-pxp} mostram, para a grade fixa de limiares, a fração de chamadas ao modelo evitadas quando o TF-IDF resolve sozinho os pares de score alto, e a precisão do filtro lexical nessa fração; a Tabela~\ref{tab:pipeline-progressivo-pxp-f1} traz o F1 do pipeline combinado contra o do modelo sozinho. Nenhum ponto da grade foi escolhido no teste.
@@ -434,7 +434,7 @@ O filtro lexical só é inócuo quando é conservador. Com limiar de 0,90, o pip
 \input{tabelas/tab_pipeline_progressivo_pxp}
 \input{figuras/fig_pipeline_progressivo_pxp}
 
-\subsection{Análise de erro}
+\subsection{Análise de Erro}
 \label{sec:res-erros}
 
 O Cross-Encoder errou 18 pares no teste, 9 falsos positivos e 9 falsos negativos. O autor leu os 18 e os classificou numa taxonomia de nove categorias, definida por ele antes da classificação e registrada em arquivo (Tabela~\ref{tab:taxonomia-erros-pxp}); os 18 pares, com a categoria e a observação do autor, estão no Apêndice~\ref{ap:erros}. Todos os 18 têm rótulo da primeira passada de anotação (nenhum é par adjudicado), 17 estão nos estratos de score de 0,70 a 1,00 e nenhum envolve tamanho divergente, o que combina com o resultado do estrato de dígito divergente (Seção~\ref{sec:res-teste}).
@@ -445,7 +445,7 @@ A categoria mais frequente é a de variante (5 falsos positivos): o modelo aceit
 
 Em 7 dos 18 pares (3 falsos positivos e 4 falsos negativos), o autor julgou, ao relê-los, que o modelo estava certo e que o rótulo final do teste é contestável, seja porque o próprio autor passou a discordar dele, seja porque o protocolo não resolve o caso. Nesses pares, a divergência estaria no rótulo e não no modelo. O rótulo do teste não foi alterado e nenhuma métrica foi recalculada com essa leitura: ela é uma observação posterior, feita com conhecimento do resultado do modelo, e entra apenas como limitação (Seção~\ref{sec:consideracoes}). Entre os 18 pares, 9 estavam na amostra do reteste, e em 2 deles o rótulo da segunda passada diferiu do da primeira, o que é coerente com a existência de casos de fronteira na regra de SKU.
 
-\subsection{Benchmark externo da TAIL (exploratório)}
+\subsection{Conjunto Externo da TAIL (Exploratório)}
 \label{sec:res-tail}
 
 Este é um resultado exploratório, de outro domínio (anúncios de marketplace, com ruído diferente do de PDV) e com 30 positivos entre 1.200 pares (Tabelas~\ref{tab:tail-metricas}, \ref{tab:tail-mcnemar-completo} e~\ref{tab:tail-mcnemar-sem-sufixo}); não é extrapolável para supermercado. O limiar do Cross-Encoder é o da validação deste trabalho e não foi ajustado a esse conjunto.
@@ -455,7 +455,7 @@ O Cross-Encoder teve F1 de 0,318 (0,129 a 0,485), com revocação de 0,233 (7 do
 \input{tabelas/tab_tail_metricas}
 \input{tabelas/tab_tail_mcnemar}
 
-\subsection{Referência externa e custo computacional}
+\subsection{Referência Externa e Custo Computacional}
 \label{sec:res-custo}
 
 O GPT-6 Luna foi aplicado aos 290 pares do teste com o mesmo enunciado do Cross-Encoder, recebendo apenas as duas descrições, em três execuções por par (870 chamadas, sem tokens de raciocínio). Todas as 870 chamadas foram concluídas com sucesso, mas 66 só depois de repetição por limite de taxa (HTTP 429), com até seis tentativas, e uma chamada esgotou as seis tentativas e foi refeita; o código repete as recusadas com espera crescente. A Tabela~\ref{tab:custo-computacional-pxp} traz os tempos e os preços.
@@ -466,18 +466,18 @@ Na plataforma, o treino do adaptador levou 20,5 minutos, a inferência na valida
 
 Sem diferença detectável de desempenho no teste, a comparação de custo registrada é só esta: a preço de lista, as 870 chamadas do Luna somariam cerca de US\$ 0,009, e o faturamento real do Azure pode diferir; o treino e a inferência do modelo especializado em GPU não foram convertidos em dólar, de modo que as duas colunas não são comparáveis em moeda. Não se afirma, por isso, vantagem de custo do modelo ajustado frente ao Luna. A inferência local, descrita na seção seguinte, mostra que o modelo especializado roda num laptop sem enviar as descrições a um serviço externo; essa propriedade foi observada, mas a sua vantagem prática sobre o uso de uma API não foi quantificada.
 
-\subsection{Inferência local e quantização}
+\subsection{Inferência Local e Quantização}
 \label{sec:res-inferencia-local}
 
 A Tabela~\ref{tab:inferencia-local-pxp} resume a inferência local no teste de 290 pares. Na coluna \textit{Trocas}, está o número de decisões que mudam em relação ao L1; na coluna \textit{Aceit.}, o veredito da regra fixada antes de rodar (no máximo 3 trocas e limite inferior do intervalo de $\Delta$F1 de pelo menos $-0{,}05$).
 
-\textbf{O modelo local reproduz o da plataforma.} Nos dois conjuntos, os critérios pré-registrados de equivalência entre o L1 e a execução da plataforma foram cumpridos. Na validação (1.129 pares), nenhum par teve p-valor binomial inferior a 0,001, a razão entre a diferença média observada e a esperada foi de 0,94 e 2 decisões diferiram no limiar, contra 0,45 esperadas (intervalo de 99\% de 0 a 2). No teste, nenhum par teve p-valor inferior a 0,001, a razão foi de 0,80 e 1 decisão diferiu, contra 1,39 esperadas (intervalo de 0 a 4). A massa de probabilidade em \textit{A} e \textit{B} foi de pelo menos 0,9985 em todos os pares. Um controle negativo confirmou que a plataforma usou o ponto de verificação do passo 1.400: o ponto do passo 200 (o que a pasta rotulada como melhor guardava) divergiu em 56 de 122 pares examinados, e o do passo 1.400 em nenhum. O F1 ponderado do L1 foi de 0,847 (0,679 a 0,958), contra 0,846 da plataforma.
+\textbf{O modelo local reproduz o da plataforma.} Nos dois conjuntos, os critérios pré-registrados de equivalência entre o L1 e a execução da plataforma foram cumpridos. Na validação (1.129 pares), nenhum par teve p-valor binomial inferior a 0,001, a razão entre a diferença média observada e a esperada foi de 0,94 e 2 decisões diferiram no limiar, contra 0,45 esperadas (intervalo de 99\% de 0 a 2). No teste, nenhum par teve p-valor inferior a 0,001, a razão foi de 0,80 e 1 decisão diferiu, contra 1,39 esperadas (intervalo de 0 a 4). A massa de probabilidade em \textit{A} e \textit{B} foi de pelo menos 0,9985 em todos os pares. Um controle negativo confirmou que a plataforma usou o ponto de verificação do passo 1.400: o ponto do passo 200 (o que a pasta rotulada como melhor guardava) teve p-valor binomial inferior a 0,001 em 56 de 122 pares examinados, e o do passo 1.400 em nenhum. O F1 ponderado do L1 foi de 0,847 (0,679 a 0,958), contra 0,846 da plataforma.
 
 \textbf{A quantização de 8 bits perdeu pouco; a de 4 bits, não foi aceitável.} O M16 trocou 0 decisões (o L1m também, segundo o registro) e igualou o L1. O M8 teve F1 ponderado de 0,841, com 2 trocas e $\Delta$F1 de $-$0,0064 (de $-$0,0210 a 0,0000): aceitável. O M4 teve F1 de 0,826, com 5 trocas e $\Delta$F1 de $-$0,0217 (de $-$0,0502 a $-$0,0047): reprovou nas duas condições (5 trocas contra o limite de 3, e limite inferior de $-$0,0502 contra o de $-$0,05). Sem os pares adjudicados, a conclusão é a mesma. Todas as decisões trocadas pelo M8 e pelo M4 são erros novos. Os intervalos são largos (cerca de 0,28 de amplitude), de modo que L0, L1, M8 e Luna estão dentro do ruído entre si, e ``sem diferença detectável'' não é ``equivalente'': o poder não foi calculado, e o teste tem 142 \textit{match}.
 
 \input{tabelas/tab_inferencia_local_pxp}
 
-\textbf{Recursos.} O modelo coube em 1,4 a 5,0~GB de memória de pico e rodou a 0,19 a 0,23 s por par; a quantização reduziu a memória (de 3,98~GB no M16 para 2,30~GB no M8 e 1,36~GB no M4) e o espaço em disco (de 3,5 para 1,9 e 1,0~GB), mas não o tempo nem a energia, porque só os pesos foram quantizados e o cálculo segue em bf16. O MLX foi cerca de 17\% mais rápido que o PyTorch com MPS neste equipamento. A energia por par ficou entre 0,74 e 0,91~mWh, a potência média de CPU entre 0,31 e 0,55~W e a de GPU entre 11,2 e 17,1~W; o motor neural não foi usado. O custo em dólar da energia não foi calculado.
+\textbf{Recursos.} O modelo coube em 1,4 a 5,0~GB de memória de pico e rodou a 0,19 a 0,23 s por par; a quantização reduziu a memória (de 3,98~GB no M16 para 2,30~GB no M8 e 1,36~GB no M4) e o espaço em disco (de 3,5 para 1,9 e 1,0~GB), mas não o tempo nem a energia, porque só os pesos foram quantizados e o cálculo segue em bf16. O MLX levou cerca de 17\% menos tempo por par que o PyTorch com MPS neste equipamento. A energia por par ficou entre 0,74 e 0,91~mWh, a potência média de CPU entre 0,31 e 0,55~W e a de GPU entre 11,2 e 17,1~W; o motor neural não foi usado. O custo em dólar da energia não foi calculado.
 
 \textbf{Limites da medição.} O hardware é único (um Apple M4) e a medição foi feita num só dia; as potências são estimativas do \texttt{powermetrics}, e não leitura de tomada; o pico de memória do PyTorch e o do MLX vêm de contadores diferentes e se comparam com reserva; o pico de GPU do M8 (33,9~W) é uma amostra isolada de um segundo; e a atenção linear do Qwen3.5 caiu numa implementação de referência do PyTorch no Mac, correta, porém lenta. Uma primeira tentativa de medir o M8 no teste foi interrompida por ação do usuário com a máquina ocupada, após 50 dos 290 pares, e foi descartada e refeita do zero sem que nenhum score do M8 tivesse sido visto antes da repetição.
 
@@ -496,14 +496,14 @@ A análise dos 18 erros mostra que a maioria está no limite da regra de SKU, e 
 
 Por fim, a inferência local mostrou que o adaptador final roda fora da plataforma, num laptop, com resultado que reproduz o da plataforma (F1 de 0,847 contra 0,846), e que a quantização de pesos para 8 bits custou pouco (F1 de 0,841, duas decisões trocadas) e a de 4 bits não foi aceitável pelos critérios pré-registrados (F1 de 0,826, cinco decisões trocadas, limite inferior da diferença de $-$0,0502). A memória de pico caiu de 3,98 para 2,30 e 1,36~GB, mas o tempo e a energia por par não caíram, porque só os pesos foram quantizados. Para quem precisa manter as descrições dentro da própria infraestrutura, isso mostra que a opção existe; não se mediu, porém, o quanto ela compensa frente a uma API, e o custo em dólar da GPU e da energia não foi calculado.
 
-\subsection{Ameaças à validade}
+\subsection{Ameaças à Validade}
 \label{sec:res-ameacas}
 
 \textbf{Rótulos e anotação.} O teste foi rotulado por um único anotador, o autor, que também conhecia a construção do treino. Não houve concordância entre anotadores, e o reteste, feito 39 minutos depois da primeira passada, mede consistência de curto prazo e é um limite superior (Seção~\ref{sec:construcao-dataset}). Dez pares indecidíveis foram excluídos do teste, o que torna a não resposta não ignorável, e nove foram adjudicados pelo autor; os resultados foram calculados com e sem a adjudicação e a leitura não muda. A releitura posterior de 7 dos 18 erros, em que o autor julga o rótulo contestável, é uma observação feita com conhecimento do resultado do modelo; o rótulo do teste foi mantido e nenhuma métrica foi recalculada, de modo que o desempenho reportado não incorpora essa leitura.
 
 \textbf{Partição e vazamento.} A partição por componentes conexos com corte de cosseno em 0,7 não separa todos os pares equivalentes: no pool de validação, 23 dos 81 positivos (28,4\%) têm os dois produtos em componentes diferentes. Essa medida foi calculada só para o pool da validação. Para o teste, um diagnóstico posterior e descritivo, que não alterou nenhuma métrica, comparou cada descrição com as de treino pelo cosseno TF-IDF (vocabulário ajustado só no treino): 8 dos 290 pares (2,8\%) têm ao menos uma descrição com cosseno de 0,9 ou mais, e 85 (29,3\%) com 0,7 ou mais. Nos 8 pares o modelo errou 1 (F1 bruto de 0,857, contra 0,939 nos 282 demais), um grupo pequeno demais para qualquer inferência. No sentido inverso, com o mesmo vocabulário, 4 das 2.251 descrições sintéticas de treino têm cosseno de 0,9 ou mais contra descrições do teste, enquanto o filtro do lote, que gravou os sintéticos, não achou nenhuma. A diferença vem do corpus em que o IDF é ajustado (sintéticos, validação, teste e TAIL no filtro; todo o treino no diagnóstico): com o vocabulário do filtro, reproduzido sem a TAIL, as mesmas quatro descrições ficam entre 0,82 e 0,87; com o do treino, entre 0,90 e 0,95; a tokenização não contribui. Os quatro casos são três pares sintéticos e dois pares do teste, ambos \textit{não-match}, que o modelo acertou; nenhum positivo sintético reproduz o par do teste (o outro lado fica entre 0,34 e 0,70). Isso é uma limitação do conjunto de treino, e não se infere efeito sobre o resultado. Essas checagens são lexicais e não excluem proximidade de outro tipo.
 
-\textbf{Dados sintéticos e referência externa.} Os 1.139 positivos sintéticos do treino (2,8\% dos pares e 5,7\% dos positivos) foram gerados pelo GPT-6 Luna, o mesmo modelo que serve de referência externa na comparação. Isso é fato. A validação e o teste têm rótulo humano, do autor, e nunca passaram por gerador, de modo que essa circularidade não contamina o rótulo de avaliação. A hipótese, não testada, é que ela pode aproximar o comportamento do modelo ajustado do comportamento do Luna e, assim, favorecer a comparação com ele. O efeito não foi isolado, porque a ablação sem os sintéticos não foi executada.
+\textbf{Dados sintéticos e referência externa.} Os 1.139 positivos sintéticos do treino (2,8\% dos pares e 5,7\% dos positivos) foram gerados pelo GPT-6 Luna, o mesmo modelo que serve de referência externa na comparação. A validação e o teste têm rótulo humano, do autor, e nunca passaram por gerador, de modo que essa circularidade não contamina o rótulo de avaliação. A hipótese, não testada, é que ela pode aproximar o comportamento do modelo ajustado do comportamento do Luna e, assim, favorecer a comparação com ele. O efeito não foi isolado, porque a ablação sem os sintéticos não foi executada.
 
 \textbf{Poder e variação.} A validação tem 24 positivos dentro da blocagem, o que torna largos o intervalo do limiar do Cross-Encoder (0,531 a 1,000) e o da PR-AUC. No teste, os 28 pares com score abaixo de 0,70 representam 90\% da população de candidatos, e um único falso positivo do estrato de 0,50 a 0,70 responde por cerca de 74\% da massa ponderada de falsos positivos; por isso a precisão ponderada (0,788) é muito menor que a bruta (0,937) e os intervalos são largos. O treino foi feito uma vez, com semente 42 e sem busca de hiperparâmetros, de modo que a variação entre sementes não foi medida, e o mesmo vale para a ablação sem TAIL, em que a diferença estimada não se separa dessa variação. Os p-valores do McNemar não têm correção para comparações múltiplas, e o trabalho não calculou poder estatístico nem fez teste de equivalência: a ausência de diferença contra o Luna e na ablação é ausência de evidência, e não evidência de ausência.
 
@@ -521,7 +521,7 @@ Por fim, a inferência local mostrou que o adaptador final roda fora da platafor
 
 Este trabalho investigou se um modelo de linguagem pequeno, ajustado por LoRA e formulado como Cross-Encoder, decide melhor que métodos tradicionais e que o mesmo modelo sem ajuste se duas descrições de produtos de supermercado, vindas de lojas distintas e com o ruído de sistemas de ponto de venda, referem-se ao mesmo SKU. O objetivo geral foi cumprido para essa tarefa: o modelo foi construído, treinado e avaliado em um teste anotado manualmente, com estimativas ponderadas pela amostragem e intervalos de confiança. Dos objetivos específicos, foram cumpridos a construção do conjunto de dados, com treino de 41.071 pares e teste de 290 pares; a implementação de baselines lexicais (TF-IDF, BM25, Levenshtein e Jaccard) e do modelo-base sem ajuste; a medição do recall da blocagem isolada (93,8\%, 76 de 81 positivos do pool); o ajuste fino do Qwen3.5-2B com um adaptador LoRA; a avaliação por precisão, revocação e F1 no teste e por PR-AUC na validação e no conjunto externo; a investigação do pipeline progressivo; a análise dos 18 erros por categorias; e a verificação da inferência local, com e sem quantização dos pesos. A ablação foi cumprida só em parte, para os dados da TAIL. O que não foi feito aparece a seguir como limitação.
 
-A hipótese central se sustentou neste teste. O Cross-Encoder obteve F1 ponderado de 0,846 [0,678; 0,957], acima dos baselines lexicais (0,427 a 0,478) e do modelo-base sem ajuste (0,477), com $p<0{,}001$ em todas as comparações. Contra o GPT-6 Luna, usado como referência externa, ficou sem diferença detectável ($\Delta$ 0,002 [$-$0,041; 0,045]), o que não equivale a afirmar equivalência, porque o trabalho não incluiu teste para isso. O resultado é uma evidência a favor da hipótese em uma amostra de 290 pares, com intervalo largo, e não uma estimativa precisa do desempenho em produção.
+A hipótese central se sustentou neste teste. O Cross-Encoder obteve F1 ponderado de 0,846 [0,678; 0,957], acima dos baselines lexicais (0,427 a 0,478) e do modelo-base sem ajuste (0,477), com $p<0{,}001$ nessas cinco comparações. Contra o GPT-6 Luna, usado como referência externa, ficou sem diferença detectável ($\Delta$ 0,002 [$-$0,041; 0,045]), o que não equivale a afirmar equivalência, porque o trabalho não incluiu teste para isso. O resultado é uma evidência a favor da hipótese em uma amostra de 290 pares, com intervalo largo, e não uma estimativa precisa do desempenho em produção.
 
 As contribuições do trabalho são quatro. Uma é um conjunto de teste anotado e um protocolo de anotação documentado: 290 pares rotulados pela regra de SKU, com amostragem estratificada, estimativas pós-estratificadas e relato com e sem os pares adjudicados. Outra é a evidência de que um modelo de 2 bilhões de parâmetros, ajustado com um adaptador, supera os métodos lexicais e o modelo-base e, contra um modelo de grande porte sem ajuste, fica sem diferença detectável, neste teste, o que não equivale a afirmar equivalência. A terceira são os resultados nulos e negativos, que também informam: a ablação sem os dados da TAIL terminou em empate, o conjunto externo da TAIL não mostrou transferência e o pipeline progressivo não gerou economia de chamadas sem perda de acurácia. A quarta é a medição, com critérios fixados antes da execução, de que o adaptador roda localmente num laptop e de que a quantização de pesos para 8 bits é aceitável, e a de 4 bits, não.
 
@@ -540,11 +540,10 @@ Quatro direções de continuidade decorrem diretamente dessas limitações. A pr
 % ============================================================
 \begin{apendicesenv}
 
-\partapendices
 \setcounter{section}{0}
 \renewcommand{\thesection}{\Alph{section}}
 
-\section{Template do prompt}
+\section{Template do Prompt}
 \label{ap:prompt}
 
 O enunciado abaixo é o campo \texttt{prompt} do arquivo \texttt{configs/\allowbreak template\_\allowbreak prompt\_\allowbreak pxp.yaml} (versão 1), copiado sem alteração; \texttt{\{descricao\_a\}} e \texttt{\{descricao\_b\}} são substituídos pelas duas descrições do par. Uma única função monta o enunciado do treino, da validação, do teste e da inferência, sem mensagem de sistema e sem indicação do tipo de par. A resposta esperada é \textit{A} (mesmo SKU) ou \textit{B} (produtos diferentes). O arquivo tem SHA-256 \texttt{0c242385\ldots}, o mesmo gravado no registro de execução do treino. A pergunta e a instrução final estão em inglês porque o formato de decisão da plataforma é esse; o conteúdo do par fica como veio da base.
@@ -561,7 +560,7 @@ Answer with the letter of one option only.
 \end{verbatim}
 \end{scriptsize}
 
-\section{Hiperparâmetros do treino}
+\section{Hiperparâmetros do Treino}
 \label{ap:hiperparametros}
 
 A Tabela~\ref{tab:hiperparametros-pxp} reúne a configuração do treino e da inferência do adaptador final, lida de \texttt{configs/\allowbreak finetuning\_\allowbreak pxp.yaml} e do registro de execução do treino (\texttt{resultados/\allowbreak treino/\allowbreak }). O treino terminou em 2.568 passos; o ponto de verificação de menor perda de validação foi o do passo 1.400, com a biblioteca da plataforma registrada como v0.5.9+\allowbreak unknown.
@@ -608,7 +607,7 @@ Fração mínima de amostras válidas & 0,9 por par \\
 \fonte{Elaborado pelo autor a partir de \texttt{configs/\allowbreak finetuning\_\allowbreak pxp.yaml} e dos registros de execução em \texttt{resultados/\allowbreak treino/\allowbreak }}
 \end{table}
 
-\section{Os 18 erros do adaptador final}
+\section{Os 18 Erros do Adaptador Final}
 \label{ap:erros}
 
 A Tabela~\ref{tab:exemplos-erros-pxp} lista os 18 pares que o Cross-Encoder errou no teste, com o tipo de erro (FP, falso positivo; FN, falso negativo), o score e a categoria da taxonomia da Tabela~\ref{tab:taxonomia-erros-pxp}, definida na Seção~\ref{sec:res-erros}. O score é o definido na Seção~\ref{sec:formulacao-modelo}. A observação é do autor, transcrita como foi registrada, e o traço indica par sem observação. Os pares na categoria T9 são aqueles em que o autor julgou, ao relê-los, que o modelo acertou e que o rótulo é contestável; o rótulo do teste foi mantido.
