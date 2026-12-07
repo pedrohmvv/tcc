@@ -185,6 +185,41 @@ def test_marcadores_no_texto_e_em_comentario(tmp_path):
     assert "dica-comentada" in codigos
 
 
+def _marcadores_no_texto(tmp_path, tex):
+    return [c for c in _codigos(tmp_path, tex) if c == "marcador-no-texto"]
+
+
+@pytest.mark.parametrize(
+    "trecho",
+    [
+        "[a confirmar: forma de citação da TAIL]",
+        "[a levantar com o orientador, antes da defesa: patente]",
+        "[A CONFIRMAR: fonte e data dos preços]",
+        "[a definir: n do teste]",
+    ],
+)
+def test_marcadores_a_confirmar_e_a_levantar_sao_erro_no_texto(tmp_path, trecho):
+    assert _marcadores_no_texto(tmp_path, f"Texto {trecho}.\n")
+
+
+@pytest.mark.parametrize(
+    "trecho",
+    [
+        "O intervalo $[a, b]$ é fechado.",
+        "A lista [a] e o item [b].",
+        "Já a confirmar-se o resultado, nada muda.",
+        "Foi confirmado [em 2026-12-07] pelo autor.",
+    ],
+)
+def test_marcadores_nao_pegam_texto_comum(tmp_path, trecho):
+    assert not _marcadores_no_texto(tmp_path, f"{trecho}\n")
+
+
+def test_marcador_a_confirmar_em_comentario_vira_aviso(tmp_path):
+    codigos = _codigos(tmp_path, "% [a confirmar: x]\n")
+    assert "marcador-em-comentario" in codigos
+
+
 def test_resumo_tamanho_palavras_chave_e_citacao(tmp_path):
     tex = (
         "\\begin{resumo}\nCurto \\cite{silva2020}.\n\\textbf{Palavras-chave:} A. B.\n"

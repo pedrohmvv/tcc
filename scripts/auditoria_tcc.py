@@ -470,7 +470,8 @@ def _auditar_float(
 # ---------------------------------------------------------------------------
 
 _RE_MARCADOR = re.compile(
-    r"\[(?:VERIFICAR|DECIS[ÃA]O PENDENTE|HIP[ÓO]TESE|PENDENTE|a definir)[^\]]*\]"
+    r"\[(?:VERIFICAR|DECIS[ÃA]O PENDENTE|HIP[ÓO]TESE|PENDENTE"
+    r"|a (?:definir|confirmar|levantar))[^\]]*\]"
     r"|(?-i:\bTODO\b|\bFIXME\b)|\\todo\b",
     re.IGNORECASE,
 )
