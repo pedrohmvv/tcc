@@ -103,6 +103,10 @@ REGISTRO_LUNA = Path("configs/congelamento_baseline_externo_pxp_gpt_6_luna.json"
 CONFIG_LUNA = Path("configs/baseline_llm_luna.yaml")
 SCRIPT_06 = Path("scripts/06_avaliacao_exportacao.py")
 TESTE = Path("dados/processados/teste_pxp.parquet")
+# Classificação manual dos erros do LoRA (apêndice C): insumos privados do autor, ignorados pelo git
+# (`dados/processados/*`). Só o `.tex` gerado é versionado.
+ANOTACOES_ERROS = Path("dados/processados/anotacoes_erros_lora_pxp.csv")
+TAXONOMIA_ERROS = Path("dados/processados/taxonomia_erros_lora_pxp.csv")
 METRICAS = Path("resultados/metricas")
 PREDICOES = Path("resultados/predicoes")
 TREINO = Path("resultados/treino")
@@ -200,15 +204,13 @@ CSVS = (
 )
 RELATORIO = "exportacao_06"
 # Arquivos de `tabelas/` e `figuras/` que NÃO são do 06 (EDA do 02, recall do 03, qualitativos e
-# resíduos do template). Nenhum nome da allowlist pode colidir com eles (teste).
+# qualitativos). Nenhum nome da allowlist pode colidir com eles (teste).
 NOMES_PROTEGIDOS = frozenset(
     {
         "tab_heterogeneidade_exemplos", "tab_comprimento_descricoes", "tab_ngramas",
         "tab_vocabulario", "tab_formas_unidade", "tab_exemplos_ruido", "fig_comprimento_descricoes",
         "fig_jaccard_lojas", "tab_recall_blocagem", "tab_recall_blocagem_pxp",
         "tab_criterios_selecao_slm", "tab_cronograma_execucao", "fig_pipeline",
-        "tab_comparacao_modelos", "tab_matriz_confusao", "tab_coeficientes_modelo",
-        "tab_dicionario_dados", "tab_estatisticas_descritivas",
     }
 )  # fmt: skip
 
@@ -727,6 +729,11 @@ COLUNAS_PIPELINE = [
 ]  # fmt: skip
 COLUNAS_ERROS = ["metodo", "categoria", "tipo", "n"]
 COLUNAS_EXEMPLOS = ["metodo", "categoria", "tipo", "id_par", "descricao_a", "descricao_b"]
+COLUNAS_ANOTACAO_ERROS = (
+    "n", "id_par", "tipo", "descricao_a", "descricao_b", "score", "categoria_autor",
+    "observacao_autor",
+)  # fmt: skip
+COLUNAS_TAXONOMIA_ERROS = ("codigo", "nome")
 COLUNAS_ABLACAO = [
     "versao", "variante", "n_pares", "f1", "f1_ic_baixo", "f1_ic_alto", "delta_f1_vs_completo",
     "delta_f1_ic_baixo", "delta_f1_ic_alto", "b", "c", "pvalor",
@@ -1205,8 +1212,7 @@ def tab_composicao(teste: Teste, prov: str) -> str:
         linhas=linhas,
         fonte=(
             "Elaborado pelo autor. $N_h$ = sorteados / probabilidade de inclusão (pares únicos "
-            "da blocagem congelada no estrato); adjudicados = rótulo \\texttt{autor\\_adjudicacao} "
-            "(ADR-0018)"
+            "da blocagem congelada no estrato); adjudicados = rótulo \\texttt{autor\\_adjudicacao}"
         ),
         proveniencia=prov,
         tamanho="\\small\\setlength{\\tabcolsep}{4pt}",
@@ -1246,7 +1252,7 @@ def tab_kappa(kappa: pd.DataFrame, prov: str) -> str:
             "Elaborado pelo autor. Índice 3: três classes (\\textit{match}, \\textit{nao\\_match}, "
             "\\textit{incerto}); índice 2: binário, sem os \\textit{incerto}; horas entre as duas "
             "passagens. Reteste feito em intervalo muito inferior aos sete dias planejados "
-            "(desvio declarado, ADR-0016): mede sobretudo a consistência de curto prazo, um "
+            "(desvio declarado): mede sobretudo a consistência de curto prazo, um "
             "limite superior"
         ),
         proveniencia=prov,
@@ -1370,7 +1376,7 @@ def tab_sensibilidade(ponderado: pd.DataFrame, cfg: Mapping[str, Any], prov: str
         cabecalho=["Método", "$n$", "F1 [IC]"],
         linhas=linhas,
         fonte=(
-            "Elaborado pelo autor. Sensibilidades pré-registradas (ADR-0018 e spec 004): sem "
+            "Elaborado pelo autor. Sensibilidades pré-registradas: sem "
             "os pares adjudicados pelo autor e só com estratos de score $\\geq$ 0,5; "
             f"{texto_ic(cfg)}"
         ),
@@ -1543,6 +1549,14 @@ _HIPERPARAMETROS_EXIBIDOS = (
 )
 
 
+def _fmt_hiperparametro(valor: object) -> str:
+    """Valor de hiperparâmetro como texto LaTeX; float com vírgula decimal e sem zeros à direita
+    (`0.0002` vira `0,0002`; nada é arredondado além de 10 algarismos significativos)."""
+    if isinstance(valor, float):
+        return f"{valor:.10g}".replace(".", ",")
+    return escapar_latex(str(valor))
+
+
 def tab_execucao(run: Mapping[str, Any], prov: str) -> str:
     menor = run.get("menor_loss_de_validacao")
     # `task_id` (Samsara; `exportar-run` lê o trainer_state.json desde 2026-12-01) ou, no formato
@@ -1570,7 +1584,7 @@ def tab_execucao(run: Mapping[str, Any], prov: str) -> str:
         if any(p in chave.lower() for p in _HIPERPARAMETROS_EXIBIDOS) and isinstance(
             hiper[chave], str | int | float
         ):
-            linhas.append(linha(escapar_latex(chave), escapar_latex(str(hiper[chave]))))
+            linhas.append(linha(escapar_latex(chave), _fmt_hiperparametro(hiper[chave])))
     return montar_tabela(
         legenda="Execução do treino do adaptador produto $\\times$ produto na plataforma",
         rotulo="tab:execucao-treino-pxp",
@@ -1578,7 +1592,7 @@ def tab_execucao(run: Mapping[str, Any], prov: str) -> str:
         cabecalho=["Item", "Valor"],
         linhas=linhas,
         fonte="Elaborado pelo autor a partir do registro de execução e do trainer\\_state.json "
-        "do run (ADR-0020)",
+        "do run",
         proveniencia=prov,
     )
 
@@ -1649,60 +1663,181 @@ def tab_pipeline(pipe: pd.DataFrame, cfg: Mapping[str, Any], prov: str) -> str |
     return juntar_tabelas(tabelas)
 
 
-def tab_taxonomia(erros: pd.DataFrame, prov: str) -> str:
+def ler_classificacao_manual_erros(raiz: Path) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Lê a classificação manual do autor para os erros do LoRA (apêndice C) e a taxonomia
+    aprovada. Os dois CSVs são insumos privados (ignorados pelo git): sem eles o 06 para, em vez de
+    voltar à heurística. Tudo é lido como texto; só `n` e `score` viram número."""
+    faltam = [str(c) for c in (ANOTACOES_ERROS, TAXONOMIA_ERROS) if not (raiz / c).is_file()]
+    if faltam:
+        raise FileNotFoundError(
+            f"classificação manual dos erros ausente: {', '.join(faltam)}. São insumos privados "
+            "do autor (fora do git); sem eles as tabelas do apêndice C não são geradas."
+        )
+    leitura = {"sep": ";", "dtype": str, "keep_default_na": False, "encoding": "utf-8"}
+    anotacoes = pd.read_csv(raiz / ANOTACOES_ERROS, **leitura)  # type: ignore[call-overload]
+    taxonomia = pd.read_csv(raiz / TAXONOMIA_ERROS, **leitura)  # type: ignore[call-overload]
+    for nome, tabela, colunas in (
+        (ANOTACOES_ERROS, anotacoes, COLUNAS_ANOTACAO_ERROS),
+        (TAXONOMIA_ERROS, taxonomia, COLUNAS_TAXONOMIA_ERROS),
+    ):
+        ausentes = [c for c in colunas if c not in tabela.columns]
+        if ausentes:
+            raise ValueError(f"{nome} sem as colunas {ausentes}.")
+    anotacoes["n"] = anotacoes["n"].astype(int)
+    # par sem predição não tem score: célula vazia vira NaN e a tabela mostra `--`
+    anotacoes["score"] = pd.to_numeric(anotacoes["score"].replace("", np.nan))
+    return anotacoes.sort_values("n").reset_index(drop=True), taxonomia
+
+
+def _score_diverge(do_csv: float, da_predicao: float) -> bool:
+    """O CSV guarda o score com 4 casas; vazio (NaN) só vale se a predição também não tem score."""
+    if np.isnan(do_csv) or np.isnan(da_predicao):
+        return bool(np.isnan(do_csv) != np.isnan(da_predicao))
+    return abs(do_csv - da_predicao) > 6e-5
+
+
+def validar_classificacao_manual(
+    anotacoes: pd.DataFrame, taxonomia: pd.DataFrame, teste: Teste, predicao: pd.DataFrame
+) -> None:
+    """A classificação do autor precisa cobrir exatamente os erros (FP e FN) do LoRA no teste:
+    mesmo conjunto de `id_par`, mesmo tipo e o mesmo score, e toda categoria na taxonomia."""
+    codigos = taxonomia["codigo"].tolist()
+    if len(set(codigos)) != len(codigos):
+        raise ValueError(f"códigos repetidos na taxonomia: {codigos}.")
+    invalidas = sorted(set(anotacoes["categoria_autor"]) - set(codigos))
+    if invalidas:
+        raise ValueError(f"categorias fora da taxonomia (ou vazias): {invalidas}.")
+    if anotacoes["id_par"].duplicated().any():
+        raise ValueError("id_par repetido na classificação manual dos erros.")
+    ids = teste.ids
+    y = (teste.tabela["rotulo"] == "match").to_numpy()
+    previsto = _previsto({"m": predicao}, "m", ids)
+    esperado = {
+        ids[i]: "FP" if previsto[i] else "FN" for i in range(len(ids)) if previsto[i] != y[i]
+    }
+    dado = dict(zip(anotacoes["id_par"], anotacoes["tipo"], strict=True))
+    if set(dado) != set(esperado):
+        raise ValueError(
+            "a classificação manual não cobre os erros do LoRA no teste: "
+            f"faltam {sorted(set(esperado) - set(dado))}, "
+            f"a mais {sorted(set(dado) - set(esperado))}."
+        )
+    trocados = sorted(i for i in dado if dado[i] != esperado[i])
+    if trocados:
+        raise ValueError(f"tipo (FP/FN) diferente do que o teste dá para: {trocados}.")
+    divergentes = [
+        i
+        for i, sc in zip(anotacoes["id_par"], anotacoes["score"], strict=True)
+        if _score_diverge(float(sc), float(predicao.loc[i, "score"]))
+    ]
+    if divergentes:
+        raise ValueError(f"score da classificação manual difere das predições para: {divergentes}.")
+
+
+def montar_longtabela(
+    *,
+    legenda: str,
+    rotulo: str,
+    alinhamento: str,
+    cabecalho: Sequence[str],
+    linhas: Sequence[tuple[str, ...]],
+    fonte: str,
+    proveniencia: str,
+    tamanho: str = "\\footnotesize",
+) -> str:
+    """Uma `longtable` booktabs (quebra de página), com cabeçalho repetido. Legenda e fonte já
+    vêm em LaTeX; células já formatadas e escapadas. O tamanho fica num grupo."""
+    n = len(cabecalho)
+    cab = " & ".join(cabecalho) + " \\\\\n"
+    return "".join(
+        [
+            cabecalho_gerado(proveniencia),
+            f"\\begingroup\n{tamanho}\n\\begin{{longtable}}{{{alinhamento}}}\n",
+            f"\\caption{{{legenda}}}\n\\label{{{rotulo}}} \\\\\n",
+            f"\\toprule\n{cab}\\midrule\n\\endfirsthead\n",
+            f"\\toprule\n{cab}\\midrule\n\\endhead\n",
+            "\\bottomrule\n\\endfoot\n\\bottomrule\n\\endlastfoot\n",
+            "\n".join(_corpo(linhas, n)) + "\n",
+            "\\end{longtable}\n\\endgroup\n",
+            f"\\fonte{{{fonte}}}\n",
+        ]
+    )
+
+
+def tab_taxonomia(anotacoes: pd.DataFrame, taxonomia: pd.DataFrame, prov: str) -> str:
+    """Resumo por categoria da classificação manual do autor (T1 a T9, em ordem de código;
+    categoria sem nenhum par aparece com zero) e total."""
     linhas: list[tuple[str, ...]] = []
-    for metodo in ordenar_metodos(erros["metodo"].unique().tolist()):
-        linhas.append(sublinha(nome_metodo(metodo)))
-        do_metodo = erros[erros["metodo"] == metodo]
-        for categoria in CATEGORIAS_ERRO:
-            valores = {
-                tipo: int(
-                    do_metodo[(do_metodo["categoria"] == categoria) & (do_metodo["tipo"] == tipo)][
-                        "n"
-                    ].sum()
-                )
-                for tipo in ("FP", "FN")
-            }
-            linhas.append(
-                linha(
-                    NOMES_CATEGORIA_ERRO[categoria], fmt_int(valores["FP"]), fmt_int(valores["FN"])
-                )
-            )
+    for r in taxonomia.itertuples(index=False):
+        do_codigo = anotacoes[anotacoes["categoria_autor"] == r.codigo]
+        fp, fn = int((do_codigo["tipo"] == "FP").sum()), int((do_codigo["tipo"] == "FN").sum())
+        linhas.append(
+            linha(
+                escapar_latex(str(r.codigo)),
+                escapar_latex(str(r.nome)),
+                fmt_int(fp),
+                fmt_int(fn),
+                fmt_int(fp + fn),
+            )  # fmt: skip
+        )
+    total_fp, total_fn = (
+        int((anotacoes["tipo"] == "FP").sum()),
+        int((anotacoes["tipo"] == "FN").sum()),
+    )
+    linhas.append(("meio",))
+    linhas.append(
+        linha("", "Total", fmt_int(total_fp), fmt_int(total_fn), fmt_int(total_fp + total_fn))
+    )
     return montar_tabela(
-        legenda="Taxonomia dos erros no teste produto $\\times$ produto (heurística automática)",
+        legenda="Taxonomia manual dos erros do Cross-Encoder (LoRA) no teste produto "
+        "$\\times$ produto",
         rotulo="tab:taxonomia-erros-pxp",
-        alinhamento="lrr",
-        cabecalho=["Categoria", "Falsos positivos", "Falsos negativos"],
+        alinhamento="llrrr",
+        cabecalho=["Código", "Categoria", "Falsos positivos", "Falsos negativos", "Total"],
         linhas=linhas,
         fonte=(
-            "Elaborado pelo autor. Classificação automática por heurística (tamanho divergente, "
-            "abreviação); marca e categoria caem em ``outro'' e exigem revisão manual"
+            "Elaborado pelo autor. Classificação manual, feita pelo autor, dos "
+            f"{fmt_int(total_fp + total_fn)} pares que o Cross-Encoder errou no teste "
+            f"({fmt_int(total_fp)} falsos positivos e {fmt_int(total_fn)} falsos negativos)"
         ),
         proveniencia=prov,
     )
 
 
-def tab_exemplos(exemplos: pd.DataFrame, prov: str) -> str:
+def tab_exemplos(anotacoes: pd.DataFrame, prov: str) -> str:
+    """Os pares errados pelo LoRA, um por linha, com a categoria e a observação do autor. As
+    descrições vêm dos dados e a observação é texto do autor; ambas só são escapadas."""
     linhas: list[tuple[str, ...]] = []
-    for r in exemplos.itertuples(index=False):
+    for r in anotacoes.itertuples(index=False):
+        observacao = str(r.observacao_autor).strip()
         linhas.append(
             linha(
-                nome_metodo(str(r.metodo)),
-                escapar_latex(NOMES_CATEGORIA_ERRO[str(r.categoria)]),
+                fmt_int(r.n),
                 str(r.tipo),
                 escapar_latex(str(r.descricao_a)),
                 escapar_latex(str(r.descricao_b)),
+                fmt_num(r.score, 4),
+                escapar_latex(str(r.categoria_autor)),
+                escapar_latex(observacao) if observacao else TRACO,
             )  # fmt: skip
         )
-    return montar_tabela(
-        legenda="Exemplos reais de erro por categoria no teste produto $\\times$ produto",
+    return montar_longtabela(
+        legenda="Pares errados pelo Cross-Encoder (LoRA) no teste produto $\\times$ produto, "
+        "com a categoria e a observação do autor",
         rotulo="tab:exemplos-erros-pxp",
-        alinhamento="lp{2.6cm}lp{3.4cm}p{3.4cm}",
-        cabecalho=["Método", "Categoria", "Tipo", "Descrição A", "Descrição B"],
+        alinhamento=(
+            "rl>{\\raggedright\\arraybackslash}p{2.8cm}>{\\raggedright\\arraybackslash}p{2.8cm}"
+            "rl>{\\raggedright\\arraybackslash}p{5.4cm}"
+        ),
+        cabecalho=["N.º", "Tipo", "Descrição A", "Descrição B", "Score", "Cat.", "Observação"],
         linhas=linhas,
-        fonte="Elaborado pelo autor a partir do teste anotado (primeiro par, por identificador)",
+        fonte=(
+            "Elaborado pelo autor a partir do teste anotado. Score: probabilidade atribuída pelo "
+            "Cross-Encoder à resposta ``mesmo produto''. "
+            "Categorias na Tabela~\\ref{tab:taxonomia-erros-pxp}"
+        ),
         proveniencia=prov,
-        tamanho="\\footnotesize",
+        tamanho="\\scriptsize\\setlength{\\tabcolsep}{3pt}",
     )
 
 
@@ -2021,6 +2156,7 @@ def gravar_saidas(raiz: Path, saidas: Saidas, relatorio: Mapping[str, Any]) -> l
 # ── Orquestração ─────────────────────────────────────────────────────────────────────────────────
 
 FONTE_FIGURA = "Elaborado pelo autor a partir do teste produto $\\times$ produto anotado"
+FONTE_CURVAS = "Elaborado pelo autor a partir do trainer\\_state.json do treino na plataforma"
 
 
 def _carregar_ablacao(
@@ -2134,13 +2270,23 @@ def montar_saidas(raiz: Path) -> tuple[Saidas, dict[str, Any]]:
         )
     else:
         ausentes["tab_mcnemar_luna_zero_shot_pxp"] = "sem predições do Luna ou do Qwen zero-shot"
-    saidas.tabelas["tab_taxonomia_erros_pxp"] = tab_taxonomia(erros["erros"], prov_teste)
-    saidas.tabelas["tab_exemplos_erros_pxp"] = tab_exemplos(erros["exemplos"], prov_teste)
+    if slm is None:
+        for nome in ("tab_taxonomia_erros_pxp", "tab_exemplos_erros_pxp"):
+            ausentes[nome] = (
+                "sem predições do cross_encoder_lora (a classificação é dos erros dele)"
+            )
+    else:
+        anotacoes_erros, taxonomia_erros = ler_classificacao_manual_erros(raiz)
+        validar_classificacao_manual(anotacoes_erros, taxonomia_erros, teste, predicoes[slm])
+        saidas.tabelas["tab_taxonomia_erros_pxp"] = tab_taxonomia(
+            anotacoes_erros, taxonomia_erros, prov_teste
+        )
+        saidas.tabelas["tab_exemplos_erros_pxp"] = tab_exemplos(anotacoes_erros, prov_teste)
 
     # ── figuras do teste
-    def figura(nome: str, png: bytes, legenda: str, rotulo: str) -> None:
+    def figura(nome: str, png: bytes, legenda: str, rotulo: str, fonte: str = FONTE_FIGURA) -> None:
         wrapper = montar_figura_tex(
-            nome_png=f"{nome}.png", legenda=legenda, rotulo=rotulo, fonte=FONTE_FIGURA,
+            nome_png=f"{nome}.png", legenda=legenda, rotulo=rotulo, fonte=fonte,
             proveniencia=prov_teste,
         )  # fmt: skip
         saidas.figuras[nome] = (png, wrapper)
@@ -2227,7 +2373,7 @@ def montar_saidas(raiz: Path) -> tuple[Saidas, dict[str, Any]]:
         figura(
             "fig_curvas_treino_pxp", figura_curvas(curvas, resumo_run),
             "Curvas de perda do treino do adaptador produto $\\times$ produto",
-            "fig:curvas-treino-pxp",
+            "fig:curvas-treino-pxp", FONTE_CURVAS,
         )  # fmt: skip
 
     # ── ablação (fase 3)

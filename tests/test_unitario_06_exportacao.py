@@ -113,27 +113,66 @@ def test_juntar_tabelas_mantem_um_unico_cabecalho_de_geracao():
         s06.juntar_tabelas([])
 
 
-def test_escape_latex_de_texto_vindo_do_dado_em_exemplos():
-    exemplos = pd.DataFrame(
-        [
-            {
-                "metodo": "tfidf",
-                "categoria": "outro",
-                "tipo": "FP",
-                "id_par": "p1",
-                "descricao_a": "LEITE_UHT 100% & CIA #1 $2 {x} ~ ^",
-                "descricao_b": "a\\b",
-            }  # fmt: skip
-        ]
-    )
-    tex = s06.tab_exemplos(exemplos, "Insumos: x")
+def _anotacoes(**sobrepor):
+    base = {
+        "n": 1, "id_par": "p1", "tipo": "FP",
+        "descricao_a": "LEITE_UHT 100% & CIA #1 $2 {x} ~ ^", "descricao_b": "a\\b",
+        "score": 0.9844, "categoria_autor": "T1", "observacao_autor": "",
+    }  # fmt: skip
+    return pd.DataFrame([{**base, **sobrepor}])
+
+
+def test_escape_latex_de_texto_vindo_do_dado_e_da_observacao_em_exemplos():
+    tex = s06.tab_exemplos(_anotacoes(observacao_autor="50% & #1 {y}"), "Insumos: x")
     assert (
         "LEITE\\_UHT 100\\% \\& CIA \\#1 \\$2 \\{x\\} \\textasciitilde{} \\textasciicircum{}" in tex
     )
-    assert "a\\textbackslash{}b" in tex
-    # nenhum caractere especial cru sobrou nas células de dado
-    corpo = [linha for linha in tex.splitlines() if linha.startswith("TF-IDF")][0]
+    assert "a\\textbackslash{}b" in tex and "50\\% \\& \\#1 \\{y\\}" in tex
+    corpo = [linha for linha in tex.splitlines() if linha.startswith("1 & FP")][0]
     assert "_" not in corpo.replace("\\_", "") and "%" not in corpo.replace("\\%", "")
+    assert "0,9844" in corpo and "T1" in corpo  # vírgula decimal, categoria só pelo código
+
+
+def test_exemplos_sem_observacao_mostra_traco_e_e_longtable_com_fonte():
+    tex = s06.tab_exemplos(_anotacoes(), "Insumos: x")
+    assert " & -- \\\\" in tex
+    assert "\\begin{longtable}" in tex and "\\endfirsthead" in tex and "\\endhead" in tex
+    assert tex.index("\\caption") < tex.index("\\toprule") < tex.index("\\fonte{")
+    assert tex.startswith("% Gerado automaticamente por scripts/06_avaliacao_exportacao.py")
+
+
+def test_taxonomia_manual_conta_por_codigo_mostra_zero_e_totaliza():
+    anot = pd.concat(
+        [
+            _anotacoes(id_par="a", tipo="FP", categoria_autor="T1"),
+            _anotacoes(id_par="b", tipo="FP", categoria_autor="T1"),
+            _anotacoes(id_par="c", tipo="FN", categoria_autor="T3"),
+        ],
+        ignore_index=True,
+    )
+    taxonomia = pd.DataFrame(
+        {"codigo": ["T1", "T2", "T3"], "nome": ["Variante", "Marca ou linha", "Atributo ausente"]}
+    )
+    tex = s06.tab_taxonomia(anot, taxonomia, "Insumos: x")
+    assert "T1 & Variante & 2 & 0 & 2 \\\\" in tex
+    assert "T2 & Marca ou linha & 0 & 0 & 0 \\\\" in tex
+    assert "T3 & Atributo ausente & 0 & 1 & 1 \\\\" in tex
+    assert "Total & 2 & 1 & 3 \\\\" in tex
+    assert "3 pares" in tex and "2 falsos positivos e 1 falsos negativos" in tex
+
+
+def test_hiperparametro_float_sai_com_virgula_sem_arredondar_alem_do_necessario():
+    assert s06._fmt_hiperparametro(0.0002) == "0,0002"
+    assert s06._fmt_hiperparametro(0.05) == "0,05"
+    assert s06._fmt_hiperparametro(16) == "16" and s06._fmt_hiperparametro("none") == "none"
+    run = {"hiperparametros": {"learning_rate": 0.0002, "lora_lora_dropout": 0.05, "lora_r": 16}}
+    tex = s06.tab_execucao(run, "Insumos: x")
+    assert "learning\\_rate & 0,0002" in tex and "lora\\_lora\\_dropout & 0,05" in tex
+    assert "." not in "".join(  # nenhum ponto decimal nas células de valor
+        linha.split("&", 1)[1]
+        for linha in tex.splitlines()
+        if linha.startswith(("learning", "lora"))
+    )
 
 
 # ── config do 06 ────────────────────────────────────────────────────────────────────────────────
@@ -486,3 +525,11 @@ def test_figuras_sao_png_e_deterministicas():
     )
     primeira = s06.figura_f1_ic(ponderado)
     assert primeira[:4] == b"\x89PNG" and s06.figura_f1_ic(ponderado) == primeira
+
+
+def test_score_da_classificacao_manual_compara_com_4_casas_e_trata_ausente():
+    nan = float("nan")
+    assert not s06._score_diverge(0.9844, 0.984375)  # arredondamento do CSV
+    assert s06._score_diverge(0.9844, 0.9500)
+    assert not s06._score_diverge(nan, nan)  # par sem predição: sem score dos dois lados
+    assert s06._score_diverge(nan, 0.5) and s06._score_diverge(0.5, nan)

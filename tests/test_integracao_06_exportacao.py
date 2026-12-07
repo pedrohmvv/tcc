@@ -228,6 +228,39 @@ def montar_arvore(
     return {"ids": ids, "teste": teste}
 
 
+def gravar_classificacao_manual(
+    raiz: Path, *, observacao: str = "obs & 5% de teste"
+) -> pd.DataFrame:
+    """Fixture da classificação manual do autor (apêndice C): um CSV por erro do LoRA no teste
+    (FP com T1, FN com T3) e uma taxonomia com T2 sem nenhum par. Só dados sintéticos."""
+    teste = pd.read_parquet(raiz / "dados/processados/teste_pxp.parquet").set_index("id_par")
+    caminho = h.caminho_predicoes(
+        raiz / "resultados/predicoes", "produto_produto", "teste", "cross_encoder_lora"
+    )
+    pred = pd.read_parquet(caminho).set_index("id_par")
+    linhas = []
+    for id_par in sorted(teste.index):
+        previsto, real = bool(pred.loc[id_par, "predicao"]), teste.loc[id_par, "rotulo"] == "match"
+        if previsto == real:
+            continue
+        linhas.append(
+            {
+                "n": len(linhas) + 1, "id_par": id_par, "tipo": "FP" if previsto else "FN",
+                "descricao_a": teste.loc[id_par, "descricao_a"],
+                "descricao_b": teste.loc[id_par, "descricao_b"],
+                "score": round(float(pred.loc[id_par, "score"]), 4),
+                "categoria_autor": "T1" if previsto else "T3",
+                "observacao_autor": observacao if len(linhas) % 2 == 0 else "",
+            }
+        )  # fmt: skip
+    anotacoes = pd.DataFrame(linhas)
+    anotacoes.to_csv(raiz / "dados/processados/anotacoes_erros_lora_pxp.csv", sep=";", index=False)
+    pd.DataFrame(
+        {"codigo": ["T1", "T2", "T3"], "nome": ["Variante", "Marca_ou_linha", "Atributo ausente"]}
+    ).to_csv(raiz / "dados/processados/taxonomia_erros_lora_pxp.csv", sep=";", index=False)
+    return anotacoes
+
+
 def adicionar_metodo(raiz, metodo, limiar, ids, *, com_predicoes=True, variante=None):
     rng = np.random.default_rng(7)
     hash_modelo = "h" + "0" * 15 + (variante or "")
@@ -253,6 +286,8 @@ def adicionar_metodo(raiz, metodo, limiar, ids, *, com_predicoes=True, variante=
             _predicao(ids, metodo, score, limiar, hash_modelo, tem), ids,
             h.caminho_predicoes(pasta, "produto_produto", "teste", metodo),
         )  # fmt: skip
+    if com_predicoes and metodo == "cross_encoder_lora" and variante is None:
+        gravar_classificacao_manual(raiz)
 
 
 def _snapshot(raiz: Path) -> dict[str, bytes]:
@@ -284,7 +319,7 @@ def test_ponta_a_ponta_so_baselines_gera_fase_1_e_declara_o_que_falta(tmp_path):
         "tab_teste_por_estrato_pxp", "tab_sensibilidade_teste_pxp", "tab_mcnemar_pxp",
         "tab_mcnemar_por_estrato_pxp", "tab_limiares_validacao_pxp",
         "tab_validacao_por_estrato_pxp",
-        "tab_pipeline_progressivo_pxp", "tab_taxonomia_erros_pxp", "tab_exemplos_erros_pxp",
+        "tab_pipeline_progressivo_pxp",
     ):  # fmt: skip
         assert nome in tabelas, nome
     figuras = {p.name for p in (tmp_path / "latex/tcc_artigo/figuras").iterdir()}
@@ -292,7 +327,10 @@ def test_ponta_a_ponta_so_baselines_gera_fase_1_e_declara_o_que_falta(tmp_path):
     relatorio = json.loads((tmp_path / "resultados/relatorios/exportacao_06.json").read_text())
     assert relatorio["metodos_avaliados"] == ["tfidf", "bm25"]
     assert relatorio["referencia_mcnemar"] in LEXICAIS
-    for ausente in ("tab_tail_metricas", "tab_execucao_treino_pxp", "tab_ablacao_pxp"):
+    for ausente in (
+        "tab_tail_metricas", "tab_execucao_treino_pxp", "tab_ablacao_pxp",
+        "tab_taxonomia_erros_pxp", "tab_exemplos_erros_pxp",
+    ):  # fmt: skip
         assert ausente in relatorio["secoes_ausentes"]
     assert "ausente" in relatorio["fatia_produto_dicionario"]
     # nada vazio no PDF: sem tabela de p×d nem de ablação, nada gravado para elas
@@ -605,3 +643,70 @@ def test_predicao_de_variante_de_ablacao_tambem_exige_o_registro_da_exportacao(t
     (tmp_path / "configs/congelamento_exportacao.json").unlink()
     with pytest.raises(h.CongelamentoViolado, match="congelamento_exportacao"):
         s06.executar(tmp_path)
+
+
+# ── apêndice C: classificação manual dos erros do LoRA ─────────────────────────────────────────
+
+
+def test_apendice_c_vem_da_classificacao_manual_e_nao_da_heuristica(tmp_path):
+    montar_arvore(tmp_path, com_modelo=True)
+    anotacoes = pd.read_csv(
+        tmp_path / "dados/processados/anotacoes_erros_lora_pxp.csv", sep=";", dtype=str
+    )
+    assert len(anotacoes) > 0
+    s06.executar(tmp_path)
+    pasta = tmp_path / "latex/tcc_artigo/tabelas"
+    resumo = (pasta / "tab_taxonomia_erros_pxp.tex").read_text()
+    n_fp, n_fn = (anotacoes["tipo"] == "FP").sum(), (anotacoes["tipo"] == "FN").sum()
+    assert resumo.splitlines()[0].startswith("% Gerado automaticamente por scripts/06")
+    assert "heurística" not in resumo and "outro (marca" not in resumo
+    assert f"T1 & Variante & {n_fp} & 0 & {n_fp} \\\\" in resumo
+    assert "T2 & Marca\\_ou\\_linha & 0 & 0 & 0 \\\\" in resumo  # categoria vazia aparece
+    assert f"Total & {n_fp} & {n_fn} & {n_fp + n_fn} \\\\" in resumo
+    pares = (pasta / "tab_exemplos_erros_pxp.tex").read_text()
+    assert "\\begin{longtable}" in pares and "\\label{tab:exemplos-erros-pxp}" in pares
+    assert "\\fonte{" in pares and "obs \\& 5\\% de teste" in pares
+    assert pares.count("\\\\\n") >= len(anotacoes) + 3  # uma linha por erro, mais cabeçalhos
+    for id_par in anotacoes["descricao_a"]:
+        assert id_par.replace("_", "\\_") in pares
+
+
+def test_apendice_c_sem_os_csvs_privados_para_com_erro_claro(tmp_path):
+    montar_arvore(tmp_path, com_modelo=True)
+    (tmp_path / "dados/processados/anotacoes_erros_lora_pxp.csv").unlink()
+    with pytest.raises(FileNotFoundError, match="insumos privados"):
+        s06.executar(tmp_path)
+
+
+def test_apendice_c_recusa_classificacao_que_nao_cobre_os_erros_do_lora(tmp_path):
+    montar_arvore(tmp_path, com_modelo=True)
+    caminho = tmp_path / "dados/processados/anotacoes_erros_lora_pxp.csv"
+    anotacoes = pd.read_csv(caminho, sep=";", dtype=str, keep_default_na=False)
+    anotacoes.iloc[1:].to_csv(caminho, sep=";", index=False)
+    with pytest.raises(ValueError, match="não cobre os erros"):
+        s06.executar(tmp_path)
+
+
+def test_apendice_c_recusa_categoria_fora_da_taxonomia_e_score_divergente(tmp_path):
+    montar_arvore(tmp_path, com_modelo=True)
+    caminho = tmp_path / "dados/processados/anotacoes_erros_lora_pxp.csv"
+    original = pd.read_csv(caminho, sep=";", dtype=str, keep_default_na=False)
+    ruim = original.copy()
+    ruim.loc[0, "categoria_autor"] = "T9"
+    ruim.to_csv(caminho, sep=";", index=False)
+    with pytest.raises(ValueError, match="fora da taxonomia"):
+        s06.executar(tmp_path)
+    ruim = original.copy()
+    ruim.loc[0, "score"] = "0.0001" if float(original.loc[0, "score"]) > 0.5 else "0.9999"
+    ruim.to_csv(caminho, sep=";", index=False)
+    with pytest.raises(ValueError, match="score"):
+        s06.executar(tmp_path)
+
+
+def test_apendice_c_nao_muda_nenhum_csv_de_metricas(tmp_path):
+    # o CSV heurístico `avaliacao_pxp_erros` segue sendo gerado, igual ao de antes
+    montar_arvore(tmp_path, com_modelo=True)
+    s06.executar(tmp_path)
+    erros = pd.read_csv(tmp_path / "resultados/metricas/avaliacao_pxp_erros.csv")
+    assert list(erros.columns) == ["metodo", "categoria", "tipo", "n"]
+    assert set(erros["categoria"]) == {"unidade", "abreviacao", "outro"}
