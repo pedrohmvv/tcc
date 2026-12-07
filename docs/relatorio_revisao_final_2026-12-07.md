@@ -495,3 +495,37 @@ Nenhuma menção a produto × dicionário. Não aparecem e-mail, token, caminho 
 > - D9, a rodada nos scripts 02, 06 e de inferência local para M1 a M4;
 > - M12, as siglas;
 > - M14 a M16 e D10 a D12.
+
+---
+
+## 6. Aplicação (2026-12-07, com aval do autor)
+
+Decisões do autor:
+
+- **D1 (I1):** confirmado que o conjunto externo é o benchmark de 1.200 pares do artigo da WESAAC, publicado pela própria TAIL.
+- **D2 (I2):** só reescrever a frase. O pré-registro (`configs/avaliacao.yaml:20-27`, P2) põe a sensibilidade ao limiar sem pesos na validação, e ela está na Tabela 9; calcular no teste seria análise post hoc.
+- **D3 (I3):** modelos de 10B a 30B são desproporcionais à tarefa; com mais dados, mesmo um modelo com menos de 1B poderia bastar. Essa segunda parte entra como expectativa não testada.
+- **D4 (I4):** incluir o diagrama.
+
+Aplicado no `main.tex` e no `.bib` (não comitado; o commit cabe ao autor):
+
+| Achado | Mudança |
+|---|---|
+| B1 | 4.9: "de três dos quatro baselines lexicais (0,371 a 0,543; o BM25 teve 0,296)" e a PR-AUC reescrita; Discussão: "da maioria dos baselines lexicais" |
+| B2 | 4.4: "estimativa pontual muito próxima da do Cross-Encoder; a comparação pareada (Seção 4.5) não detecta diferença entre os dois, o que não equivale a afirmar equivalência" |
+| B3 | `\setcounter{section}{0}` e `\renewcommand{\thesection}{\Alph{section}}` após `\partapendices`; os apêndices saem A, B e C |
+| I1 | 2.4, 3.4 e Discussão: benchmark do artigo, predições salvas pelos autores recalculadas pelo harness, comparação direta remetida à Seção 4.9 |
+| I2 | 3.4: a sensibilidade do teste (adjudicação, estrato) e a do limiar (validação, Tabela 9) separadas |
+| I3 | 3.2: frase sobre modelos de 10B a 30B e expectativa sobre modelos com menos de 1B (6,3 tokens da Tabela 4); trabalhos futuros: avaliar modelos-base com menos de 1B com mais dados |
+| I4 | Figura 1 (TikZ, sem números) no início da Metodologia, citada no texto; as demais figuras foram renumeradas automaticamente |
+| I6 | `referencias.bib`: `author = {{SP{\"A}RCK JONES}, Karen}`; sai "(SPÄRCK JONES, 1972)" |
+
+Depois da aplicação: `make latex` sem `Overfull`; `make auditar-tcc` com 0 ERRO e os mesmos 6 AVISO; figura e apêndices conferidos como imagem.
+
+**Continuam abertos:**
+
+- I5, I7 e I8;
+- M1 a M16 (Bloco 3 do prompt da seção 5);
+- D8 a D12.
+
+O título da subseção 3.1 ("...e ground truth") só muda com o M5.
