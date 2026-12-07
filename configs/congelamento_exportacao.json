@@ -46,6 +46,15 @@
       "mudanca": "tab_composicao_teste_pxp e tab_validacao_por_estrato_pxp: a coluna $N_h$ passa de fmt_num(…, 1) para fmt_int(…) (342588,0 vira 342.588; vale também para o total); a nota de fonte de tab_exemplos_erros_pxp passa a dizer «fração das 64 amostras em que o Cross-Encoder respondeu mesmo produto» em vez de «probabilidade atribuída». Só formato de célula e texto de nota: nenhuma métrica, tabela ou figura nova, allowlist sem nome novo. Verificado: os 41 CSVs de resultados/metricas/ têm sha256 idêntico antes e depois de rodar o 06 sobre os resultados existentes.",
       "sha256_anterior": "05ad4300fb16730a54d30dcccfb3f0fb889a5c07df0bca5b93b9545a4114eb73",
       "sha256_novo": "fd88d245bdf2d630daabc2107e986751b21305fd1282800c9aa5f8f33b18b413"
+    },
+    {
+      "data": "2026-12-07",
+      "depois_de_qualquer_predicao_do_pxp_do_luna_e_da_tail": true,
+      "insumo": "script_06",
+      "motivo": "revisão final do texto (F6, item I11 do relatório de 2026-12-07, decisão do autor): a tabela do pipeline mostrava a contagem bruta («223 de 290») ao lado da fração ponderada («13,9%») sem dizer qual era qual",
+      "mudanca": "tab_pipeline_progressivo_pxp (tab:pipeline-progressivo-pxp-gate): cabeçalhos «Resolvidos (amostra bruta)» e «Fração resolvida (ponderada)», e a nota de fonte passa a dizer que os resolvidos são a contagem bruta da amostra e a fração é ponderada pelos estratos. Só rótulo de coluna e texto de nota: nenhuma métrica, tabela ou figura nova, allowlist sem nome novo. Verificado: os CSVs de resultados/metricas/ têm sha256 idêntico antes e depois de rodar o 06 sobre os resultados existentes.",
+      "sha256_anterior": "fd88d245bdf2d630daabc2107e986751b21305fd1282800c9aa5f8f33b18b413",
+      "sha256_novo": "b0de8181653babf4bb4d161ee60c6f19325adeb332faf24c91a4a555e57d30d0"
     }
   ],
   "insumos": {
@@ -63,7 +72,7 @@
     },
     "script_06": {
       "caminho": "scripts/06_avaliacao_exportacao.py",
-      "sha256": "fd88d245bdf2d630daabc2107e986751b21305fd1282800c9aa5f8f33b18b413"
+      "sha256": "b0de8181653babf4bb4d161ee60c6f19325adeb332faf24c91a4a555e57d30d0"
     }
   },
   "versao": 1

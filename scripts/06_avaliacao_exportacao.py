@@ -1636,9 +1636,16 @@ def tab_pipeline(pipe: pd.DataFrame, cfg: Mapping[str, Any], prov: str) -> str |
             legenda=f"Pipeline progressivo sobre {nome_metodo(gate)}: pares resolvidos sem o SLM",
             rotulo="tab:pipeline-progressivo-pxp-gate",
             alinhamento="lrrl",
-            cabecalho=["Limiar do gate", "Resolvidos", "Fração resolvida", "Precisão do gate [IC]"],
+            cabecalho=[
+                "Limiar do gate",
+                "Resolvidos (amostra bruta)",
+                "Fração resolvida (ponderada)",
+                "Precisão do gate [IC]",
+            ],
             linhas=gate_linhas,
-            fonte=nota + ". A fração resolvida é a fração de chamadas ao SLM evitadas",
+            fonte=nota
+            + ". Os resolvidos são a contagem bruta da amostra de pares; a fração resolvida é "
+            "ponderada pelos estratos e é a fração de chamadas ao SLM evitadas",
             proveniencia=prov,
             tamanho="\\footnotesize",
         )
