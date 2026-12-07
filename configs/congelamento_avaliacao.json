@@ -1,5 +1,16 @@
 {
   "congelado_em": "2026-11-16",
+  "descongelamentos": [
+    {
+      "antes_de_qualquer_predicao_do_fine_tuned": true,
+      "data": "2026-11-25",
+      "insumo": "harness",
+      "motivo": "o nome do método fine-tuned não estava previsto no congelamento de 2026-11-16 (ADR-0019 item 7, decisão A10 do autor)",
+      "mudanca": "METODOS_VALIDOS ganha 'cross_encoder_lora'; nenhuma outra linha do harness mudou",
+      "sha256_anterior": "61565098a3083dd42a947c52ed661020ad046302252da842dda9d96dd6e04a57",
+      "sha256_novo": "717e1a5c7d03c85923e95d186416fce7b23428757a9d421c4e2ce8d3876c855e"
+    }
+  ],
   "insumos": {
     "baselines": {
       "caminho": "scripts/04_baselines.py",
@@ -19,7 +30,7 @@
     },
     "harness": {
       "caminho": "scripts/harness_avaliacao.py",
-      "sha256": "61565098a3083dd42a947c52ed661020ad046302252da842dda9d96dd6e04a57"
+      "sha256": "717e1a5c7d03c85923e95d186416fce7b23428757a9d421c4e2ce8d3876c855e"
     },
     "limiares": {
       "caminho": "resultados/metricas/limiares_pxp.csv",

@@ -1,0 +1,105 @@
+# Teste de fluxo do Dataset Generator, RODADA 2 (iteração do mesmo teste; emenda de 2026-11-25 ao
+# ADR-0013, D-5 continua suspenso). A rodada 1 (configs/teste_fluxo_generator.yaml) deu variações
+# quase idênticas ao original (c1) ou genéricas, sem marca/tamanho (c2). Aqui a instrução leva
+# regras de variação e exemplos reais da B2 do autor (só partição de treino) e o Generator devolve
+# também um negativo difícil por exemplo. Os MESMOS 30 documentos da rodada 1 (--entrada-anterior).
+# Metas fixadas pelo autor ANTES de ver a saída (2026-11-25): nunca ajustar olhando o resultado.
+# A saída não é rótulo e não entra em partição nem em treino. Sem segredo na config.
+seed: 20261125
+documentos_por_instrucao: 15 # 2 instruções x 15 = 30 (teto da emenda)
+piloto_por_instrucao: 1
+exemplos_por_documento: 3
+limiar_quase_duplicata: 0.9
+prefixo_documento: "Descrição do produto, como registrada no cupom fiscal de um supermercado: "
+strict_context: true
+max_concurrent: 2
+tamanho_lote: 7
+prompt_cache_options: { mode: explicit }
+supports_temperature: false # a rodada 1 mostrou: o deployment só aceita a temperatura padrão (1)
+teto_custo_usd: 2.0
+
+variaveis_ambiente:
+  chave: TCC_GERADOR_API_KEY
+  base_url: TCC_GERADOR_BASE_URL
+  deployment: TCC_GERADOR_DEPLOYMENT
+
+# Exemplos reais colocados na instrução. Os textos ficam FORA do repositório (exemplos_b2.json na
+# pasta da rodada); aqui só a semente e as quantidades. Positivos: `match` da B2 com mesmo tamanho e
+# Jaccard dentro da faixa. Negativos: `nao_match` da B2 (mesmo tamanho, outra marca ou variante) e
+# `neg_tamanho` da parte A (outro tamanho, certo por regra). Nenhum exemplo pode vazar para a
+# validação, o teste, a amostra cega nem a TAIL, nem coincidir com um documento de entrada.
+exemplos_b2:
+  seed: 20261125
+  n_positivos: 6
+  n_negativos_b2: 3
+  n_negativos_tamanho: 2
+  jaccard_positivo: [0.40, 0.80]
+  jaccard_negativo_minimo: 0.50
+
+# Campos que cada instrução devolve (o executor para se faltar algum).
+campos_saida:
+  c3_positivos_b2: [descricao_original, variacao]
+  c4_positivo_negativo: [descricao_original, positivo, negativo]
+
+# Metas pré-registradas (leitura objetiva e conferência às cegas). Referência: positivos da B2.
+metas:
+  identica_maxima: 0.15
+  jaccard_mediana: [0.50, 0.79] # faixa interquartil dos positivos da B2
+  tokens_novos_mediana: [0.10, 0.30]
+  tamanho_preservado_minimo: 1.00
+  mesmo_sku_minimo: 0.90 # positivo: autor vê "mesmo SKU"; negativo: autor vê "outro SKU"
+  plausivel_minimo: 0.90
+
+# O prompt de cada documento do Generator usa o PLANO (um resumo da instrução) e o texto do
+# documento; os exemplos concretos da instrução somem do plano (visto no piloto da rodada 2). Por
+# isso os exemplos vão no próprio documento, antes da descrição a variar. Quando presente, este
+# modelo substitui `prefixo_documento`. Marcadores: {exemplos_positivos}, {exemplos_negativos},
+# {descricao}.
+modelos_documento:
+  c3_positivos_b2: |-
+    Exemplos reais de pares do mesmo produto em lojas diferentes (modelo do tipo de variação):
+    {exemplos_positivos}
+
+    Descrição do produto a variar: {descricao}
+  c4_positivo_negativo: |-
+    Exemplos reais de pares do mesmo produto em lojas diferentes (positivos):
+    {exemplos_positivos}
+    Exemplos reais de pares de produtos diferentes (negativos):
+    {exemplos_negativos}
+
+    Descrição do produto a variar: {descricao}
+
+# Compatibilidade com a rodada 1 (mesmos nomes de campo do módulo).
+limiares_decisao:
+  preserva_minimo: 0.90
+  duplicata_maxima: 0.10
+  invencao_maxima: 0.05
+
+instrucoes:
+  c3_positivos_b2: |-
+    Cada documento traz a descrição de UM produto de supermercado como aparece no cupom fiscal de uma loja.
+    Gere descrições de como OUTRA loja registraria o MESMO produto (mesmo SKU). Mantenha sempre a marca, a variante (sabor, tipo, cor) e o tamanho ou a quantidade: nunca os remova, troque nem acrescente.
+    Varie a forma como lojas reais variam: abrevie palavras (PORT, TTO, INTERG, VD), troque abreviações pela palavra inteira, acrescente ou remova palavras descritivas que não identificam o SKU (Bebida, Pastilha, Cereal Matinal, Sache, Pacote, Squeeze), reordene marca e nome do produto, varie a grafia (acento, apóstrofo, letras trocadas) e escreva a unidade de outra forma (GR, G, g).
+    Cada variação precisa diferir do original em mais do que caixa ou pontuação, e das demais variações do mesmo documento. Não use conhecimento externo.
+    Exemplos reais de pares do mesmo produto em lojas diferentes:
+    {exemplos_positivos}
+    Responda com um array JSON de objetos; em cada objeto, descricao_original é a cópia exata da descrição que aparece depois de "Descrição do produto a variar:" e variacao é a variação (até 70 caracteres).
+  c4_positivo_negativo: |-
+    Cada documento traz a descrição de UM produto de supermercado como aparece no cupom fiscal de uma loja.
+    Para cada exemplo gere um par: positivo e negativo.
+    POSITIVO: como OUTRA loja registraria o MESMO produto (mesmo SKU). Mantenha a marca, a variante (sabor, tipo, cor) e o tamanho ou a quantidade; varie a forma como lojas reais variam (abreviações, palavras descritivas genéricas acrescentadas ou removidas, ordem de marca e produto, grafia, unidade escrita de outro jeito). O positivo precisa diferir do original em mais do que caixa ou pontuação.
+    NEGATIVO: a descrição de OUTRO produto de supermercado, plausível e do mesmo tipo, mas de outro SKU: outra marca, outra variante (sabor, tipo) ou outro tamanho. Escreva-a como uma descrição real de cupom fiscal, sem explicar a diferença.
+    Não use conhecimento externo sobre o documento além do que ele diz.
+    Exemplos reais de pares do mesmo produto (positivos):
+    {exemplos_positivos}
+    Exemplos reais de pares de produtos diferentes (negativos):
+    {exemplos_negativos}
+    Responda com um array JSON de objetos; em cada objeto, descricao_original é a cópia exata da descrição que aparece depois de "Descrição do produto a variar:", positivo é a variação do mesmo produto e negativo é o outro produto (até 70 caracteres cada).
+
+fontes:
+  treino: dados/processados/produtos_treino_pxp.parquet
+  validacao: dados/processados/validacao_pxp.parquet
+  teste: dados/processados/teste_pxp.parquet
+  amostra_cega: dados/processados/anotacoes_amostra_cega.csv
+  tail: dados/brutos/tail
+  b2: dados/processados/anotacoes_treino_b2_pxp.csv

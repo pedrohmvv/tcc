@@ -1,0 +1,65 @@
+# Teste de fluxo do Dataset Generator, operação `extend` (ExtensionAgent). Segunda emenda de
+# 2026-11-25 ao ADR-0013 (rascunho a aprovar pelo autor; D-5 continua suspenso). Lido por
+# scripts/teste_fluxo_extend.py. Sem segredo: só os NOMES das variáveis de ambiente.
+# Metas pré-registradas ANTES de ver a saída: nunca ajustar olhando o resultado.
+# A saída não é rótulo e não entra em partição, treino, validação ou teste.
+seed: 20261126
+
+# Tetos da emenda (também impostos no código): <= 40 exemplos-base e <= 60 gerados no total.
+n_match: 20 # positivos da B2 na base (rótulo do autor)
+n_nao_match: 20 # negativos da B2 na base (rótulo do autor)
+piloto_exemplos: 3 # piloto: 3 exemplos gerados
+tamanho_lote: 10 # cada lote: 10 exemplos
+n_lotes: 3 # 3 lotes => 3 + 30 = 33 gerados (<= 60)
+sample_size: 10 # exemplos sorteados por rodada de análise (padrão do agente)
+analysis_sample_size: 5 # exemplos mostrados à análise (padrão do agente)
+limiar_quase_duplicata: 0.9 # mesmo critério do benchmark TAIL
+fixed_system: true # exigido: a mensagem de sistema é a mesma da base
+supports_temperature: false # o deployment só aceita a temperatura padrão (1)
+prompt_cache_options: { mode: explicit }
+max_concurrent: 2
+teto_custo_usd: 2.0 # teto operacional por execução (a chave cedida tem US$ 10 no total)
+
+# O template do ADR-0019 não tem mensagem de sistema e o `extend` exige uma: esta frase fixa
+# serve só ao teste e é ignorada na avaliação.
+system_fixo: "Diga se os dois produtos de supermercado são o mesmo SKU."
+template: configs/template_prompt_pxp.yaml
+
+# Filtros de seleção da base (mesmos da rodada 2 do `generate`).
+jaccard_positivo: [0.40, 0.80]
+jaccard_negativo_minimo: 0.50
+
+variaveis_ambiente:
+  chave: TCC_GERADOR_API_KEY
+  base_url: TCC_GERADOR_BASE_URL
+  deployment: TCC_GERADOR_DEPLOYMENT
+
+# O prompt interno do `extend` é de outro domínio (extração de campos de OCR). Isto o neutraliza.
+custom_instructions: |-
+  CONTEXTO DESTE CONJUNTO (vale sobre as instruções genéricas acima de extração, OCR, empresas, equipamentos ou localizações, que não se aplicam): cada exemplo é um par de descrições de produtos de supermercado como aparecem em cupons fiscais de lojas diferentes, e a resposta diz se são o mesmo SKU (A) ou produtos diferentes (B).
+  Copie o campo "system" exatamente. O campo "user" segue EXATAMENTE o formato dos exemplos: muda só o texto depois de "Produto A:" e de "Produto B:"; a pergunta e as opções ficam idênticas. O campo "assistant" é só a letra "A" ou "B".
+  Para A: mesma marca, mesma variante e mesmo tamanho, escritos como outra loja escreveria (abreviações, palavras descritivas acrescentadas ou removidas, outra ordem, outra grafia ou unidade).
+  Para B: produtos do mesmo tipo e parecidos, mas de outra marca, outra variante (sabor, tipo) ou outro tamanho.
+  Use produtos e categorias variados de supermercado brasileiro; não copie os exemplos nem reaproveite os produtos deles. Descrições curtas, em português, no estilo de cupom fiscal (até 70 caracteres cada).
+
+# Metas pré-registradas.
+metas:
+  formato_valido_minimo: 0.95 # fração de exemplos que seguem o template e têm letra A/B
+  fracao_a: [0.35, 0.65] # fração de rótulos gerados A (equilíbrio)
+  par_identico_maximo: 0 # pares idênticos a um par da base
+  texto_identico_maximo: 0.10 # fração de pares com um lado idêntico a um texto da base
+  # nos gerados A: as mesmas metas da rodada 2 do `generate`
+  identica_maxima: 0.15
+  jaccard_mediana: [0.50, 0.79]
+  tokens_novos_mediana: [0.10, 0.30]
+  tamanho_preservado_minimo: 1.00
+  # conferência cega do autor
+  mesmo_sku_minimo: 0.90 # o seu julgamento bate com o rótulo gerado (A: mesmo SKU; B: outro SKU)
+  plausivel_minimo: 0.90
+
+fontes:
+  validacao: dados/processados/validacao_pxp.parquet
+  teste: dados/processados/teste_pxp.parquet
+  amostra_cega: dados/processados/anotacoes_amostra_cega.csv
+  tail: dados/brutos/tail
+  b2: dados/processados/anotacoes_treino_b2_pxp.csv

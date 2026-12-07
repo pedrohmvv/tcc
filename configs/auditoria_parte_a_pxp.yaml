@@ -1,0 +1,14 @@
+# Auditoria humana dos rótulos da parte A do treino produto × produto (ADR-0015; design-treino-pxp
+# §5 e §6). Sorteia, só da parte A (a TAIL nunca entra), N positivos de cada tipo de perturbação e
+# alguns negativos por tamanho diferente, e entrega tudo embaralhado e às cegas na planilha do
+# anotador. A chave (origem real, rótulo automático, lado perturbado) fica em arquivo separado.
+# seed = 42 + 2 (a seed do pipeline é 42, o reteste usa 43); fixada antes de ver qualquer par.
+seed: 44
+
+# Positivos por tipo (unidade, ordem, abreviação, ruído): 4 tipos x 25 = 100 positivos. Com 0
+# discordâncias em 100, o limite superior de 95% da taxa de erro é cerca de 3% (regra dos três).
+n_por_tipo: 25
+
+# Negativos `neg_tamanho` misturados, para a planilha não ser só de positivos e o julgamento do
+# autor não ser induzido a marcar match em tudo.
+n_negativos: 50

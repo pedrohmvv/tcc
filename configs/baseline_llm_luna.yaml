@@ -1,0 +1,74 @@
+# Pré-registro do baseline `gpt-6-luna` (LLM remoto, zero-shot, só inferência) no teste p×p da ALTA.
+# Lido por scripts/baseline_llm_luna.py. Desenho: docs/desenho_baseline_luna_2026-12-04.md (§ Rodada 3).
+# Spec 002 RF6 e nota ao ADR-0013 (item 7): o LLM só PREDIZ pares já rotulados pelo autor; recebe só
+# `descricao_a` e `descricao_b`; nenhuma saída vira rótulo de treino, validação ou teste.
+#
+# Sem segredo: só os NOMES das variáveis de ambiente (TCC_GERADOR_API_KEY, TCC_GERADOR_BASE_URL,
+# TCC_GERADOR_DEPLOYMENT). Nunca gravar chave, URL do recurso ou cabeçalhos aqui nem nos registros.
+#
+# PRÉ-REGISTRO: o sha256 deste arquivo vai para `docs/preregistro_baseline_luna_<data>.md` ANTES da
+# 1ª chamada paga. Os campos `null` abaixo são "a confirmar" (chamada mínima, piloto, Treuke): cada
+# preenchimento é datado na nota do pré-registro e feito ANTES de qualquer chamada ao teste; o
+# script recusa as chamadas pagas (exceto `minima`) enquanto o campo que ele precisa estiver `null`.
+versao: 1
+metodo: gpt_6_luna
+nome_exibicao: "GPT-6 Luna (zero-shot)"
+
+# Modelo: o de menor preço entre os 3 deployments da chave (gpt-6-luna, gpt-6-sol, gpt-5.6-terra).
+# Fonte: Treuke, 2026-12-04 (conversa; não é tabela de preços). Deployment confirmado pelo autor em
+# 2026-12-04: `gpt-6-luna` (e não o `-BID`).
+deployment: gpt-6-luna
+escolha_do_modelo:
+  criterio: menor preco entre os deployments da chave
+  fonte: "Treuke, 2026-12-04 (informal)"
+
+# Prompt: o MESMO do Qwen, montado por `formatar_par` (scripts/05_finetuning.py). Uma mensagem
+# `user`, sem system, ferramentas, JSON schema nem streaming. Entram só descricao_a e descricao_b.
+template: configs/template_prompt_pxp.yaml
+template_sha256: 0c242385b03d5179d09434215a7c14534d512fded35fd94279d3627db8a7a605
+
+# Parâmetros enviados. `temperature` NÃO é enviada (o deployment só aceita a padrão; verificado no
+# executor do lote sintético, `supports_temperature: false`).
+chamada:
+  max_completion_tokens: 16 # chamada mínima, 2026-12-06: 1 token dá HTTP 400 (a API não devolve finish_reason=length); 16 funciona (resposta usou 4 tokens, 0 de raciocínio)
+  reasoning_effort: "none" # raciocínio DESLIGADO (decisão do autor, 2026-12-04); a chamada mínima confirma que o deployment aceita; se recusar, cair para "minimal" e declarar
+  seed: null # a confirmar: 42 se o deployment aceitar; null = não enviar
+  top_logprobs: 5 # só no modo (c). Era 20 no rascunho; a API do deployment limita a <= 5 (chamada mínima, 2026-12-06)
+
+# Modo e regra de limiar: decididos pelo piloto, pela árvore abaixo, ANTES do teste.
+#   c: logprobs, 1 execução, score = P(A) renormalizada entre {A, B} no 1º token.
+#   a: sem logprobs, `execucoes_a` execuções, score = fração de A (maioria, k = 3).
+modo: "a" # decidido em 2026-12-06 após o piloto (logprobs saturados: ver seção 4 do pré-registro); a árvore sugeria "c"
+# Regra de limiar: "validacao_p2" (só em (c), com a validação rodada; mesma regra P2 dos outros métodos)
+# ou "a_priori" (limiar `limiar_a_priori`; em (a), e em (c) se o orçamento não cobrir a validação).
+regra_limiar: a_priori # (a) não tem score contínuo: limiar 0,5 (maioria de A nas 3 execuções)
+limiar_a_priori: 0.5 # P(A) >= 0,5 (argmax entre A e B); fixado antes de ver qualquer dado
+execucoes_a: 3
+
+# Árvore de decisão do piloto (30 pares da validação, nunca o teste):
+#   (c) se >= 95% das chamadas devolvem 1º token A/B e A ou B no top-5 de logprobs;
+#   (a) senão, se >= 95% das respostas são exatamente A/B;
+#   senão, parar e voltar ao Treuke.
+piloto:
+  conjunto: validacao
+  n: 30
+  seed: 20261204
+  limite_decisao: 0.95
+
+# Contrato de respostas inválidas (espelha `fracao_minima_validas` e `maximo_invalidas_global` do Qwen).
+fracao_minima_validas: 0.9
+maximo_invalidas_global: 0.05
+minimo_chamadas_para_parada_corrente: 20
+
+# Custo: preços INFERIDOS (nunca medidos; US$ por 1M tokens), de configs/lote_final_sintetico_pxp.yaml.
+# Tokens de saída incluem o raciocínio oculto. Sem desconto de cache.
+precos_inferidos_por_1m:
+  entrada: 1.10
+  saida: 6.60
+# Teto de gasto acumulado (US$, somando minima + piloto + validacao + teste). Fixado pelo autor em
+# 2026-12-04 (US$ 5). Sem número o script recusa as chamadas pagas.
+teto_usd: 5 # decisão do autor, 2026-12-04 (não veio do Treuke); o saldo estimado da chave é só ~0,7, então a API pode recusar antes
+
+# Rede: tentativas só para 429/5xx/falha de transporte, com espera exponencial.
+tentativas_max: 6 # a chamada mínima levou 429 (limite de tokens por minuto); 6 tentativas com espera de 5, 10, 20, 40 e 80 s
+espera_inicial_s: 5.0

@@ -1,0 +1,23 @@
+# Overlay da variante de ablação "sem sintético" do adaptador produto × produto (spec 004 RF3;
+# ADR-0022, emenda de 2026-12-01). Lido por scripts/05_finetuning.py com `--ablacao sem_sintetico`.
+#
+# O modelo PRINCIPAL (`cross_encoder_lora` do harness) treina COM os positivos sintéticos, por
+# decisão do autor em 2026-12-01. Esta variante só existe se sobrar GPU para medir o efeito do
+# sintético: sem ela, o TCC declara que o efeito não foi medido.
+#
+# Herda TUDO de `base` e só pode mudar os três campos abaixo (o 05 recusa qualquer outro):
+# hiperparâmetros, seeds, LoRA, template, modelo, tier, inferência e validação ficam idênticos
+# aos do modelo principal. Os nomes não podem conter os da base (nem o contrário): o `importar`
+# reconhece o adaptador pelo nome contido no `lora_path`.
+#
+# Saídas da variante: resultados/treino/ablacao_sem_sintetico/, resultados/predicoes/
+# ablacao_sem_sintetico/ e configs/congelamento_avaliacao_pxp_cross_encoder_lora_sem_sintetico.json
+# (os caminhos que o script 06 lê para a ablação; método continua `cross_encoder_lora`).
+base: configs/finetuning_pxp.yaml
+ablacao: sem_sintetico
+sobrescreve:
+  saida:
+    model_id_sufixo: tcc-em/qwen35-2b-pxp-semsint-lora-s42
+    run_name: qwen35-2b-pxp-semsint-lora-r16-s42
+  fonte_sintetica:
+    incluir: false

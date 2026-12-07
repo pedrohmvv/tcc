@@ -1,0 +1,50 @@
+{
+  "congelado_em": "2026-12-03",
+  "descongelamentos": [
+    {
+      "antes_de_qualquer_predicao_da_variante_sem_tail": true,
+      "data": "2026-12-06",
+      "depois_de_predicao_do_pxp": true,
+      "insumo": "script_05",
+      "motivo": "ablação sem TAIL do pxp (ADR-0013, Consequências; spec 004 RF3; plano docs/plano_treino_sem_tail_alta_2026-12-04.md, D1 a D8 fechadas pelo autor em 2026-12-04): o 05 precisa excluir as origens tail_* do treino; o zero-shot não usa a ablação",
+      "mudanca": "VARIANTES_ABLACAO ganha 'sem_tail'; overlay aceita fonte_tail.incluir (seção só do overlay; ausente = incluir true); validar_config aceita fonte_tail; nova excluir_fonte_tail aplicada em exportar antes do sintético, só com --ablacao sem_tail; manifesto da variante ganha fonte_tail. Nenhum caminho do modelo principal muda: prova de não regressão (exportar --adaptador pxp com o 05 antigo e o novo, em cópia descartável) gerou manifesto byte a byte igual ao registrado (sha256 0d9eba92…, SFT 4dcbc8f0). Limiar, predições, manifesto e configs/finetuning_pxp.yaml do pxp mantêm o mesmo sha.",
+      "sha256_anterior": "2dc1b16c29a3a2ffe6e0d7be3f120c36024c9369aa59162ada5370718ec19601",
+      "sha256_novo": "7d4f3a92659897df4bd2ea0076799c8a0a7d6e46dcc33050aa67ca4e41f711dc"
+    }
+  ],
+  "insumos": {
+    "config": {
+      "caminho": "configs/finetuning_pxp.yaml",
+      "sha256": "51c3aa4b5c7a93ac04ee9879ee188a7409decc5c0208fb231f71175cb87d3edf"
+    },
+    "importacao_validacao": {
+      "caminho": "resultados/treino/importacao_pxp_validacao_llama_zero_shot.json",
+      "sha256": "7a126ff83557aca1a7bfa03d05ed2c018dcc8041e61a1bc78fc9d88b976cbe51"
+    },
+    "limiar": {
+      "caminho": "resultados/treino/limiar_pxp_llama_zero_shot.csv",
+      "sha256": "89b46707a43ebc26f2583f358391b2a905b31dc41f5635c3830fc8281c7757b4"
+    },
+    "manifesto": {
+      "caminho": "resultados/treino/manifesto_exportacao_pxp.json",
+      "sha256": "0d9eba92e13c0fafb17e33acb722e7ea317c084ed70e4d31b233bdf5186eb0a4"
+    },
+    "predicoes_validacao": {
+      "caminho": "resultados/predicoes/produto_produto_validacao_llama_zero_shot.parquet",
+      "sha256": "f9358d828f1ec90364274ca81bfa53e1d2d472a8059d5b17f69b83a5e0faf494"
+    },
+    "registro_avaliacao": {
+      "caminho": "configs/congelamento_avaliacao.json",
+      "sha256": "44f8e5a01e38a297bf54ee7458fe327866d646c3ac58c3045cf0684d808cfccd"
+    },
+    "script_05": {
+      "caminho": "scripts/05_finetuning.py",
+      "sha256": "7d4f3a92659897df4bd2ea0076799c8a0a7d6e46dcc33050aa67ca4e41f711dc"
+    },
+    "template": {
+      "caminho": "configs/template_prompt_pxp.yaml",
+      "sha256": "0c242385b03d5179d09434215a7c14534d512fded35fd94279d3627db8a7a605"
+    }
+  },
+  "versao": 1
+}

@@ -1,0 +1,27 @@
+# Overlay da variante de ablação "sem TAIL" do adaptador produto × produto (spec 004 RF3; ADR-0013,
+# Consequências: "a comparação com/sem TAIL só se aplica ao adaptador produto × produto").
+# Lido por scripts/05_finetuning.py com `--ablacao sem_tail`. Plano:
+# docs/plano_treino_sem_tail_alta_2026-12-04.md (decisões D1 a D8).
+#
+# O modelo PRINCIPAL continua sendo o `pxp` (com TAIL), em qualquer resultado desta ablação. A
+# variante isola uma coisa: tira do treino as 23.758 linhas de origem `tail_*` (57,8% do SFT) e
+# mantém os 1.139 sintéticos da ALTA. Validação, teste (290 pares) e TAIL de inferência são os
+# mesmos; o limiar é congelado de novo na validação.
+#
+# Herda TUDO de `base` e só pode mudar os campos abaixo (o 05 recusa qualquer outro):
+# hiperparâmetros, seeds, LoRA, template, modelo, tier, inferência e validação ficam idênticos.
+# `fonte_tail` existe só neste overlay (a config base não muda de byte). Os nomes não podem conter
+# os da base nem os da variante `sem_sintetico` (o `importar` reconhece o adaptador pelo nome
+# contido no `lora_path`).
+#
+# Saídas: resultados/treino/ablacao_sem_tail/, resultados/predicoes/ablacao_sem_tail/ e
+# configs/congelamento_avaliacao_pxp_cross_encoder_lora_sem_tail.json (método continua
+# `cross_encoder_lora`).
+base: configs/finetuning_pxp.yaml
+ablacao: sem_tail
+sobrescreve:
+  saida:
+    model_id_sufixo: tcc-em/qwen35-2b-pxp-semtail-lora-s42
+    run_name: qwen35-2b-pxp-semtail-lora-r16-s42
+  fonte_tail:
+    incluir: false

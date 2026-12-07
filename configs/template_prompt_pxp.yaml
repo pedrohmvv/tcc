@@ -1,0 +1,23 @@
+# Template do prompt do adaptador produto × produto (ADR-0019 itens 1 e 2; spec 003 RF2).
+# Uma única função (`formatar_par`, scripts/05_finetuning.py) monta treino, validação, teste e o
+# pedido de inferência a partir deste arquivo: nunca editar o prompt em outro lugar.
+# Entram só `descricao_a` e `descricao_b` (ADR-0010/0011). Sem mensagem de sistema e sem
+# marcador de tipo de par: o adaptador define a regra de match (ADR-0013 item 4).
+# O layout segue o contrato de decisão da plataforma (estado, pergunta, opções A/B, instrução de
+# responder com a letra), para que uma migração futura não mude o dado. A pergunta e a instrução
+# final ficam em inglês porque o contrato é esse; o conteúdo do par fica como veio da base.
+# Mudar qualquer caractere muda o sha256 registrado no manifesto e no registro de execução.
+versao: 1
+adaptador: pxp
+# Rótulo do TCC -> letra da resposta. A = mesmo produto (SKU), B = produtos diferentes.
+rotulos:
+  match: A
+  nao_match: B
+prompt: |-
+  Produto A: {descricao_a}
+  Produto B: {descricao_b}
+
+  Question: Os produtos A e B são o mesmo SKU (mesma marca, mesma variante e mesmo tamanho)?
+  A: Sim, é o mesmo produto.
+  B: Não, são produtos diferentes.
+  Answer with the letter of one option only.

@@ -1,0 +1,22 @@
+{
+  "congelado_em": "2026-12-06",
+  "insumos": {
+    "config": {
+      "caminho": "configs/baseline_llm_luna.yaml",
+      "sha256": "21c8240547697fa3984eda273f954fe1e82361c4518ae4cb742947dedca8d702"
+    },
+    "registro_avaliacao": {
+      "caminho": "configs/congelamento_avaliacao.json",
+      "sha256": "44f8e5a01e38a297bf54ee7458fe327866d646c3ac58c3045cf0684d808cfccd"
+    },
+    "script": {
+      "caminho": "scripts/baseline_llm_luna.py",
+      "sha256": "13718b0afa9beceeda0fa213641fc73cc8a946bb7336b437ce39d2fce3751a3b"
+    },
+    "template": {
+      "caminho": "configs/template_prompt_pxp.yaml",
+      "sha256": "0c242385b03d5179d09434215a7c14534d512fded35fd94279d3627db8a7a605"
+    }
+  },
+  "versao": 1
+}
