@@ -18,7 +18,7 @@ keywords = ["entity-matching", "cross-encoder", "small-language-models", "lora",
 
 # ── Dependências ─────────────────────────────────────────────────────────────
 # Cobrem os scripts 01-04 e 06 (coleta, EDA, construção do dataset, baselines,
-# avaliação/exportação). O grupo opcional `finetuning` cobre só o script 05.
+# avaliação/exportação) e o script 05, que só monta, submete e importa (ADR-0019/0020).
 dependencies = [
     # Manipulação de dados
     "pandas>=2.0",
@@ -30,8 +30,7 @@ dependencies = [
     # Estatística (McNemar, effect size, IC — spec 004, ADR-0008)
     "scipy>=1.11",
     "statsmodels>=0.14",
-    # Tracking de experimentos (spec 003) e config versionada
-    "mlflow>=2.14",
+    # Config versionada (o tracking do treino é o ClearML da plataforma, ADR-0020)
     "pyyaml>=6.0",
     # Visualização
     "matplotlib>=3.7",
@@ -42,18 +41,11 @@ dependencies = [
     "pyarrow>=15",
 ]
 
-# ── Dependências opcionais ───────────────────────────────────────────────────
-# Fine-tuning do Cross-Encoder (spec 003) roda na infraestrutura da Dharma-AI
-# (ADR-0003/0009) — instale localmente só se for rodar/depurar smoke tests:
-#   uv sync --extra finetuning
-[project.optional-dependencies]
-finetuning = [
-    "torch>=2.3",
-    "transformers>=4.42",
-    "peft>=0.11",
-    "accelerate>=0.31",
-    "datasets>=2.20",
-]
+# ── Treino ───────────────────────────────────────────────────────────────────
+# O fine-tuning (spec 003) roda só na plataforma Dharma-AI (ADR-0019/0021):
+# dharma-ai e clearml não entram no lock do TCC. A inferência local do modelo
+# final (scripts/inferencia_local_pxp.py) usa o grupo opcional `inferencia-local`
+# abaixo (torch, transformers, peft, mlx), travado no mesmo uv.lock.
 
 # ── Grupos de desenvolvimento ────────────────────────────────────────────────
 [dependency-groups]
@@ -66,6 +58,19 @@ dev = [
     "nbconvert>=7.17.1",
     "nbformat>=5.11.1",
     "nbclient>=0.11.0",
+]
+
+# Inferência local do adaptador final (teste de custo e quantização).
+# Instalar junto com o dev:  uv sync --group dev --group inferencia-local
+# (uv sync é exato: sem --group dev, o grupo dev seria removido).
+inferencia-local = [
+    "torch>=2.8",
+    "transformers>=5.2",
+    "peft>=0.17",
+    "safetensors>=0.5",
+    "huggingface_hub>=1.0",
+    "mlx>=0.31; sys_platform == 'darwin' and platform_machine == 'arm64'",
+    "mlx-lm>=0.31.2; sys_platform == 'darwin' and platform_machine == 'arm64'",
 ]
 
 # ── Ferramentas ──────────────────────────────────────────────────────────────

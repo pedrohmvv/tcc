@@ -77,8 +77,8 @@ dados/brutos/*
 !dados/brutos/.gitkeep
 !dados/brutos/README.md
 !dados/processados/README.md
-# Padrão-ouro de anotação: não regenerável, custa semanas de trabalho manual.
-!dados/processados/anotacoes*.csv
+# Anotações (padrão-ouro, B2, reteste, adjudicação): não regeneráveis, mas são dados e ficam
+# fora do git (plano de finalização, D41). Cópia de segurança só no backup (D35).
 
 # ── Resultados (regeneráveis pelos scripts) ──────────────────
 resultados/*
@@ -92,6 +92,16 @@ resultados/metricas/*
 !resultados/relatorios/
 resultados/relatorios/*
 !resultados/relatorios/.gitkeep
+# Registro de execução e curvas exportadas do ClearML (sem dados nem segredos; ADR-0020)
+!resultados/treino/
+resultados/treino/*
+!resultados/treino/*.csv
+!resultados/treino/*.json
+
+# Credenciais da plataforma Dharma-AI (Samsara, ClearML, AWS, Hugging Face): só no ambiente
+.env
+.env.*
+!.env.example
 
 # ── Modelos treinados (binários grandes) ─────────────────────
 modelos/*.pkl
@@ -124,3 +134,37 @@ modelo-academico/
 # sem LICENSE e sem autorização escrita (ADR-0013); contém avaliações de
 # usuários do Mercado Livre e tem .git próprio. Nunca versionar aqui.
 invoice-data-normalizer/
+
+# Clone do repositório interno da Dharma-AI (biblioteca de treino e Dataset Generator):
+# referência somente leitura, tem .git próprio e é material interno da Dharma.
+# O repositório do TCC é público. Nunca versionar aqui.
+dharma-ai/
+
+# Cópia de documentação e notebooks internos da Dharma-AI (extraída de dharma-ai/):
+# material interno da Dharma; o repositório do TCC é público. Nunca versionar aqui.
+apoio-dharma/
+
+# Clones internos da Dharma-AI usados como referência do acesso à Samsara (API e skill do proxy
+# Keycloak): somente leitura, têm .git próprio e trazem URLs internas. Nunca versionar aqui.
+samsara-api/
+poc-template/
+
+# Documentos que descrevem por dentro a plataforma e a biblioteca da Dharma-AI (contratos internos,
+# nomes de repositórios privados, lista de divergências da biblioteca). Ficam no disco, fora do git,
+# até a Dharma confirmar que podem ser publicados (plano de finalização, Q2). Para liberar: apagar
+# a linha correspondente e conferir com `~/tcc-publicacao/varredura_publicacao.sh`.
+docs/migracao_samsara_proxy_2026-12-01.md
+docs/conflitos_dharma_ai.md
+docs/conflitos_dharma_ai_propostas.md
+docs/prompt_varredura_dharma_ai.md
+.claude/skills/maquinaria-dharma-ai/
+.cursor/rules/treino-dharma-ai.mdc
+
+# Decisões arquiteturais (ADRs): ficam no disco, fora do git público (decisão do autor, 07/12).
+# As ADRs 0001 a 0009 já estão no histórico da `main` publicada desde setembro; as demais só
+# existiram em ramos locais e remotos que serão apagados após o merge com squash.
+docs/adr/
+
+# Arquivos soltos que não pertencem ao repositório público.
+test.py
+proposta_tcc.docx
