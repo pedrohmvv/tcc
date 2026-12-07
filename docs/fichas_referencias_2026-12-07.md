@@ -334,7 +334,7 @@ Contagem para D25: **14 de técnica ou correlatos (1 a 14) mais a TAIL (15)**. O
 
 ```bibtex
 @inproceedings{alves2025stepmatch,
-    author    = {Alves, Andre Luiz Firmino and Baptista, Cl{\'a}udio and Diniz, Jos{\'e} Itallo Martins Silva and Mendes, Francisco Igor de Lima and Cunha, Mateus},
+    author    = {Alves, Andre Luiz Firmino and Baptista, Cl{\'a}udio de Souza and Diniz, Jos{\'e} Itallo Martins Silva and Mendes, Francisco Igor de Lima and Cunha, Mateus Queiroz},
     title     = {An Approach for Product Record Linkage Using Cross-Lingual Learning and Large Language Models},
     booktitle = {Proceedings of the 27th International Conference on Enterprise Information Systems},
     pages     = {63--74},
@@ -346,7 +346,7 @@ Contagem para D25: **14 de técnica ou correlatos (1 a 14) mais a TAIL (15)**. O
 ```
 - **URLs lidas (2026-12-07, ~12h45 a 12h50):** https://www.scitepress.org/PublishedPapers/2025/132850 (página, HTTP 200) e https://www.scitepress.org/publishedPapers/2025/132850/pdf/index.html (PDF completo, HTTP 200, **sem login**, CC BY-NC-ND 4.0). O DOI 10.5220/0013285000003929 confere na página e no PDF.
 - **Campos verificados na página:** título; anais ("Proceedings of the 27th International Conference on Enterprise Information Systems - Volume 1: ICEIS", ISBN 978-989-758-749-8); páginas 63-74; ano 2025; editora SciTePress (organização INSTICC); DOI; e a lista de autores **como a página a traz**: Andre Luiz Firmino Alves, Cláudio Baptista, José Itallo Martins Silva Diniz, Francisco Igor de Lima Mendes, Mateus Cunha. O BibTeX segue a página, como pedido.
-- **Divergência de nomes (PDF x página):** o PDF traz "Cláudio de Souza Baptista" e "Mateus Queiroz Cunha"; as afiliações são o Instituto Federal da Paraíba (1º autor) e a UFCG (demais). O `.bib` mantém os nomes da página. Se preferir os do PDF, é troca de duas palavras.
+- **Divergência de nomes (PDF x página):** o PDF traz "Cláudio de Souza Baptista" e "Mateus Queiroz Cunha"; as afiliações são o Instituto Federal da Paraíba (1º autor) e a UFCG (demais). **Resolvido em 2026-12-07 (decisão do autor):** o `.bib` e o BibTeX acima passam a usar os nomes do PDF ("Cláudio de Souza Baptista" e "Mateus Queiroz Cunha"); a página da editora traz as formas curtas.
 - **Omitido do BibTeX:** o nome da cidade/local da conferência (não aparece na página nem no PDF lidos).
 
 **O que o artigo afirma (citações literais curtas, em inglês, do PDF) e como isso confere com o relato do autor**
