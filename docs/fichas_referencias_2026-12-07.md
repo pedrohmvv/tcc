@@ -328,7 +328,7 @@ Contagem para D25: **14 de técnica ou correlatos (1 a 14) mais a TAIL (15)**. O
 
 ---
 
-## Opcional não aproveitado
+## Fichas complementares (16 incluída; O2 não aproveitada)
 
 ### 16. `alves2025stepmatch`, STEPMatch (ex-O1; confirmado pelo autor em 2026-12-07, lido o PDF completo)
 
