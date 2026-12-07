@@ -15,7 +15,8 @@
   pesos, PR-AUC e ICs. Embeddings, LLaMA, script 06 e a fatia p×d **não existem ainda**.
 - **`make check` verde (1.394 testes).** Dois testes só rodam onde há dados locais (golden da TAIL e
   equivalência dos estratos); no CI pulam com aviso.
-- Este documento e o plano em `specs/004-...` **ainda não foram commitados**.
+- Este documento e o plano em `specs/004-...` foram commitados em `642d75b` (local, sem push), junto com a
+  autorização verbal da TAIL (CLAUDE.md, ADR-0013, C3, diário).
 
 ## 2. Comandos (script 04)
 
@@ -94,7 +95,7 @@ para supermercado.
 ## 5. O que fica pendente
 
 **Do autor**
-- **Commit** deste documento e do plano (peça quando quiser; adicionar por caminho). **Nunca push** sem pedido.
+- **Push**: nenhum commit foi enviado ao remoto (o repositório é público); só com pedido explícito.
 - **Edições de spec** (lista em `plano-harness.md` §5, 7 itens) e a decisão sobre ADR do congelamento.
 - Autorizações ALTA e Dharma (C1, C2); TAIL (C3): o autor é da TAIL e informou, em 2026-11-16, que o dono
   do projeto autorizou verbalmente o uso e a publicação; backup (B1), GPU/licença/`load_in_4bit` (D1–D4), B2 (A5).

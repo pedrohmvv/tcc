@@ -4,7 +4,7 @@
 
 > **Escrito para:** o autor e para uma sessão nova do Claude Code que comece do zero, sem nenhum contexto desta conversa.
 > **Lista viva de pendências (a que se marca):** `docs/pendencias_autor.md`. A seção 8 daqui é só uma fotografia dela em 2026-11-13.
-> **Memória do Claude:** `~/.claude/projects/-Users-pedrohmv-TCC/memory/` (o `MEMORY.md` aponta para este arquivo).
+> **Memória do Claude:** `~/.claude/projects/-Users-USUARIO-TCC/memory/` (o `MEMORY.md` aponta para este arquivo).
 
 ---
 
@@ -17,7 +17,7 @@
 ```
 Retomada do TCC "Entity Matching em Produtos de Supermercado com SLMs Fine-Tuned" (UFPB, autor Pedro). Responda em português.
 
-Antes de qualquer ação, leia, nesta ordem: CLAUDE.md, AGENTS.md, docs/retomada_sessao_2026-11-13.md (este é o resumo completo do estado), docs/pendencias_autor.md, docs/adr/0004, 0010, 0011, 0013, 0014 e 0015, specs/001-construcao-dataset-ground-truth/{requirements,design-1b,design-treino-pxp,tasks-1b}.md, docs/protocolo_anotacao.md e a memória retomada-1-2b-blocagem-produto-x-produto (em ~/.claude/projects/-Users-pedrohmv-TCC/memory/).
+Antes de qualquer ação, leia, nesta ordem: CLAUDE.md, AGENTS.md, docs/retomada_sessao_2026-11-13.md (este é o resumo completo do estado), docs/pendencias_autor.md, docs/adr/0004, 0010, 0011, 0013, 0014 e 0015, specs/001-construcao-dataset-ground-truth/{requirements,design-1b,design-treino-pxp,tasks-1b}.md, docs/protocolo_anotacao.md e a memória retomada-1-2b-blocagem-produto-x-produto (em ~/.claude/projects/-Users-USUARIO-TCC/memory/).
 
 Regras de trabalho (valem para tudo): TDD, com testes primeiro e parada no RED para o autor ver; gate `make check` verde; NENHUM commit sem o autor pedir; nenhum LLM ou gerador gera ou rotula teste ou validação; só o autor anota; Cross-Encoder é a única arquitetura; nada da TAIL é versionado ou publicado; não instale o extra `finetuning` sem o autor mandar; antes de editar documentos (protocolo, ADRs, main.tex) peça o aval; proponha um plano curto e confirme antes de cada bloco grande.
 
@@ -31,7 +31,7 @@ Use este quando quiser apenas **entender o estado, as pendências e os próximos
 ```
 Você está retomando o TCC "Entity Matching em Produtos de Supermercado com SLMs Fine-Tuned" (UFPB, autor Pedro) numa sessão nova, sem contexto prévio. Responda em português. Esta sessão é SOMENTE DE LEITURA E ENTENDIMENTO: não edite nenhum arquivo, não crie arquivos, não rode o pipeline (`scripts/03_construcao_dataset.py`), não instale nada (em especial o extra `finetuning`), não faça commit e não toque nas planilhas de anotação. São permitidos: ler arquivos, `git status`, `git log`, `make check` (só roda testes) e leituras de CSV/parquet para contagens.
 
-Leia, nesta ordem: CLAUDE.md, AGENTS.md, docs/retomada_sessao_2026-11-13.md (o resumo completo do estado), docs/pendencias_autor.md, a memória retomada-1-2b-blocagem-produto-x-produto (em ~/.claude/projects/-Users-pedrohmv-TCC/memory/), docs/adr/0004, 0010, 0011, 0013, 0014 e 0015, e specs/001-construcao-dataset-ground-truth/{requirements,design-1b,design-treino-pxp,tasks-1b}.md. Consulte docs/protocolo_anotacao.md e as specs 002, 003 e 004 só se precisar.
+Leia, nesta ordem: CLAUDE.md, AGENTS.md, docs/retomada_sessao_2026-11-13.md (o resumo completo do estado), docs/pendencias_autor.md, a memória retomada-1-2b-blocagem-produto-x-produto (em ~/.claude/projects/-Users-USUARIO-TCC/memory/), docs/adr/0004, 0010, 0011, 0013, 0014 e 0015, e specs/001-construcao-dataset-ground-truth/{requirements,design-1b,design-treino-pxp,tasks-1b}.md. Consulte docs/protocolo_anotacao.md e as specs 002, 003 e 004 só se precisar.
 
 Depois verifique o estado real contra o documento: `git status --short` (o documento diz ~30 caminhos, nada commitado), `make check` (diz 746 testes verdes), o SHA-256 de dados/processados/anotacoes_teste_pxp.csv e de dados/processados/anotacoes_treino_b2_pxp.csv (a seção 5 traz os valores de antes de qualquer anotação) e quantas linhas já estão anotadas em cada planilha (coluna `rotulo` não vazia, separador `;`). Aponte qualquer divergência entre o documento e a realidade, sem corrigi-la.
 

@@ -1,6 +1,6 @@
 # Relatório de impacto — incorporação dos dados e do benchmark da TAIL ao TCC
 
-**Data:** 2026-10-31 · **Escopo:** varredura somente leitura de `/Users/pedrohmv/TCC` e de `invoice-data-normalizer/` (clone da TAIL, commit `9d010ec`, 2026-08-24) · **Uso:** insumo para a reunião com o orientador, para o ADR-0013 e para a reescrita do plano. Nenhum outro arquivo foi alterado.
+**Data:** 2026-10-31 · **Escopo:** varredura somente leitura de `~/TCC` e de `invoice-data-normalizer/` (clone da TAIL, commit `9d010ec`, 2026-08-24) · **Uso:** insumo para a reunião com o orientador, para o ADR-0013 e para a reescrita do plano. Nenhum outro arquivo foi alterado.
 
 **Convenções.** `TAIL/` = `invoice-data-normalizer/`. "TAIL p.N" = página do PDF `TAIL - Title Attribute Inference Layer.pdf`. **[FATO]** = lido ou executado nesta sessão; **[INF]** = inferência a partir de fatos; **[PREMISSA]** = suposição a confirmar. Contagens de dados foram calculadas com scripts no scratchpad (nada gravado no repositório).
 

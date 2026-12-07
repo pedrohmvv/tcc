@@ -48,6 +48,15 @@
   `avaliacao.yaml`, `blocagem_pxp.yaml`, `produtos_limpos`, `validacao`, `teste`, `resumo_teste`,
   `limiares`, `MANIFEST.sha256` e `pairs_to_label.csv` da TAIL. O script 03 **não** entra (ainda vai
   mudar). `--congelar` recusa se já houver saída do teste ou da TAIL.
+  **Descongelamento pontual (2026-11-25, ADR-0019 item 7):** `METODOS_VALIDOS` ganhou
+  `cross_encoder_lora`; nenhuma outra linha do harness mudou. O registro guarda o hash novo do harness
+  e, em `descongelamentos`, o hash anterior, a data e o motivo. Feito antes de qualquer predição do
+  fine-tuned. Os métodos do script 05 (`cross_encoder_lora`, `llama_zero_shot`) **não** entram em
+  `avaliacao.yaml` (`metodos`): essa lista é a dos pontuadores do 04, que recusa método não lexical, e
+  mudá-la invalidaria o primeiro registro. Cada método do 05 tem registro próprio,
+  `configs/congelamento_avaliacao_{adaptador}_{metodo}.json`, que encadeia o primeiro sem alterá-lo
+  (`congelar-limiar`, criado depois de importar a validação e antes de qualquer saída do teste). O 06
+  compara `avaliacao.yaml` (`metodos`) mais os métodos com registro próprio.
 - **Saídas** (em `resultados/`, ignoradas pelo git): `limiares_pxp.csv`, `validacao_pxp_por_estrato.csv`,
   `baselines_pxp_por_estrato.csv`, `baselines_pxp_ponderado.csv`, `tail_benchmark_{metricas,mcnemar}.csv`.
   O `.tex` sai só do script 06 (AGENTS.md §4), nunca à mão.
@@ -62,10 +71,10 @@
 | T10a–d | validação e limiares; teste; métricas dos baselines; CLI e `congelar` | feito; teste e TAIL **rodados uma vez** |
 | T13 | benchmark da TAIL (golden, McNemar pareado, IC por cluster, sensibilidade de sufixo) | feito; rodado uma vez |
 | T11 | embeddings genéricos | pendente (modelo a escolher; exige segundo registro) |
-| T12 | LLaMA 3.2 3B zero-shot | pendente (GPU, licença; exige segundo registro) |
+| T12 | LLaMA 3.2 3B Instruct zero-shot, mesmo template e leitura de score do fine-tuned (ADR-0019) | pendente (plataforma Dharma-AI; roda pelo `importar` do script 05, com registro próprio por `congelar-limiar`) |
 | T14 | script 06: tabelas `.tex` (baselines, McNemar, Kappa, TAIL), figuras | pendente |
 | T15 | fatia p×d: Recall@K/MRR, "ALTA atual" | pendente (teste p×d, D-5) |
-| T16 | Cross-Encoder contra os baselines, ablação, pipeline progressivo, análise de erro | pendente (script 05 e GPU) |
+| T16 | Cross-Encoder (`cross_encoder_lora`) contra os baselines, ablação, pipeline progressivo, análise de erro | pendente (script 05 na plataforma; `importar` e `congelar-limiar` implementados); nome do método já no vocabulário (2026-11-25) |
 
 ## 5. Edições de spec pendentes (pedem o aval do autor)
 

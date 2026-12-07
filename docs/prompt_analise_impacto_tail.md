@@ -1,6 +1,6 @@
 # Prompt — Análise de impacto da mudança de escopo de dados (TAIL)
 
-> Uso: abrir uma sessão nova do Claude Code com diretório de trabalho `/Users/pedrohmv/TCC` e colar tudo abaixo da linha `---`.
+> Uso: abrir uma sessão nova do Claude Code com diretório de trabalho `~/TCC` e colar tudo abaixo da linha `---`.
 > Saída esperada: um único arquivo, `docs/relatorio_impacto_tail.md`. Nada mais é alterado.
 
 ---
@@ -11,13 +11,13 @@ Você é um revisor técnico-metodológico sênior de um TCC de Entity Matching.
 
 ## Contexto da mudança (decisão do autor, não reabrir)
 
-**Projeto atual** (`/Users/pedrohmv/TCC`, ler `CLAUDE.md`, `AGENTS.md`, `docs/plano_desenvolvimento.md` primeiro): TCC "Entity Matching em Produtos de Supermercado com SLMs Fine-Tuned" (UFPB, orientador Prof. Hilton Ramalho). Cross-Encoder (LLaMA 3.2 3B + LoRA) que classifica pares. Dados atuais: base do projeto ALTA/CNPq (PDV de supermercado, PB/CE/PI, ~30 mil registros) contra um dicionário canônico genérico de 1.593 entradas, sem marca nem tamanho. A proposta v3 aprovada pelo orientador (`latex/tcc_artigo/main.tex`) é a fonte de verdade. Mudar o escopo exige justificativa explícita e um novo ADR.
+**Projeto atual** (`~/TCC`, ler `CLAUDE.md`, `AGENTS.md`, `docs/plano_desenvolvimento.md` primeiro): TCC "Entity Matching em Produtos de Supermercado com SLMs Fine-Tuned" (UFPB, orientador Prof. Hilton Ramalho). Cross-Encoder (LLaMA 3.2 3B + LoRA) que classifica pares. Dados atuais: base do projeto ALTA/CNPq (PDV de supermercado, PB/CE/PI, ~30 mil registros) contra um dicionário canônico genérico de 1.593 entradas, sem marca nem tamanho. A proposta v3 aprovada pelo orientador (`latex/tcc_artigo/main.tex`) é a fonte de verdade. Mudar o escopo exige justificativa explícita e um novo ADR.
 
 **Mudança:** o autor faz parte da TAIL (liga acadêmica de IA da UFPB). Um projeto da TAIL resolveu um problema muito próximo com **LLMs zero-shot**. O autor conversou com o líder desse projeto e **vai usar os dados da TAIL para treinar um SLM e usar o benchmark da TAIL como comparação**. O objetivo do autor é treinar um modelo. A decisão de usar dados e benchmark da TAIL está tomada. **O que ainda está em aberto é quanto dos dados ALTA permanece** (ver "Cenários" abaixo).
 
 **Material da TAIL** (já está dentro do repositório, mas é untracked):
-- Repositório: `/Users/pedrohmv/TCC/invoice-data-normalizer/` (clone de `github.com/TailUFPB/invoice-data-normalizer`, tem `.git` próprio, ~110 MB).
-- Artigo: `/Users/pedrohmv/TCC/invoice-data-normalizer/TAIL - Title Attribute Inference Layer.pdf` (12 páginas, "Zero-Shot Product Title Normalization with LLMs: A Multi-Model Evaluation").
+- Repositório: `~/TCC/invoice-data-normalizer/` (clone de `github.com/TailUFPB/invoice-data-normalizer`, tem `.git` próprio, ~110 MB).
+- Artigo: `~/TCC/invoice-data-normalizer/TAIL - Title Attribute Inference Layer.pdf` (12 páginas, "Zero-Shot Product Title Normalization with LLMs: A Multi-Model Evaluation").
 - O PDF não abre com a ferramenta Read (falta `pdftoppm`). Extraia o texto assim, gravando no scratchpad: `uv run --quiet --with pypdf python -I -c "import pypdf; r=pypdf.PdfReader('<caminho do pdf>'); open('<scratchpad>/tail.txt','w').write('\n'.join(p.extract_text() for p in r.pages))"`.
 
 ## Fatos já levantados sobre a TAIL (confirme cada um antes de usar; cite arquivo/linha ou página)

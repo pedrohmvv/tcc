@@ -131,6 +131,33 @@
 
 ---
 
+### 📅 2026-12-06 — Inferência local do modelo final e quantização
+
+**Duração:** _sessão longa com agente_ (rascunho do agente, a revisar)
+
+**O que fiz hoje:**
+- Testei o modelo final (Qwen3.5-2B + LoRA, passo 1.400) **rodando localmente** num Mac M4 de 16 GiB: transformers + PEFT em MPS (L1), modelo mesclado (L1m), MLX em bf16 (M16) e quantizado em 8 e 4 bits (M8, M4). Plano e pré-registro antes de tocar o teste; fumaça e validação inteira primeiro.
+- Medi memória, tempo, CPU e GPU (e a energia, só como registro) com `powermetrics`.
+
+**Decisões tomadas:**
+- Quantização só local (a da plataforma ficou fora); regra do `uv.lock` revogada (grupo opcional `inferencia-local`); sem custo em dólar da energia; o desempenho do modelo entra na comparação; `main.tex`, tabelas e commit adiados.
+
+**Resultados:**
+- L1 reproduz o modelo da plataforma (0 pares com p < 0,001; F1 ponderado 0,847 contra 0,846). M8 perde 0,006 de F1 (aceitável); M4 perde 0,022 e reprova o critério. Memória de pico 5,04 / 3,98 / 2,30 / 1,36 GB; 0,19 a 0,23 s por par; a quantização reduz memória, mas não tempo.
+
+**Dificuldades / Impasses:**
+- **[ACHADO]** `revisions/best/` da plataforma guarda o checkpoint-200, não o melhor (o final é o passo 1.400).
+- **[LIMITAÇÃO]** hardware único, um dia de medição, potências estimadas, poder não calculado; IC do F1 de cerca de 0,28 de amplitude, sem diferença detectável entre L0, L1, M8 e Luna.
+- Uma tentativa do M8 foi interrompida (Chrome aberto) e descartada; refeita do zero.
+
+**Próximos passos:**
+- [ ] Levar estes resultados ao `main.tex` (seção de custo e a frase "só na plataforma" estão desatualizadas) e decidir o caminho das tabelas.
+- [ ] Revisar os marcadores `[a definir]` / `[a confirmar]` do `main.tex` antes de 07/12; preparar a defesa.
+
+Detalhes: `docs/registro_sessao_inferencia_local_2026-12-06.md`.
+
+---
+
 ### 📅 AAAA-MM-DD — _Próxima entrada..._
 
 _Copie o bloco acima e continue adicionando entradas._
