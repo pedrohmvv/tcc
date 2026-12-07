@@ -22,7 +22,7 @@ Mapeamento canônico (implementar nesta direção; ver `CLAUDE.md` e `specs/`):
 | Script                         | Spec      | Saída esperada                                                                                       |
 | ------------------------------ | --------- | ----------------------------------------------------------------------------------------------------- |
 | `01_coleta_dados.py`         | 001 (RF0) | valida `dados/brutos/` (imutáveis) e grava a base limpa em `dados/processados/` (ADR-0012)       |
-| `02_analise_exploratoria.py` | 001       | EDA da base limpa: estatísticas em `resultados/` + tabelas/figuras de EDA em `latex/tcc_artigo/` |
+| `02_analise_exploratoria.py` | 001       | EDA da base limpa do PDV (só produto × produto no texto): estatísticas em `resultados/` + tabelas/figuras de EDA em `latex/tcc_artigo/` |
 | `03_construcao_dataset.py`   | 001       | partições e candidatos em `dados/processados/`                                                    |
 | `04_baselines.py`            | 002       | preditores clássicos + LLaMA zero-shot                                                               |
 | `05_finetuning.py`           | 003       | LoRA do Cross-Encoder                                                                                 |
@@ -48,7 +48,7 @@ Matplotlib/Seaborn em teste: backend `Agg` ou mock de `savefig`.
 
 Três categorias de arquivo em `latex/tcc_artigo/figuras/` e `tabelas/`, com regras distintas:
 
-- **Tabelas/figuras de EDA** (caracterização da base, spec 001 — comprimento de descrições, n-gramas, vocabulário, formas de unidade, exemplos de ruído, heterogeneidade) — geradas pelo script 02, **nunca editadas à mão**. Hoje: `tab_heterogeneidade_exemplos.tex`, `tab_comprimento_descricoes.tex`, `tab_ngramas.tex`, `tab_vocabulario.tex`, `tab_formas_unidade.tex`, `tab_exemplos_ruido.tex`, `fig_comprimento_descricoes.tex`, `fig_jaccard_lojas.tex`.
+- **Tabelas/figuras de EDA** (caracterização da base, spec 001 — comprimento de descrições, n-gramas, vocabulário, formas de unidade, exemplos de ruído, heterogeneidade) — geradas pelo script 02, **nunca editadas à mão**. As do texto descrevem só o PDV (decimal com vírgula, milhar com ponto); as medidas contra o dicionário seguem nos CSVs de `resultados/metricas/`, fora do texto (ADR-0023). Hoje: `tab_heterogeneidade_exemplos.tex`, `tab_comprimento_descricoes.tex`, `tab_ngramas.tex`, `tab_vocabulario.tex`, `tab_formas_unidade.tex`, `tab_exemplos_ruido.tex`, `fig_comprimento_descricoes.tex`, `fig_jaccard_lojas.tex`.
 - **Tabelas/figuras de resultado** (números de experimento: métricas, comparações, ablação) — geradas pelo script 06, **nunca editadas à mão**. É aqui que a regra evita número digitado errado. Exceções:
   - `tab_recall_blocagem_pxp.tex` (recall da blocagem produto × produto, por *pooling*) é gerada pelo script 03, junto com `resultados/metricas/recall_blocagem_pxp.csv`. O script 03 também gera `tab_recall_blocagem.tex` (produto × dicionário, amostra cega), que é registro histórico: a fatia foi cortada pelo ADR-0023 e a tabela deixa de ser referenciada pelo texto.
   - **Inferência local e custo (decisão do autor, 2026-12-07; D20 e D22 do plano de finalização):** o comparador `scripts/comparar_inferencia_local_pxp.py` gera `.tex` (tabela da inferência local e tabela de custo, esta a partir de um YAML versionado), além dos CSVs. Os arquivos gerados nunca se editam à mão.

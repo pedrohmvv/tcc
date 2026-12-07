@@ -46,13 +46,14 @@ import re
 import unicodedata
 from collections import Counter, defaultdict
 from pathlib import Path
-from typing import TypedDict
+from typing import Any, TypedDict
 
 import matplotlib
 
 matplotlib.use("Agg")
 
 import matplotlib.pyplot as plt  # noqa: E402
+import matplotlib.ticker as mticker  # noqa: E402
 import pandas as pd  # noqa: E402
 import yaml  # noqa: E402
 
@@ -205,6 +206,21 @@ _LATEX_ESCAPES = {
 }
 
 
+def formatar_decimal(valor: float, casas: int = 1) -> str:
+    """Decimal com vírgula (`38,7`), como o texto do TCC; nada é arredondado além de `casas`."""
+    return f"{valor:.{casas}f}".replace(".", ",")
+
+
+def formatar_inteiro(valor: float) -> str:
+    """Inteiro com ponto de milhar (`13.846`), como o texto do TCC."""
+    return f"{int(round(float(valor))):,}".replace(",", ".")
+
+
+def _eixo_com_virgula(eixo: Any) -> None:
+    """Rótulos numéricos de um eixo ou barra de cor com vírgula decimal (`0,5`)."""
+    eixo.set_major_formatter(mticker.FuncFormatter(lambda valor, _: f"{valor:g}".replace(".", ",")))
+
+
 def escapar_latex(texto: str) -> str:
     """Escapa caracteres especiais do LaTeX (`AGENTS.md` §4: preservar escapes)."""
     return "".join(_LATEX_ESCAPES.get(caractere, caractere) for caractere in texto)
@@ -301,7 +317,8 @@ def contar_ngramas(
 
 def _bloco_tabela_ngramas(titulo: str, label: str, linhas: list[dict[str, object]]) -> str:
     corpo = "\n".join(
-        f"{escapar_latex(str(linha['ngrama']))} & {linha['contagem']} & "
+        f"{escapar_latex(str(linha['ngrama']))} & "
+        f"{formatar_inteiro(linha['contagem'])} & "  # type: ignore[arg-type]
         f"{escapar_latex(str(linha['marca_ruido']))} & {escapar_latex(str(linha['exemplo']))} \\\\"
         for linha in linhas
     )
@@ -441,7 +458,11 @@ def calcular_jaccard_entre_lojas(df_produtos: pd.DataFrame) -> pd.DataFrame:
 
 
 def gerar_tabela_vocabulario_tex(vocabulario: Vocabulario, caminho: Path) -> None:
-    """Escreve a tabela LaTeX de métricas de vocabulário (EDA textual, item 4)."""
+    """Escreve a tabela LaTeX de métricas de vocabulário do PDV (EDA textual, item 4).
+
+    Só o vocabulário do PDV: as medidas contra o dicionário canônico continuam em
+    `vocabulario.csv`, mas não vão para o texto (ADR-0023).
+    """
     linhas_por_metrica: list[tuple[str, str]] = [
         ("Tipos (bruto, sensível a caixa/acento)", "tipos_brutos"),
         ("Tipos (normalizado)", "tipos_normalizados"),
@@ -449,17 +470,11 @@ def gerar_tabela_vocabulario_tex(vocabulario: Vocabulario, caminho: Path) -> Non
         ("Dis legomena (frequência 2)", "dis_legomena"),
         ("Tokens exclusivos de uma loja", "tokens_exclusivos_uma_loja"),
         ("— idem, com frequência $\\geq$ 2", "tokens_exclusivos_uma_loja_freq_min2"),
-        ("Vocabulário do dicionário canônico", "vocabulario_dicionario"),
-        ("— presente na base", "tokens_dicionario_presentes_na_base"),
     ]
     linhas_tabela = "\n".join(
-        f"{rotulo} & {vocabulario[chave]} \\\\"  # type: ignore[literal-required]
+        f"{rotulo} & {formatar_inteiro(vocabulario[chave])} \\\\"  # type: ignore[literal-required]
         for rotulo, chave in linhas_por_metrica
     )
-    cobertura_pct = vocabulario["fracao_cobertura_dicionario"] * 100
-    oov_pct = vocabulario["fracao_oov_bruto"] * 100
-    linha_cobertura = f"Cobertura do dicionário na base (\\%) & {cobertura_pct:.1f} \\\\"
-    linha_oov = f"Tokens brutos fora do dicionário (OOV, \\%) & {oov_pct:.1f} \\\\"
     conteudo = (
         "% Gerado automaticamente por scripts/02_analise_exploratoria.py — não editar à mão.\n"
         "\\begin{table}[htbp]\n"
@@ -472,8 +487,6 @@ def gerar_tabela_vocabulario_tex(vocabulario: Vocabulario, caminho: Path) -> Non
         "Métrica & Valor \\\\\n"
         "\\midrule\n"
         f"{linhas_tabela}\n"
-        f"{linha_cobertura}\n"
-        f"{linha_oov}\n"
         "\\bottomrule\n"
         "\\end{tabular}\n"
         "\\vspace{2mm}\n"
@@ -496,14 +509,15 @@ def gerar_figura_jaccard(matriz: pd.DataFrame, caminho: Path) -> None:
             ax.text(
                 j,
                 i,
-                f"{matriz.iloc[i, j]:.2f}",
+                formatar_decimal(float(matriz.iloc[i, j]), 2),
                 ha="center",
                 va="center",
                 color="white" if matriz.iloc[i, j] < 0.5 else "black",
                 fontsize=8,
             )
     ax.set_title("Similaridade de Jaccard do vocabulário entre lojas")
-    fig.colorbar(im, ax=ax, label="Jaccard")
+    barra = fig.colorbar(im, ax=ax, label="Jaccard")
+    _eixo_com_virgula(barra.ax.yaxis)
     fig.tight_layout()
     fig.savefig(caminho)
     plt.close(fig)
@@ -722,7 +736,8 @@ def gerar_tabela_formas_unidade_tex(formas: list[dict[str, object]], caminho: Pa
     """Escreve a tabela LaTeX de grafias de unidade de medida (EDA textual, item 5)."""
     linhas_tabela = "\n".join(
         f"{escapar_latex(str(linha['unidade_canonica']))} & "
-        f"{escapar_latex(str(linha['forma']))} & {linha['contagem']} \\\\"
+        f"{escapar_latex(str(linha['forma']))} & "
+        f"{formatar_inteiro(linha['contagem'])} \\\\"  # type: ignore[arg-type]
         for linha in formas
     )
     conteudo = (
@@ -747,7 +762,10 @@ def gerar_tabela_formas_unidade_tex(formas: list[dict[str, object]], caminho: Pa
 
 
 def gerar_tabela_comprimentos_tex(comparacao: ComparacaoComprimentos, caminho: Path) -> None:
-    """Escreve a tabela LaTeX de comprimento de descrições (EDA textual, item 1)."""
+    """Escreve a tabela LaTeX de comprimento das descrições do PDV (EDA textual, item 1).
+
+    Só as colunas do PDV; as do dicionário seguem em `comprimento_descricoes.csv`, fora do texto.
+    """
     linhas_por_metrica = [
         ("Média", "mean"),
         ("Desvio-padrão", "std"),
@@ -756,23 +774,20 @@ def gerar_tabela_comprimentos_tex(comparacao: ComparacaoComprimentos, caminho: P
         ("Máximo", "max"),
     ]
     linhas_tabela = "\n".join(
-        f"{rotulo} & {comparacao['caracteres_bruto'][chave]:.1f} & "
-        f"{comparacao['caracteres_dicionario'][chave]:.1f} & "
-        f"{comparacao['tokens_bruto'][chave]:.1f} & "
-        f"{comparacao['tokens_dicionario'][chave]:.1f} \\\\"
+        f"{rotulo} & {formatar_decimal(comparacao['caracteres_bruto'][chave])} & "
+        f"{formatar_decimal(comparacao['tokens_bruto'][chave])} \\\\"
         for rotulo, chave in linhas_por_metrica
     )
     conteudo = (
         "% Gerado automaticamente por scripts/02_analise_exploratoria.py — não editar à mão.\n"
         "\\begin{table}[htbp]\n"
         "\\centering\n"
-        "\\caption{Comprimento das descrições: PDV vs. dicionário canônico}\n"
+        "\\caption{Comprimento das descrições do PDV}\n"
         "\\label{tab:comprimento-descricoes}\n"
         "\\small\n"
-        "\\begin{tabular}{lrrrr}\n"
+        "\\begin{tabular}{lrr}\n"
         "\\toprule\n"
-        " & \\multicolumn{2}{c}{Caracteres} & \\multicolumn{2}{c}{Tokens} \\\\\n"
-        "Estatística & PDV & Dicionário & PDV & Dicionário \\\\\n"
+        "Estatística & Caracteres & Tokens \\\\\n"
         "\\midrule\n"
         f"{linhas_tabela}\n"
         "\\bottomrule\n"
@@ -784,29 +799,23 @@ def gerar_tabela_comprimentos_tex(comparacao: ComparacaoComprimentos, caminho: P
     caminho.write_text(conteudo, encoding="utf-8")
 
 
-def gerar_figura_comprimentos(
-    df_produtos: pd.DataFrame, df_dicionario: pd.DataFrame, caminho: Path
-) -> None:
-    """Gera histogramas sobrepostos de comprimento (caracteres/tokens), bruto vs. dicionário."""
-    caracteres_bruto = df_produtos["description"].str.len()
-    caracteres_dicionario = df_dicionario["desc_alim"].str.len()
-    tokens_bruto = df_produtos["description"].map(lambda texto: len(tokenizar(texto)))
-    tokens_dicionario = df_dicionario["desc_alim"].map(lambda texto: len(tokenizar(texto)))
+def gerar_figura_comprimentos(df_produtos: pd.DataFrame, caminho: Path) -> None:
+    """Gera os histogramas de comprimento (caracteres e tokens) das descrições do PDV."""
+    caracteres = df_produtos["description"].str.len()
+    tokens = df_produtos["description"].map(lambda texto: len(tokenizar(texto)))
 
     fig, (ax_caracteres, ax_tokens) = plt.subplots(1, 2, figsize=(10, 4))
 
-    ax_caracteres.hist(caracteres_bruto, bins=20, alpha=0.6, density=True, label="PDV")
-    ax_caracteres.hist(caracteres_dicionario, bins=20, alpha=0.6, density=True, label="Dicionário")
+    ax_caracteres.hist(caracteres, bins=20, density=True)
     ax_caracteres.set_xlabel("Caracteres")
     ax_caracteres.set_ylabel("Densidade")
-    ax_caracteres.legend()
+    _eixo_com_virgula(ax_caracteres.yaxis)
 
-    ax_tokens.hist(tokens_bruto, bins=15, alpha=0.6, density=True, label="PDV")
-    ax_tokens.hist(tokens_dicionario, bins=15, alpha=0.6, density=True, label="Dicionário")
+    ax_tokens.hist(tokens, bins=15, density=True)
     ax_tokens.set_xlabel("Tokens")
-    ax_tokens.legend()
+    _eixo_com_virgula(ax_tokens.yaxis)
 
-    fig.suptitle("Comprimento das descrições: PDV vs. dicionário canônico")
+    fig.suptitle("Comprimento das descrições do PDV")
     fig.tight_layout()
     fig.savefig(caminho)
     plt.close(fig)
@@ -818,7 +827,7 @@ def gerar_figura_comprimentos_tex(caminho: Path, nome_arquivo_png: str) -> None:
         "% Gerado automaticamente por scripts/02_analise_exploratoria.py — não editar à mão.\n"
         "\\begin{figure}[htbp]\n"
         "\\centering\n"
-        "\\caption{Comprimento das descrições: PDV vs. dicionário canônico}\n"
+        "\\caption{Comprimento das descrições do PDV}\n"
         "\\label{fig:comprimento-descricoes}\n"
         f"\\includegraphics[width=\\textwidth]{{{nome_arquivo_png}}}\n"
         "\\vspace{2mm}\n"
@@ -1299,7 +1308,7 @@ def estatisticas_descritivas(
 
     diretorio_latex_figuras.mkdir(parents=True, exist_ok=True)
     gerar_figura_comprimentos(
-        df_produtos, df_dicionario, diretorio_latex_figuras / "fig_comprimento_descricoes.png"
+        df_produtos, diretorio_latex_figuras / "fig_comprimento_descricoes.png"
     )
     gerar_figura_comprimentos_tex(
         diretorio_latex_figuras / "fig_comprimento_descricoes.tex", "fig_comprimento_descricoes.png"

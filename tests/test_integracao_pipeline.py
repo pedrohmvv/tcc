@@ -185,8 +185,11 @@ def test_gerar_tabela_comprimentos_tex_escreve_arquivo_com_estatisticas(
     conteudo = caminho_tex.read_text(encoding="utf-8")
     assert r"\label{tab:comprimento-descricoes}" in conteudo
     assert "bruta" not in conteudo.lower()  # descreve a base limpa (ADR-0012)
-    assert "29.5" in conteudo
-    assert "12.0" in conteudo
+    assert "29,5" in conteudo  # vírgula decimal (ABNT)
+    assert "27,5" in conteudo  # mediana de caracteres
+    assert "38,0" in conteudo  # máximo de caracteres
+    assert "29.5" not in conteudo
+    assert "dicion" not in conteudo.lower()  # o texto trata só de produto × produto (ADR-0023)
 
 
 def test_gerar_figura_comprimentos_escreve_arquivo_png(
@@ -196,9 +199,7 @@ def test_gerar_figura_comprimentos_escreve_arquivo_png(
 ) -> None:
     caminho_png = tmp_path / "fig_comprimento_descricoes.png"
 
-    analise_exploratoria.gerar_figura_comprimentos(
-        produtos_brutos_variados_exemplo, dicionario_canonico_exemplo, caminho_png
-    )
+    analise_exploratoria.gerar_figura_comprimentos(produtos_brutos_variados_exemplo, caminho_png)
     caminho_tex = tmp_path / "fig_comprimento_descricoes.tex"
     analise_exploratoria.gerar_figura_comprimentos_tex(caminho_tex, caminho_png.name)
 
@@ -244,7 +245,8 @@ def test_gerar_tabela_vocabulario_tex_escreve_arquivo_com_metricas(
     assert r"\label{tab:vocabulario}" in conteudo
     assert "base bruta" not in conteudo  # descreve a base limpa (ADR-0012)
     assert "18" in conteudo
-    assert "0.75" in conteudo or "75.0" in conteudo
+    assert "dicion" not in conteudo.lower()  # só o vocabulário do PDV (ADR-0023)
+    assert "cobertura" not in conteudo.lower()
 
 
 def test_gerar_figura_jaccard_escreve_arquivo_png(
@@ -268,7 +270,8 @@ def test_gerar_tabela_formas_unidade_tex_escreve_arquivo(tmp_path: Path) -> None
     conteudo = caminho_tex.read_text(encoding="utf-8")
     assert r"\label{tab:formas-unidade}" in conteudo
     assert "grama" in conteudo
-    assert "1131" in conteudo
+    assert "1.131" in conteudo  # ponto de milhar (ABNT)
+    assert "1131" not in conteudo
 
 
 def test_gerar_tabela_exemplos_ruido_tex_escreve_arquivo(tmp_path: Path) -> None:
