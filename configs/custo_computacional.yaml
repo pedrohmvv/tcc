@@ -15,7 +15,7 @@ versao: 1
 # como `terminou_em` - `enviado_em` do registro de execução (inclui fila e fechamento da task).
 execucoes_plataforma:
   - id: treino
-    rotulo: "Treino SFT do modelo final (LoRA)"
+    rotulo: "Ajuste supervisionado do modelo final (LoRA)"
     registro: resultados/treino/execucao_pxp_treino_c55cf9cb-0a8d-4183-b67e-01f0e665f21f.json
   - id: validacao
     rotulo: "Inferência na validação"
@@ -30,7 +30,7 @@ execucoes_plataforma:
 # Baseline externo gpt-6-luna no teste: o gerador lê chamadas, tokens médios e latência do registro
 # de importação (tokens totais = média x chamadas).
 luna:
-  rotulo: "Baseline externo gpt-6-luna, teste"
+  rotulo: "Referência externa GPT-6 Luna, teste"
   importacao: resultados/treino/importacao_pxp_teste_gpt_6_luna.json
 
 # Preços em dólar. Só o Luna: o dólar da GPU foi cortado por decisão do autor (2026-12-07); a tabela
@@ -47,13 +47,13 @@ luna:
 # não consta na página e não entra (docs/fichas_referencias_2026-12-07.md).
 precos:
   - id: luna_entrada
-    rotulo: "gpt-6-luna, entrada (por 1 milhão de tokens)"
+    rotulo: "GPT-6 Luna, entrada (por 1 milhão de tokens)"
     valor_usd: 0.10
     origem: "preço de lista da OpenAI (Standard); o Azure pode diferir"
     fonte: "https://developers.openai.com/pt-BR/api/docs/pricing"
     acessado_em: 2026-12-07
   - id: luna_saida
-    rotulo: "gpt-6-luna, saída (por 1 milhão de tokens)"
+    rotulo: "GPT-6 Luna, saída (por 1 milhão de tokens)"
     valor_usd: 0.50
     origem: "preço de lista da OpenAI (Standard); o Azure pode diferir"
     fonte: "https://developers.openai.com/pt-BR/api/docs/pricing"

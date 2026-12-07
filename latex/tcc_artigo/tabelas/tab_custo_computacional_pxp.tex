@@ -10,20 +10,20 @@
 Item & Valor & Origem \\
 \midrule
 \multicolumn{3}{l}{\textit{Modelo final na plataforma (1 GPU H100 80 GB)}} \\
-Treino SFT do modelo final (LoRA) & 20,5 min & registro de execução \\
+Ajuste supervisionado do modelo final (LoRA) & 20,5 min & registro de execução \\
 Inferência na validação & 16,9 min & registro de execução \\
 Inferência no teste & 10,6 min & registro de execução \\
 Inferência na TAIL (exploratório) & 18,3 min & registro de execução \\
 \midrule
-\multicolumn{3}{l}{\textit{Baseline externo gpt-6-luna, teste}} \\
+\multicolumn{3}{l}{\textit{Referência externa GPT-6 Luna, teste}} \\
 Chamadas & 870 & registro de importação \\
 Tokens de entrada & 75.534 & registro de importação \\
 Tokens de saída & 3.480 & registro de importação \\
 Latência média por chamada & 1,45 s & registro de importação \\
 \midrule
 \multicolumn{3}{l}{\textit{Preços de referência (US\$)}} \\
-gpt-6-luna, entrada (por 1 milhão de tokens) & 0,10 & preço de lista da OpenAI (Standard); o Azure pode diferir, acesso em 07/12/2026 \\
-gpt-6-luna, saída (por 1 milhão de tokens) & 0,50 & preço de lista da OpenAI (Standard); o Azure pode diferir, acesso em 07/12/2026 \\
+GPT-6 Luna, entrada (por 1 milhão de tokens) & 0,10 & preço de lista da OpenAI (Standard); o Azure pode diferir, acesso em 07/12/2026 \\
+GPT-6 Luna, saída (por 1 milhão de tokens) & 0,50 & preço de lista da OpenAI (Standard); o Azure pode diferir, acesso em 07/12/2026 \\
 \bottomrule
 \end{tabular}
 \vspace{2mm}
