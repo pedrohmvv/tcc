@@ -12,5 +12,9 @@ Antes de editar, leia e siga:
 
 - `.claude/skills/abnt-latex/SKILL.md`
 - `.claude/skills/verificacao-citacoes/SKILL.md` — obrigatória antes de qualquer entrada em `referencias.bib` ou citação nova no texto
+- `.claude/skills/escrita-tcc-resultados/SKILL.md` — ao redigir seções a partir dos resultados (plano com aval do autor antes de editar; nenhum número de memória)
+- `.claude/skills/revisao-tcc/SKILL.md` — ao revisar o texto; `make auditar-tcc` roda a auditoria determinística (citações, labels, tabelas, marcadores, resumo)
+
+Base do texto final: o que está salvo no repositório (código, `resultados/`, dados, ADRs, docs) e o plano cronológico `docs/base_cronologica_projeto_2026-12-07.md`. Forma e estrutura: seguir o modelo do orientador em `modelo-academico/latex/tcc_artigo/` (somente leitura, fora do git; copiar a forma, nunca o conteúdo). Escopo do texto: só produto × produto. Quando usar cada skill e a ordem de autoridade das fontes: `CLAUDE.md`, seção "Fase final". Discutir o plano com o autor antes de editar o `main.tex`.
 
 Figuras e tabelas em `figuras/` e `tabelas/` são geradas por `scripts/06_*` — não editar à mão. Compilar com `make latex DOC=tcc_artigo`.

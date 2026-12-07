@@ -10,6 +10,11 @@ description: Convenções de escrita acadêmica ABNT em LaTeX (abnTeX2) para o T
 - Resumo (NBR 6028): 150–250 palavras, parágrafo único, sem citação, seguido de "Palavras-chave:" (3–5 termos, separados por ponto).
 - Abstract: mesma estrutura, em inglês, "Keywords:".
 
+## Modelo do orientador
+- Forma e estrutura do texto seguem o modelo enviado pelo orientador, `modelo-academico/latex/tcc_artigo/` (somente leitura, fora do git; copiar a forma, nunca o conteúdo). Esqueleto: Introdução (com Objetivos), Fundamentação Teórica, Metodologia, Resultados e Discussão, Considerações Finais, Referências (`abntex2-alf`). Os blocos `\begin{dica}` dele orientam cada seção e não ficam no PDF.
+- Mapeamento e divergências do `main.tex` em relação ao modelo: `.claude/skills/revisao-tcc/referencias/estrutura-e-profundidade.md` §1. Quem decide cada divergência é o autor.
+- Contexto da fase final (fontes de base, plano cronológico, escopo, skills por contexto): `CLAUDE.md`, seção "Fase final".
+
 ## Citações e referências
 - Citação autor-data via `abntex2cite` (`\citeonline`, `\cite`, conforme o pacote).
 - **Nunca** adicionar uma entrada a `referencias.bib` sem passar pela skill `verificacao-citacoes` primeiro.
