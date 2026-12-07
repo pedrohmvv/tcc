@@ -1,0 +1,77 @@
+{
+  "asset_name": "inference_engine",
+  "defaults": {
+    "inference_engine_max_attempts_per_inference": 4,
+    "openai_client_max_retries": 0,
+    "timeout_seconds": 120,
+    "use_dynamic_timeout": false
+  },
+  "info_spec": {
+    "compute": "h100-x1",
+    "priority": "LOW"
+  },
+  "metadata": {
+    "adaptador": "pxp",
+    "conjunto": "validacao",
+    "k": 64,
+    "leitura_score": "amostragem",
+    "seed": 20261125,
+    "tcc_config_sha256": "2d058291b05ec2f728e592a90bbcb772758f98dd9d5796961f749da2cdb0ae5d",
+    "template_sha256": "0c242385b03d5179d09434215a7c14534d512fded35fd94279d3627db8a7a605",
+    "variante": "zero_shot"
+  },
+  "model_specifications": [
+    {
+      "dataset_id": "tcc-em-pxp-validacao-30b26cd4",
+      "eval_split": "validation",
+      "inference_params": {
+        "allowed_token_ids": [
+          32,
+          33
+        ],
+        "max_tokens": 1,
+        "seed": 20261125,
+        "temperature": 1.0
+      },
+      "model_configuration": {
+        "dtype": "bfloat16",
+        "gpu_memory_utilization": 0.85,
+        "max_model_len": 1024,
+        "model_name": "Qwen/Qwen3.5-2B",
+        "revision": "15852e8c16360a2fea060d615a32b45270f8a8fc"
+      },
+      "num_samples": 64
+    }
+  ],
+  "monitor_configuration": {
+    "destroy_on_first_error": false,
+    "ignore_monitor_errors": true,
+    "monitors": [],
+    "observability_configuration": {
+      "experiment_name": "tcc-em/pxp/inferencia",
+      "run_name": "pxp-validacao-zero-shot-r1-94be0010",
+      "tags": [
+        "tcc",
+        "pxp"
+      ]
+    }
+  },
+  "pipeline_configurations": {
+    "batch_size": 64,
+    "file_name_df_inferences": "saida.parquet",
+    "folder_df_inferences": "tcc-em/inferencias/pxp-validacao-zero-shot-r1-94be0010",
+    "warmup": {
+      "number_of_warmup_samples": 0,
+      "size_of_warmup_batch": 1,
+      "warmup_answer_max_tokens": 1
+    }
+  },
+  "storage_configuration": {
+    "credentials": {
+      "aws_region": "us-east-2",
+      "bucket_name": "<DHARMA_S3_BUCKET>",
+      "root_prefix": "<DHARMA_S3_ROOT_PREFIX>"
+    },
+    "name": "S3Storage"
+  }
+}

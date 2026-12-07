@@ -1,0 +1,115 @@
+{
+  "asset_name": "trainer",
+  "datasets_configuration": {
+    "dataset_id": "tcc-em-pxp-sft-4dcbc8f0",
+    "eval_split": "validation",
+    "train_split": "train"
+  },
+  "info_spec": {
+    "compute": "h100-x1",
+    "priority": "LOW"
+  },
+  "metadata": {
+    "adaptador": "pxp",
+    "data_seed": 42,
+    "seed": 42,
+    "tcc_config_sha256": "2d058291b05ec2f728e592a90bbcb772758f98dd9d5796961f749da2cdb0ae5d",
+    "template_sha256": "0c242385b03d5179d09434215a7c14534d512fded35fd94279d3627db8a7a605"
+  },
+  "model_configuration": {
+    "config": {
+      "model_name": "Qwen/Qwen3.5-2B",
+      "revision": "15852e8c16360a2fea060d615a32b45270f8a8fc",
+      "torch_dtype": "bfloat16",
+      "trust_remote_code": false
+    },
+    "model_type": "HFLanguageModel"
+  },
+  "monitor_configuration": {
+    "destroy_on_first_error": false,
+    "ignore_monitor_errors": true,
+    "monitors": [],
+    "observability_configuration": {
+      "experiment_name": "tcc-em/pxp",
+      "run_name": "qwen35-2b-pxp-lora-r16-s42-smoke",
+      "tags": [
+        "tcc",
+        "pxp"
+      ]
+    }
+  },
+  "output_model_ref": {
+    "model_id": "<DHARMA_ORG>/tcc-em/qwen35-2b-pxp-lora-s42-smoke"
+  },
+  "storage_configuration": {
+    "credentials": {
+      "aws_region": "us-east-2",
+      "bucket_name": "<DHARMA_S3_BUCKET>",
+      "root_prefix": "<DHARMA_S3_ROOT_PREFIX>"
+    },
+    "name": "S3Storage"
+  },
+  "trainer_configuration": {
+    "assistant_only_loss_configuration": {
+      "strategy": "prompt_completion",
+      "strict": true
+    },
+    "blob_path_saved_model": "models/<DHARMA_ORG>/tcc-em/qwen35-2b-pxp-lora-s42-smoke",
+    "checkpoint_config": {
+      "load_best_model_at_end": true,
+      "save_interval": 10,
+      "save_total_limit": 3,
+      "strategy": "steps",
+      "upload_to_storage": true
+    },
+    "count_dataset_tokens": true,
+    "output_model_name": "qwen35-2b-pxp-lora-r16-s42-smoke",
+    "output_path": "./models",
+    "trainable_parameters": {
+      "configuration": {
+        "bias": "none",
+        "lora_alpha": 32,
+        "lora_dropout": 0.05,
+        "r": 16,
+        "target_modules": [
+          "q_proj",
+          "k_proj",
+          "v_proj",
+          "o_proj",
+          "in_proj_qkv",
+          "in_proj_z",
+          "out_proj",
+          "gate_proj",
+          "up_proj",
+          "down_proj"
+        ]
+      },
+      "peft_type": "Lora",
+      "recipe": "peft"
+    },
+    "trainer": "HFLanguage",
+    "training_hyperparameters": {
+      "bf16": true,
+      "data_seed": 42,
+      "eval_steps": 10,
+      "eval_strategy": "steps",
+      "gradient_accumulation_steps": 1,
+      "gradient_checkpointing": false,
+      "greater_is_better": false,
+      "learning_rate": 0.0002,
+      "logging_steps": 20,
+      "logging_strategy": "steps",
+      "lr_scheduler_type": "linear",
+      "max_length": 256,
+      "max_steps": 20,
+      "metric_for_best_model": "eval_loss",
+      "num_train_epochs": 2,
+      "per_device_eval_batch_size": 64,
+      "per_device_train_batch_size": 32,
+      "report_to": "none",
+      "seed": 42,
+      "warmup_steps": 50,
+      "weight_decay": 0.0
+    }
+  }
+}

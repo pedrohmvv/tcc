@@ -1,0 +1,28 @@
+{
+  "com_logprobs": true,
+  "completion_tokens_medio": 4.0,
+  "custo_inferido_usd": 0.0037180000000000004,
+  "custo_por_chamada_usd": 0.00012393333333333336,
+  "finish_reasons": {
+    "stop": 30
+  },
+  "frac_ab_no_top": 1.0,
+  "frac_cortadas": 0.0,
+  "frac_letra_valida": 1.0,
+  "frac_primeiro_token_ab": 1.0,
+  "latencia_media_s": 1.3776333333333333,
+  "modelos_devolvidos": [
+    "gpt-6-luna-2026-09-22"
+  ],
+  "modo_sugerido": "c",
+  "n_chamadas": 30,
+  "n_com_erro": 0,
+  "n_http_200": 30,
+  "projecao_usd": {
+    "teste_a_870": 0.10782200000000003,
+    "teste_c_290": 0.035940666666666676,
+    "validacao_c_1129": 0.13992073333333335
+  },
+  "prompt_tokens_medio": 88.66666666666667,
+  "reasoning_tokens_medio": 0.0
+}

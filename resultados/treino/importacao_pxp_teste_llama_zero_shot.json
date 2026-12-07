@@ -1,0 +1,20 @@
+{
+  "adaptador": "pxp",
+  "conjunto": "teste",
+  "dataset_id": "tcc-em-pxp-teste-60c94a8a",
+  "fracao_invalidas": 0.0,
+  "hash_config": "5f3a197c571daeb517eadd423d05e0b9ef977ea6cbf09dba5e0d18261c1392ec",
+  "k": 64,
+  "leitura": "amostragem",
+  "limiar": 0.671875,
+  "lora_path": null,
+  "maior_empate": 19,
+  "metodo": "llama_zero_shot",
+  "modelo": "Qwen/Qwen3.5-2B",
+  "n_ids": 290,
+  "n_linhas_saida": 18560,
+  "n_scores_distintos": 47,
+  "n_sem_predicao": 0,
+  "seed": 20261125,
+  "sha256_saida": "90739a5d864b7cfa2ba227a0779078f4f1a4724c97824205ccb92ac92641796a"
+}

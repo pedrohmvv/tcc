@@ -1,0 +1,122 @@
+{
+  "adaptador": "pxp",
+  "data_seed": 42,
+  "datasets": {
+    "tcc-em-pxp-teste-60c94a8a": {
+      "test": {
+        "linhas": 290,
+        "sha256": "e4db1c2f435e2ab38de39b543c343293fd7be1ed28ba712fc93ff352b219cffd"
+      }
+    }
+  },
+  "dharma_ai_branch": null,
+  "dharma_ai_tag_esperada": null,
+  "dry_run_valido": true,
+  "enviado_em": "2026-12-03T19:20:59Z",
+  "erro_final": null,
+  "hf_token_no_payload": false,
+  "manifesto_sha256": "0d9eba92e13c0fafb17e33acb722e7ea317c084ed70e4d31b233bdf5186eb0a4",
+  "mensagem_final": "WorkItem is Succeeded.",
+  "payload_censurado": {
+    "asset_name": "inference_engine",
+    "defaults": {
+      "inference_engine_max_attempts_per_inference": 4,
+      "openai_client_max_retries": 0,
+      "timeout_seconds": 120,
+      "use_dynamic_timeout": false
+    },
+    "info_spec": {
+      "compute": "h100-x1",
+      "priority": "LOW"
+    },
+    "metadata": {
+      "adaptador": "pxp",
+      "conjunto": "teste",
+      "k": 64,
+      "leitura_score": "amostragem",
+      "seed": 20261125,
+      "tcc_config_sha256": "2d058291b05ec2f728e592a90bbcb772758f98dd9d5796961f749da2cdb0ae5d",
+      "template_sha256": "0c242385b03d5179d09434215a7c14534d512fded35fd94279d3627db8a7a605",
+      "variante": "lora"
+    },
+    "model_specifications": [
+      {
+        "dataset_id": "tcc-em-pxp-teste-60c94a8a",
+        "eval_split": "test",
+        "inference_params": {
+          "allowed_token_ids": [
+            32,
+            33
+          ],
+          "max_tokens": 1,
+          "seed": 20261125,
+          "temperature": 1.0
+        },
+        "model_configuration": {
+          "dtype": "bfloat16",
+          "enable_lora": true,
+          "gpu_memory_utilization": 0.85,
+          "max_lora_rank": 16,
+          "max_model_len": 1024,
+          "model_name": "Qwen/Qwen3.5-2B",
+          "revision": "15852e8c16360a2fea060d615a32b45270f8a8fc"
+        },
+        "model_ref": {
+          "model_id": "<DHARMA_ORG>/tcc-em/qwen35-2b-pxp-lora-s42"
+        },
+        "num_samples": 64
+      }
+    ],
+    "monitor_configuration": {
+      "destroy_on_first_error": false,
+      "ignore_monitor_errors": true,
+      "monitors": [],
+      "observability_configuration": {
+        "experiment_name": "tcc-em/pxp/inferencia",
+        "run_name": "pxp-teste-lora-r1-7030b526",
+        "tags": [
+          "tcc",
+          "pxp"
+        ]
+      }
+    },
+    "pipeline_configurations": {
+      "batch_size": 64,
+      "file_name_df_inferences": "saida.parquet",
+      "folder_df_inferences": "tcc-em/inferencias/pxp-teste-lora-r1-7030b526",
+      "warmup": {
+        "number_of_warmup_samples": 0,
+        "size_of_warmup_batch": 1,
+        "warmup_answer_max_tokens": 1
+      }
+    },
+    "storage_configuration": {
+      "credentials": {
+        "aws_region": "us-east-2",
+        "bucket_name": "<DHARMA_S3_BUCKET>",
+        "root_prefix": "<DHARMA_S3_ROOT_PREFIX>"
+      },
+      "name": "S3Storage"
+    }
+  },
+  "payload_censurado_sha256": "ef0bb66440dea85b0f7a7aabc154d29af514e83b5bdb3577b2b3f3d215843f7b",
+  "prioridade": "LOW",
+  "retomada": false,
+  "revision": "15852e8c16360a2fea060d615a32b45270f8a8fc",
+  "rota": "/v1/inference-engine/",
+  "rotulo": "teste-lora-r1",
+  "seed": 42,
+  "smoke": false,
+  "status_final": "DONE",
+  "task_id": "0f317924-cc43-49f4-a830-260b4ba601b3",
+  "template_sha256": "0c242385b03d5179d09434215a7c14534d512fded35fd94279d3627db8a7a605",
+  "terminou_em": "2026-12-03T19:31:36Z",
+  "tier": "h100-x1",
+  "tier_executado": "h100-x1",
+  "tipo": "inferencia",
+  "versao": 1,
+  "versoes_logadas": {
+    "dharma_ai_branch": null,
+    "dharma_ai_version": "v0.5.9+unknown"
+  }
+}
