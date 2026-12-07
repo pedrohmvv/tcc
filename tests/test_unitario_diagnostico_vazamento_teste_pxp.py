@@ -96,3 +96,14 @@ def test_sem_predicao_levanta() -> None:
 def test_desempenho_razao_sem_denominador_e_nan() -> None:
     r = diag.desempenho("g", np.array([False, False]), np.array([False, False]))
     assert np.isnan(r["precisao"]) and np.isnan(r["f1"]) and r["acuracia"] == 1.0
+
+
+def test_sinteticos_proximos_identifica_o_par_do_teste_e_se_o_modelo_acertou() -> None:
+    teste, pred, treino, sint = _montar()
+    r = diag.sinteticos_proximos_do_teste(teste, pred, treino, sint, CFG, tokenizador=_tok)
+    # o sintético de leite coincide com o lado de p2 (match; o modelo previu não-match: erro)
+    p2 = r[r["id_par_teste"] == "p2"]
+    assert len(p2) >= 1 and not p2["modelo_acertou"].any()
+    # o outro lado do sintético não chega ao limiar contra o outro lado do par do teste
+    assert (p2["sim_outro_lado"] < 0.9).all()
+    assert not p2["mesmo_par"].any()

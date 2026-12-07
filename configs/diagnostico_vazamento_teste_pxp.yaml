@@ -20,4 +20,5 @@ sinteticos: dados/processados/treino_sintetico_pxp.parquet
 saida_resumo: resultados/metricas/diagnostico_vazamento_teste_pxp.csv
 saida_desempenho: resultados/metricas/diagnostico_vazamento_teste_pxp_desempenho.csv
 saida_pares: resultados/metricas/diagnostico_vazamento_teste_pxp_pares.csv
+saida_sinteticos: resultados/metricas/diagnostico_vazamento_teste_pxp_sinteticos.csv
 saida_registro: resultados/metricas/diagnostico_vazamento_teste_pxp.json

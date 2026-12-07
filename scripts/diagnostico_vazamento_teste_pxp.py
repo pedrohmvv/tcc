@@ -166,6 +166,64 @@ def diagnosticar(
     return pd.DataFrame(linhas)[COLUNAS_RESUMO], desemp[COLUNAS_DESEMPENHO], pares
 
 
+COLUNAS_SINTETICOS = [
+    "id_par_sintetico", "lado_sintetico", "descricao_sintetica", "sim_max", "id_par_teste",
+    "lado_teste", "descricao_teste", "rotulo_teste", "previsto_match", "modelo_acertou",
+    "outro_lado_sintetico", "outro_lado_teste", "sim_outro_lado", "mesmo_par",
+]  # fmt: skip
+
+
+def sinteticos_proximos_do_teste(
+    teste: pd.DataFrame,
+    predicoes: pd.DataFrame,
+    treino: pd.DataFrame,
+    sinteticos: pd.DataFrame,
+    cfg: Mapping[str, Any],
+    tokenizador: Any = _tokenizar,
+) -> pd.DataFrame:
+    """Descrições sintéticas com cosseno >= limiar principal contra o teste, e o par do teste a que
+    se parecem (só descritivo). `mesmo_par`: o outro lado do sintético também chega ao limiar
+    contra o outro lado do par do teste, ou seja, o positivo sintético reproduz o par do teste."""
+    limiar = float(cfg["limiar_principal"])
+    vetorizador = TfidfVectorizer(analyzer=tokenizador)
+    vetorizador.fit(_descricoes(treino))  # mesmo vocabulário do diagnóstico principal
+    pred = predicoes.set_index("id_par")
+    textos_teste = _descricoes(teste)
+    matriz_teste = vetorizador.transform(textos_teste)
+
+    def cos(x: str, y: str) -> float:
+        return float((vetorizador.transform([x]) @ vetorizador.transform([y]).T).toarray()[0, 0])
+
+    linhas: list[dict[str, Any]] = []
+    for _, par in sinteticos.iterrows():
+        for lado, outro in (("a", "b"), ("b", "a")):
+            texto = str(par[f"descricao_{lado}"])
+            sims = (vetorizador.transform([texto]) @ matriz_teste.T).toarray().ravel()
+            if sims.max() < limiar:
+                continue
+            proximo = textos_teste[int(sims.argmax())]
+            for _, t in teste.iterrows():
+                for lado_t, outro_t in (("a", "b"), ("b", "a")):
+                    if t[f"descricao_{lado_t}"] != proximo:
+                        continue
+                    previsto = bool(pred.loc[t["id_par"], "predicao"])
+                    sim_outro = cos(str(par[f"descricao_{outro}"]), str(t[f"descricao_{outro_t}"]))
+                    linhas.append(
+                        {
+                            "id_par_sintetico": par["id_par"], "lado_sintetico": lado,
+                            "descricao_sintetica": texto, "sim_max": float(sims.max()),
+                            "id_par_teste": t["id_par"], "lado_teste": lado_t,
+                            "descricao_teste": proximo, "rotulo_teste": t["rotulo"],
+                            "previsto_match": previsto,
+                            "modelo_acertou": previsto == (t["rotulo"] == "match"),
+                            "outro_lado_sintetico": str(par[f"descricao_{outro}"]),
+                            "outro_lado_teste": str(t[f"descricao_{outro_t}"]),
+                            "sim_outro_lado": sim_outro, "mesmo_par": sim_outro >= limiar,
+                        }
+                    )  # fmt: skip
+    return pd.DataFrame(linhas, columns=COLUNAS_SINTETICOS)
+
+
 def _sha(caminho: Path) -> str:
     return hashlib.sha256(caminho.read_bytes()).hexdigest()
 
@@ -177,8 +235,10 @@ def executar(raiz: Path, cfg_caminho: Path = CONFIG) -> dict[str, Any]:
     treino = pd.concat([pd.read_parquet(raiz / c) for c in cfg["treino"]], ignore_index=True)
     sinteticos = pd.read_parquet(raiz / cfg["sinteticos"])
     resumo, desemp, pares = diagnosticar(teste, predicoes, treino, sinteticos, cfg)
+    proximos = sinteticos_proximos_do_teste(teste, predicoes, treino, sinteticos, cfg)
     for chave, tabela in (
         ("saida_resumo", resumo), ("saida_desempenho", desemp), ("saida_pares", pares),
+        ("saida_sinteticos", proximos),
     ):  # fmt: skip
         destino = raiz / cfg[chave]
         destino.parent.mkdir(parents=True, exist_ok=True)
