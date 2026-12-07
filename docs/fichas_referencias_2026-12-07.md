@@ -308,7 +308,7 @@ Contagem para D25: **14 de técnica ou correlatos (1 a 14) mais a TAIL (15)**. O
 
 ```bibtex
 @inproceedings{lira2026tail,
-    author    = {Lira, Humberto Nunes de and Duarte, R{\^o}mulo Henrique Nascimento and Silva, Beatriz Almeida de Souza and Costa, BrennoHenrique Alves da Silva and Butcher, Lucas Rabay and Cavalcanti Filho, Fernando d'{\'A}vila Lins Bezerra and Jer{\^o}nimo Filho, Adriano Dias},
+    author    = {Lira, Humberto Nunes de and Duarte, R{\^o}mulo Henrique Nascimento and Silva, Beatriz Almeida de Souza and Costa, Brenno Henrique Alves da Silva and Butcher, Lucas Rabay and Cavalcanti Filho, Fernando d'{\'A}vila Lins Bezerra and Jer{\^o}nimo Filho, Adriano Dias},
     title     = {Zero-Shot Product Title Normalization with {LLMs}: A Multi-Model Evaluation},
     booktitle = {Anais do XX Workshop-Escola de Sistemas de Agentes, seus Ambientes e Aplica{\c{c}}{\~o}es (WESAAC)},
     pages     = {336--347},
@@ -320,9 +320,9 @@ Contagem para D25: **14 de técnica ou correlatos (1 a 14) mais a TAIL (15)**. O
 }
 ```
 - **URLs:** a URL dada (`.../view/45245/45006`) abre só o visualizador do PDF (título e links); **a página do artigo** é https://sol.sbc.org.br/index.php/wesaac/article/view/45245 (HTTP 200), de onde vêm os campos. Crossref do DOI confere (autores, título, anais, páginas 336-347, data 2026-10-19, editora SBC). ~10h30 a 10h37.
-- **Verificado:** título, 7 autores e ordem, evento (WESAAC, 20ª edição, Cuiabá/MT), ano 2026, páginas 336-347, ISSN 2326-5434, DOI, publicação em 19/10/2026. **Divergência de grafia:** a página escreve "BrennoHenrique" (sem espaço); mantive "BrennoHenrique", como na página e na Crossref (o PDF local, pelo texto extraído, traz "Brenno Henrique"; **ver P4**).
+- **Verificado:** título, 7 autores e ordem, evento (WESAAC, 20ª edição, Cuiabá/MT), ano 2026, páginas 336-347, ISSN 2326-5434, DOI, publicação em 19/10/2026. **Grafia (P4, resolvida em 2026-12-07):** a grafia vem do autor e do PDF local: "Brenno Henrique". A página da SBC e a Crossref trazem "BrennoHenrique" (sem espaço), provável erro de metadado; o `.bib` usa "Brenno Henrique".
 - **PDF local** (`invoice-data-normalizer/TAIL - Title Attribute Inference Layer.pdf`, 12 páginas, somente leitura): o texto extraído traz o **mesmo título** e os mesmos primeiros autores (Humberto Nunes de Lira, Rômulo Henrique Nascimento Duarte, Beatriz Almeida de Souza Silva, Brenno Henrique Alves...). Diferença de versão não detectada no que li (só o início do texto); a fonte da ficha é a página.
-- **Atenção (nota para o texto):** a página e o agente descrevem o conteúdo como: pipeline zero-shot de LLM para atributos de títulos; avaliação em 1.200 pares de um catálogo brasileiro de e-commerce; F1 de matching de 0,44 a 0,78 por modelo; só o melhor supera o TF-IDF (+18,7 pontos, IC95% [+1,1; +37,3]). **Isso é um descritivo de e-commerce (Mercado Livre, segundo o agente que leu o texto)**, o que difere do papel que o `CLAUDE.md` dá à "TAIL" nos dados exploratórios do TCC (30 positivos, outro domínio). **Pergunta P5: o artigo e o benchmark da TAIL usados no TCC são o mesmo trabalho?**
+- **Atenção (nota para o texto):** a página e o agente descrevem o conteúdo como: pipeline zero-shot de LLM para atributos de títulos; avaliação em 1.200 pares de um catálogo brasileiro de e-commerce; F1 de matching de 0,44 a 0,78 por modelo; só o melhor supera o TF-IDF (+18,7 pontos, IC95% [+1,1; +37,3]). **Isso é um descritivo de e-commerce (Mercado Livre, segundo o agente que leu o texto)**, o que difere do papel que o `CLAUDE.md` dá à "TAIL" nos dados exploratórios do TCC (30 positivos, outro domínio). **P5 (resolvida em 2026-12-07, resposta do autor): sim, o artigo da WESAAC é o trabalho da TAIL a que o `CLAUDE.md` e os registros se referem.** Os 30 positivos usados como teste exploratório no TCC são o recorte do TCC sobre esse trabalho; a descrição do artigo (e-commerce, 1.200 pares) vale para o artigo, e o texto do TCC deve separar as duas coisas.
 - **Sustenta (Trabalhos Correlatos):** "A TAIL avalia LLMs zero-shot para normalizar títulos de produtos em português e reporta F1 de matching de 0,44 a 0,78, sem fine-tuning."
 - **Grupo:** UFPB e UNIPÊ (**mesma instituição do autor e do orientador**; declarar autoria/vínculo no texto).
 
@@ -482,8 +482,8 @@ Trabalhos sem LLM, de baixo peso: UFMS (product matching, dados em inglês), UFC
 - **P1.** Região de preço da GCP: a página lista Iowa (`us-central1`) primeiro, mas **não deu para saber a região dos valores exibidos**. Qual região vale, e o preço da plataforma Dharma tem relação com a GCP?
 - **P2.** Conferir no navegador se as colunas da tabela A3 batem com a ordem acima (preço padrão, flex, calendário, spot, CUD 1 e 3 anos).
 - **P3.** Preço da GPU: dividir por 8 (derivado, declarado) ou cortar o dólar da GPU? **P3b:** o Luna roda no Azure; aceita "preço de lista da API da OpenAI" no texto?
-- **P4.** Grafia do coautor na TAIL: a página e a Crossref escrevem "BrennoHenrique" (sem espaço). O BibTeX proposto mantém a grafia da fonte; corrijo para "Brenno Henrique" (como no PDF)?
-- **P5.** O artigo da WESAAC (1.200 pares, catálogo de e-commerce, 3 LLMs via API) é o mesmo trabalho ao qual o `CLAUDE.md` chama de "TAIL" (dados exploratórios, 30 positivos)? Se for outro recorte, o texto precisa dizer qual.
+- **P4.** (Respondida: "Brenno Henrique", aplicada no `.bib` e na ficha 15.)
+- **P5.** (Respondida: sim, é o mesmo trabalho da TAIL; ver ficha 15.)
 - **P6.** Falta fonte primária verificada para "small language model" como termo; quer que eu busque uma na próxima rodada, ou dispensamos?
 - **P7.** Incluir O1 (STEPMatch) e O2 (SBBD 2026) em Trabalhos Correlatos? O1 muda a frase da lacuna.
 - **P8.** Wang et al. (2025): aceita `booktitle` com o nome oficial "31st International Conference on Computational Linguistics" (não confirmado na fonte lida) ou prefere "Proceedings of COLING 2025"?
