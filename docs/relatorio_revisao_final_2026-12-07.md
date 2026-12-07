@@ -567,3 +567,10 @@ Nenhum número mudou. Verificação: `make latex DOC=tcc_artigo` sem `Overfull` 
 - **Não aplicados:** D8, D9 (M1 a M3), M5 (caixa dos títulos e "ground truth" em 3.2), M6 (pontos de linguagem), M14 (página "Apêndices"), M16 (título com termos em inglês), D12.
 - **"Prof. Dr." na capa (D10):** o modelo traz "Prof. Dr."; o texto traz "Prof.". Mantive "Prof." porque o título acadêmico do orientador não está em nenhum registro do repositório. Se for "Dr.", é só acrescentar em `\autor`.
 - **Itálico (D10):** li "itálico só em *zero-shot*" como a regra para o conjunto inconsistente do M15. Os termos que já saíam em itálico de modo consistente (*match*, *não-match*, *bootstrap*, *softmax*, *dry run*, as glosas em inglês) não foram tocados. Se a intenção era tirar o itálico de todos os demais, é uma passada à parte.
+
+### 7.1 Resoluções posteriores (2026-12-07)
+
+- **H100 de 80 GB:** confirmado pela Dharma, informado pelo autor. Voltou ao texto como "GPU H100 de 80~GB (*tier* `h100-x1`)" em 3.2 e 4.2, sem "NVIDIA". A Tabela 26 ("1 GPU H100 80 GB") passa a ser coerente com o texto, e não há mais o que corrigir em `comparar_inferencia_local_pxp.py`. A origem do dado é a confirmação verbal da Dharma; não há registro escrito no repositório além do comentário de `configs/custo_computacional.yaml:14`.
+- **Capa:** "Prof. Dr. Hilton Martins de Brito Ramalho", como no modelo (título informado pelo autor).
+- **MLX:** descrição conferida na página oficial do projeto (`github.com/ml-explore/mlx`, "an array framework for machine learning on Apple silicon"); o texto passou a "biblioteca de arrays para aprendizado de máquina em processadores Apple".
+- **Itálico:** mantida a leitura da seção 7 (itálico só em *zero-shot* no conjunto do M15; os demais termos já consistentes não foram tocados).
