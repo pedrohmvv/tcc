@@ -1,0 +1,42 @@
+# Entradas da tabela de custo computacional (tab_custo_computacional_pxp.tex), gerada por
+# scripts/comparar_inferencia_local_pxp.py. Sem seed: nada aqui é estocástico.
+#
+# Regra de ouro (D21): NENHUM preço em dólar vem de memória, de texto de assistente de IA ou de
+# tabela sem origem. Uma linha de `precos` só entra na tabela se tiver, ao mesmo tempo:
+#   - valor_usd    número >= 0;
+#   - fonte        texto não vazio (documento ou página oficial, de preferência com URL);
+#   - acessado_em  data ISO (AAAA-MM-DD) do dia em que a fonte foi lida.
+# Linha incompleta é omitida pelo gerador (com aviso no log), nunca preenchida por padrão.
+# Os preços oficiais chegam da F3 (verificação em fonte primária); até lá a lista fica vazia.
+# Sem custo em dólar da energia: decisão do autor de 2026-12-06 (sem tarifa nem câmbio).
+versao: 1
+
+# Tempos medidos na plataforma (1x H100 80 GB, tier h100-x1). A duração é calculada pelo gerador
+# como `terminou_em` - `enviado_em` do registro de execução (inclui fila e fechamento da task).
+execucoes_plataforma:
+  - id: treino
+    rotulo: "Treino SFT do modelo final (LoRA)"
+    registro: resultados/treino/execucao_pxp_treino_c55cf9cb-0a8d-4183-b67e-01f0e665f21f.json
+  - id: validacao
+    rotulo: "Inferência na validação"
+    registro: resultados/treino/execucao_pxp_validacao-lora-r1_ac451718-ee1a-42c9-93e7-2b3d939ff3d5.json
+  - id: teste
+    rotulo: "Inferência no teste"
+    registro: resultados/treino/execucao_pxp_teste-lora-r1_0f317924-cc43-49f4-a830-260b4ba601b3.json
+  - id: tail
+    rotulo: "Inferência na TAIL (exploratório)"
+    registro: resultados/treino/execucao_pxp_tail-benchmark-lora-r1_4a435c0b-6906-4c3d-9b64-853d2d737b25.json
+
+# Baseline externo gpt-6-luna no teste: o gerador lê chamadas, tokens médios e latência do registro
+# de importação (tokens totais = média x chamadas).
+luna:
+  rotulo: "Baseline externo gpt-6-luna, teste"
+  importacao: resultados/treino/importacao_pxp_teste_gpt_6_luna.json
+
+# Preços em dólar (vazia de propósito, ver a regra acima). Formato de cada item:
+#   - id: luna_entrada
+#     rotulo: "gpt-6-luna, entrada (US$ por 1 milhão de tokens)"
+#     valor_usd: 0.0
+#     fonte: "https://..."
+#     acessado_em: 2026-12-07
+precos: []

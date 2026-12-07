@@ -211,6 +211,7 @@ NOMES_PROTEGIDOS = frozenset(
         "tab_vocabulario", "tab_formas_unidade", "tab_exemplos_ruido", "fig_comprimento_descricoes",
         "fig_jaccard_lojas", "tab_recall_blocagem", "tab_recall_blocagem_pxp",
         "tab_criterios_selecao_slm", "tab_cronograma_execucao", "fig_pipeline",
+        "tab_inferencia_local_pxp", "tab_custo_computacional_pxp",
     }
 )  # fmt: skip
 

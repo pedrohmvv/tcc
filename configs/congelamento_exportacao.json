@@ -28,6 +28,15 @@
       "mudanca": "tab_taxonomia_erros_pxp e tab_exemplos_erros_pxp passam a ser geradas de dados/processados/anotacoes_erros_lora_pxp.csv e taxonomia_erros_lora_pxp.csv (insumos privados, fora do git; o 06 para com erro claro se faltarem e confere que a classificação cobre exatamente os FP e FN do LoRA no teste, com o mesmo tipo e score), só do Cross-Encoder; nova montar_longtabela; figura() ganha o parâmetro fonte e a figura de curvas cita o trainer_state.json; tab_execucao formata hiperparâmetro float com vírgula (_fmt_hiperparametro); NOMES_PROTEGIDOS perde tab_comparacao_modelos, tab_matriz_confusao, tab_coeficientes_modelo, tab_dicionario_dados e tab_estatisticas_descritivas (os cinco .tex do template foram removidos; o 06 nunca os gerou). calcular_erros, classificar_erro e o CSV avaliacao_pxp_erros ficam como estavam, mas deixam de alimentar o texto. As fontes (\\fonte) de tab_composicao_teste_pxp, tab_kappa_reteste_pxp, tab_sensibilidade_teste_pxp e tab_execucao_treino_pxp perdem a referência a ADR e a spec (o texto do TCC não cita ADR); só texto da fonte. Nenhuma métrica nova e nenhuma mudança no cálculo; allowlist sem nome novo. Verificado: os 41 CSVs de resultados/metricas/ têm sha256 idêntico antes e depois de rodar o 06 sobre os resultados existentes.",
       "sha256_anterior": "717c0d923c439d7f8505ef40c3069920e763e4828dd97db08e67dc25b9bd1047",
       "sha256_novo": "3e3cdcc956ed47a4ef6b61484a7e718c2bcafcdc205b81a637eb25014444a904"
+    },
+    {
+      "data": "2026-12-07",
+      "depois_de_qualquer_predicao_do_pxp_do_luna_e_da_tail": true,
+      "insumo": "script_06",
+      "motivo": "preparação do texto final (plano de finalização, D20 e D22 do autor, 2026-12-07): o comparador da inferência local passa a gerar duas tabelas .tex (inferência local e custo computacional); o teste de guarda exige dono para todo arquivo de latex/",
+      "mudanca": "NOMES_PROTEGIDOS ganha tab_inferencia_local_pxp e tab_custo_computacional_pxp (gerados por scripts/comparar_inferencia_local_pxp.py, não pelo 06); com isso o 06 recusa gravar esses dois nomes. Só a constante muda: nenhuma métrica, tabela ou figura do 06 muda, allowlist de saídas do 06 sem nome novo.",
+      "sha256_anterior": "3e3cdcc956ed47a4ef6b61484a7e718c2bcafcdc205b81a637eb25014444a904",
+      "sha256_novo": "05ad4300fb16730a54d30dcccfb3f0fb889a5c07df0bca5b93b9545a4114eb73"
     }
   ],
   "insumos": {
@@ -45,7 +54,7 @@
     },
     "script_06": {
       "caminho": "scripts/06_avaliacao_exportacao.py",
-      "sha256": "3e3cdcc956ed47a4ef6b61484a7e718c2bcafcdc205b81a637eb25014444a904"
+      "sha256": "05ad4300fb16730a54d30dcccfb3f0fb889a5c07df0bca5b93b9545a4114eb73"
     }
   },
   "versao": 1

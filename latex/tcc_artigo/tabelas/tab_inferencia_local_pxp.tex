@@ -1,0 +1,20 @@
+% Gerado automaticamente por scripts/comparar_inferencia_local_pxp.py — não editar à mão.
+% Fonte: resultados/inferencia_local/comparacao_teste_completa.csv e resultados/inferencia_local/energia/energia_teste_*.json.
+\begin{table}[htbp]
+\centering
+\caption{Inferência local do modelo final no teste (290 pares): variação do F1 contra o L1 e recursos}
+\label{tab:inferencia-local-pxp}
+\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrcrrr}
+\toprule
+Variante & F1 pond. & $\Delta$F1 (IC 95\%) & Trocas & Aceit. & Mem. (GB) & s/par & mWh/par \\
+\midrule
+L1 (PyTorch) & 0,847 & -- & -- & -- & 5,04 & 0,229 & 0,743 \\
+M16 (MLX) & 0,847 & 0,0000 [0,0000; 0,0000] & 0 & sim & 3,98 & 0,190 & 0,905 \\
+M8 (MLX) & 0,841 & $-$0,0064 [$-$0,0210; 0,0000] & 2 & sim & 2,30 & 0,189 & 0,914 \\
+M4 (MLX) & 0,826 & $-$0,0217 [$-$0,0502; $-$0,0047] & 5 & não & 1,36 & 0,190 & 0,884 \\
+\bottomrule
+\end{tabular}
+\vspace{2mm}
+\fonte{Elaborado pelo autor a partir das predições e das medições locais (Apple M4; energia incremental estimada por powermetrics)}
+\end{table}

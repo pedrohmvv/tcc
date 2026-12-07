@@ -10,19 +10,34 @@ muda ≤ 3 decisões frente ao L1 E o limite inferior do IC 95% do ΔF1 ≥ −0
 Lê o rótulo do teste (via `carregar_teste` do 06), como o pré-registro autoriza para estas métricas.
 Bootstrap: seed 42, n_boot 10.000, nível 0,95 (igual ao harness).
 
-Uso: uv run python scripts/comparar_inferencia_local_pxp.py [--raiz .]
+Também gera, sem recalcular nada, as duas tabelas LaTeX do texto (D20, D22): a da inferência local
+(`tab_inferencia_local_pxp.tex`, a partir do CSV completo e dos registros de energia) e a de custo
+(`tab_custo_computacional_pxp.tex`, a partir de `configs/custo_computacional.yaml` e dos
+registros de execução). Linha de preço em dólar sem `fonte` e `acessado_em` é omitida (D21).
+
+Uso: uv run python scripts/comparar_inferencia_local_pxp.py [--raiz .] [--so-tex]
+  --so-tex  só gera os `.tex` a partir do CSV completo já gravado (não recalcula nem lê o rótulo).
 """
 
 from __future__ import annotations
 
 import argparse
+import datetime as dt
 import importlib.util
 import json
+import logging
+import math
+from collections.abc import Mapping
+from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 from types import ModuleType
+from typing import Any
 
 import numpy as np
 import pandas as pd
+import yaml
+
+log = logging.getLogger(__name__)
 
 SEED, N_BOOT, NIVEL = 42, 10_000, 0.95
 MARGEM_DELTA_F1 = -0.05
@@ -38,6 +53,19 @@ METODOS = {
     "Luna": PASTA / "externos/produto_produto_teste_gpt_6_luna.parquet",
 }
 REFERENCIA = "L1"
+CSV_COMPLETO = Path("resultados/inferencia_local/comparacao_teste_completa.csv")
+PASTA_ENERGIA = Path("resultados/inferencia_local/energia")
+CONFIG_CUSTO = Path("configs/custo_computacional.yaml")
+TEX_INFERENCIA = Path("latex/tcc_artigo/tabelas/tab_inferencia_local_pxp.tex")
+TEX_CUSTO = Path("latex/tcc_artigo/tabelas/tab_custo_computacional_pxp.tex")
+VARIANTES_LOCAIS = {
+    "L1": "L1 (PyTorch)",
+    "M16": "M16 (MLX)",
+    "M8": "M8 (MLX)",
+    "M4": "M4 (MLX)",
+}
+SCRIPT = "scripts/comparar_inferencia_local_pxp.py"
+TRACO = "--"
 
 
 def _carregar(nome: str, arquivo: str) -> ModuleType:
@@ -109,12 +137,243 @@ def comparar(raiz: Path) -> pd.DataFrame:
     return pd.DataFrame(linhas)
 
 
+_F06: ModuleType | None = None
+
+
+def _f06() -> ModuleType:
+    """O 06, só para os formatadores (`fmt_*`, `escapar_latex`); carregado uma vez."""
+    global _F06
+    if _F06 is None:
+        _F06 = _carregar("avaliacao_exportacao_cmp", "06_avaliacao_exportacao.py")
+    return _F06
+
+
+def _cabecalho(proveniencia: str) -> str:
+    return f"% Gerado automaticamente por {SCRIPT} — não editar à mão.\n% {proveniencia}\n"
+
+
+def _montar_tabela(
+    *,
+    legenda: str,
+    rotulo: str,
+    alinhamento: str,
+    cabecalho: list[str],
+    corpo: list[str],
+    fonte: str,
+    proveniencia: str,
+    tamanho: str = "\\small",
+) -> str:
+    """`table` booktabs; `corpo` já vem em LaTeX (linhas `a & b \\\\` e `\\midrule`)."""
+    return (
+        _cabecalho(proveniencia)
+        + "\\begin{table}[htbp]\n\\centering\n"
+        + f"\\caption{{{legenda}}}\n\\label{{{rotulo}}}\n{tamanho}\n"
+        + f"\\begin{{tabular}}{{{alinhamento}}}\n\\toprule\n"
+        + " & ".join(cabecalho)
+        + " \\\\\n\\midrule\n"
+        + "\n".join(corpo)
+        + "\n\\bottomrule\n\\end{tabular}\n\\vspace{2mm}\n"
+        + f"\\fonte{{{fonte}}}\n\\end{{table}}\n"
+    )
+
+
+def _sim_nao(valor: object) -> str:
+    if valor is None or (isinstance(valor, float) and math.isnan(valor)):
+        return TRACO
+    return "sim" if bool(valor) else "não"
+
+
+def tabela_inferencia_local_tex(completa: pd.DataFrame, energia: Mapping[str, float]) -> str:
+    """Tabela da inferência local (L1, M16, M8, M4), `com_adjudicacao` (versão primária).
+
+    `completa` é o CSV completo do comparador; `energia` mapeia variante → energia incremental por
+    par em Wh. Nada é recalculado: só formatado (vírgula decimal, negativo em modo matemático).
+    """
+    f = _f06()
+    base = completa[completa["versao"] == "com_adjudicacao"].set_index("metodo")
+    corpo = []
+    for variante, nome in VARIANTES_LOCAIS.items():
+        if variante not in base.index:
+            raise ValueError(f"variante {variante} ausente do CSV completo (com_adjudicacao)")
+        r = base.loc[variante]
+        wh = energia.get(variante)
+        corpo.append(
+            " & ".join(
+                [
+                    nome,
+                    f.fmt_num(r["f1_ponderado"], 3),
+                    f.fmt_com_ic(r["delta_f1_vs_L1"], r["delta_ic_baixo"], r["delta_ic_alto"], 4),
+                    f.fmt_int(r["decisoes_trocadas_vs_L1"]),
+                    _sim_nao(r.get("h2_aceitavel")),
+                    f.fmt_num(r["memoria_pico_gb"], 2),
+                    f.fmt_num(r["tempo_por_par_s"], 3),
+                    f.fmt_num(None if wh is None else wh * 1000, 3),
+                ]
+            )
+            + " \\\\"
+        )
+    return _montar_tabela(
+        legenda=(
+            "Inferência local do modelo final no teste (290 pares): "
+            "variação do F1 contra o L1 e recursos"
+        ),
+        rotulo="tab:inferencia-local-pxp",
+        alinhamento="lrrrcrrr",
+        cabecalho=[
+            "Variante",
+            "F1 pond.",
+            "$\\Delta$F1 (IC 95\\%)",
+            "Trocas",
+            "Aceit.",
+            "Mem. (GB)",
+            "s/par",
+            "mWh/par",
+        ],
+        corpo=corpo,
+        fonte=(
+            "Elaborado pelo autor a partir das predições e das medições locais "
+            "(Apple M4; energia incremental estimada por powermetrics)"
+        ),
+        proveniencia=f"Fonte: {CSV_COMPLETO} e {PASTA_ENERGIA}/energia_teste_*.json.",
+        tamanho="\\footnotesize\\setlength{\\tabcolsep}{3pt}",
+    )
+
+
+def carregar_custo(caminho: Path) -> dict[str, Any]:
+    """Lê o YAML de custo; falha cedo se faltar uma das três seções."""
+    cfg = yaml.safe_load(caminho.read_text(encoding="utf-8"))
+    for chave in ("execucoes_plataforma", "luna", "precos"):
+        if chave not in cfg:
+            raise ValueError(f"{caminho}: seção `{chave}` ausente")
+    return cfg  # type: ignore[no-any-return]
+
+
+def _data_iso(valor: object) -> dt.date | None:
+    if isinstance(valor, dt.datetime):
+        return valor.date()
+    if isinstance(valor, dt.date):
+        return valor
+    if isinstance(valor, str):
+        try:
+            return dt.date.fromisoformat(valor.strip())
+        except ValueError:
+            return None
+    return None
+
+
+def precos_validos(precos: list[Mapping[str, Any]]) -> list[dict[str, Any]]:
+    """Linhas de preço com valor, fonte e data de acesso; as demais são omitidas (D21)."""
+    validos: list[dict[str, Any]] = []
+    for linha in precos:
+        valor = linha.get("valor_usd")
+        fonte = linha.get("fonte")
+        data = _data_iso(linha.get("acessado_em"))
+        ok_valor = (
+            isinstance(valor, int | float) and not isinstance(valor, bool) and valor >= 0
+        )  # fmt: skip
+        texto_fonte = fonte.strip() if isinstance(fonte, str) else ""
+        if not (ok_valor and texto_fonte and data is not None and linha.get("rotulo")):
+            log.warning("preço %r omitido: sem valor, fonte ou data de acesso", linha.get("id"))
+            continue
+        validos.append({**linha, "fonte": texto_fonte, "acessado_em": data})
+    return validos
+
+
+def _fmt_minutos(minutos: float) -> str:
+    """Minutos com uma casa, vírgula e arredondamento meio para cima (18,25 → 18,3)."""
+    valor = Decimal(repr(round(minutos, 6))).quantize(Decimal("0.1"), rounding=ROUND_HALF_UP)
+    return f"{valor}".replace(".", ",")
+
+
+def _minutos(registro: Mapping[str, Any]) -> float:
+    def instante(chave: str) -> dt.datetime:
+        return dt.datetime.fromisoformat(str(registro[chave]).replace("Z", "+00:00"))
+
+    return (instante("terminou_em") - instante("enviado_em")).total_seconds() / 60
+
+
+def tabela_custo_tex(cfg: Mapping[str, Any], raiz: Path) -> str:
+    """Tabela de custo: tempo na plataforma, tokens do Luna e (só com fonte) preços em dólar."""
+    f = _f06()
+    celula_origem = "\\raggedright\\arraybackslash"
+    corpo = ["\\multicolumn{3}{l}{\\textit{Modelo final na plataforma (1 GPU H100 80 GB)}} \\\\"]
+    for ex in cfg["execucoes_plataforma"]:
+        registro = json.loads((raiz / ex["registro"]).read_text(encoding="utf-8"))
+        corpo.append(
+            f"{f.escapar_latex(ex['rotulo'])} & {_fmt_minutos(_minutos(registro))} min & "
+            "registro de execução \\\\"
+        )
+    lu = cfg["luna"]
+    imp = json.loads((raiz / lu["importacao"]).read_text(encoding="utf-8"))
+    n = imp["n_chamadas"]
+    corpo += [
+        "\\midrule",
+        f"\\multicolumn{{3}}{{l}}{{\\textit{{{f.escapar_latex(lu['rotulo'])}}}}} \\\\",
+        f"Chamadas & {f.fmt_int(n)} & registro de importação \\\\",
+        f"Tokens de entrada & {f.fmt_int(imp['prompt_tokens_medio'] * n)} & "
+        "registro de importação \\\\",
+        f"Tokens de saída & {f.fmt_int(imp['completion_tokens_medio'] * n)} & "
+        "registro de importação \\\\",
+        f"Latência média por chamada & {f.fmt_num(imp['latencia_media_s'], 2)} s & "
+        "registro de importação \\\\",
+    ]
+    validos = precos_validos(cfg["precos"])
+    if validos:
+        corpo += ["\\midrule", "\\multicolumn{3}{l}{\\textit{Preços de referência (US\\$)}} \\\\"]
+        for p in validos:
+            origem = f"{f.escapar_latex(p['fonte'])}, acesso em {p['acessado_em']:%d/%m/%Y}"
+            corpo.append(
+                f"{f.escapar_latex(p['rotulo'])} & {f.fmt_num(p['valor_usd'], 2)} & {origem} \\\\"
+            )
+    return _montar_tabela(
+        legenda="Custo computacional do modelo final e do baseline externo",
+        rotulo="tab:custo-computacional-pxp",
+        alinhamento=f"lr>{{{celula_origem}}}p{{4.2cm}}",
+        cabecalho=["Item", "Valor", "Origem"],
+        corpo=corpo,
+        fonte="Elaborado pelo autor a partir dos registros de execução e de importação",
+        proveniencia=f"Fonte: {CONFIG_CUSTO} e os registros nele indicados.",
+    )
+
+
+def energia_por_variante(raiz: Path) -> dict[str, float]:
+    """Energia incremental por par (Wh) de cada variante local, dos registros de energia."""
+    saida = {}
+    for variante in VARIANTES_LOCAIS:
+        arquivo = raiz / PASTA_ENERGIA / f"energia_teste_{variante}.json"
+        saida[variante] = float(
+            json.loads(arquivo.read_text(encoding="utf-8"))["energia_por_par_wh"]
+        )
+    return saida
+
+
+def gerar_tex(raiz: Path) -> list[Path]:
+    """Grava as duas tabelas `.tex` a partir do CSV completo já gravado e do YAML de custo."""
+    completa = pd.read_csv(raiz / CSV_COMPLETO)
+    destinos = {
+        raiz / TEX_INFERENCIA: tabela_inferencia_local_tex(completa, energia_por_variante(raiz)),
+        raiz / TEX_CUSTO: tabela_custo_tex(carregar_custo(raiz / CONFIG_CUSTO), raiz),
+    }
+    for caminho, conteudo in destinos.items():
+        caminho.parent.mkdir(parents=True, exist_ok=True)
+        caminho.write_text(conteudo, encoding="utf-8")
+    return list(destinos)
+
+
 def principal(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--raiz", type=Path, default=Path("."))
-    raiz = ap.parse_args(argv).raiz
+    ap.add_argument(
+        "--so-tex", action="store_true", help="só gera os .tex a partir do CSV completo"
+    )
+    args = ap.parse_args(argv)
+    raiz = args.raiz
+    if args.so_tex:
+        for caminho in gerar_tex(raiz):
+            print(json.dumps({"saida": str(caminho)}))
+        return 0
     tabela = comparar(raiz)
-    destino = raiz / "resultados/inferencia_local/comparacao_teste_completa.csv"
+    destino = raiz / CSV_COMPLETO
     if destino.exists():
         raise SystemExit(f"{destino} já existe; não sobrescrevo.")
     recursos = raiz / "resultados/inferencia_local/recursos_teste.csv"
@@ -129,6 +388,8 @@ def principal(argv: list[str] | None = None) -> int:
     with pd.option_context("display.width", 200, "display.max_columns", 20, "display.precision", 4):
         print(tabela[tabela["versao"] == "com_adjudicacao"].dropna(axis=1, how="all").T.to_string())
     print(json.dumps({"saida": str(destino), "seed": SEED, "n_boot": N_BOOT}))
+    for caminho in gerar_tex(raiz):
+        print(json.dumps({"saida": str(caminho)}))
     return 0
 
 
