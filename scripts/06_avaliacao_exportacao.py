@@ -1833,8 +1833,8 @@ def tab_exemplos(anotacoes: pd.DataFrame, prov: str) -> str:
         cabecalho=["N.º", "Tipo", "Descrição A", "Descrição B", "Score", "Cat.", "Observação"],
         linhas=linhas,
         fonte=(
-            "Elaborado pelo autor a partir do teste anotado. Score: fração das 64 amostras em que o "
-            "Cross-Encoder respondeu ``mesmo produto''. "
+            "Elaborado pelo autor a partir do teste anotado. Score: fração das 64 amostras em "
+            "que o Cross-Encoder respondeu ``mesmo produto''. "
             "Categorias na Tabela~\\ref{tab:taxonomia-erros-pxp}"
         ),
         proveniencia=prov,

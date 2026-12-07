@@ -45,7 +45,7 @@
       "motivo": "revisão final do texto (F5, decisão do autor, 2026-12-07): defeitos de formato nas tabelas geradas apontados na checagem de leitura",
       "mudanca": "tab_composicao_teste_pxp e tab_validacao_por_estrato_pxp: a coluna $N_h$ passa de fmt_num(…, 1) para fmt_int(…) (342588,0 vira 342.588; vale também para o total); a nota de fonte de tab_exemplos_erros_pxp passa a dizer «fração das 64 amostras em que o Cross-Encoder respondeu mesmo produto» em vez de «probabilidade atribuída». Só formato de célula e texto de nota: nenhuma métrica, tabela ou figura nova, allowlist sem nome novo. Verificado: os 41 CSVs de resultados/metricas/ têm sha256 idêntico antes e depois de rodar o 06 sobre os resultados existentes.",
       "sha256_anterior": "05ad4300fb16730a54d30dcccfb3f0fb889a5c07df0bca5b93b9545a4114eb73",
-      "sha256_novo": "bfc27db0540b872de7488a1ec21fc30e4a5012b7bcf5a4b2564e04208823118d"
+      "sha256_novo": "fd88d245bdf2d630daabc2107e986751b21305fd1282800c9aa5f8f33b18b413"
     }
   ],
   "insumos": {
@@ -63,7 +63,7 @@
     },
     "script_06": {
       "caminho": "scripts/06_avaliacao_exportacao.py",
-      "sha256": "bfc27db0540b872de7488a1ec21fc30e4a5012b7bcf5a4b2564e04208823118d"
+      "sha256": "fd88d245bdf2d630daabc2107e986751b21305fd1282800c9aa5f8f33b18b413"
     }
   },
   "versao": 1
