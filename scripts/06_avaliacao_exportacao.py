@@ -1188,7 +1188,7 @@ def tab_composicao(teste: Teste, prov: str) -> str:
             fmt_int(r.n_final),
             fmt_int(r.n_match),
             fmt_int(r.n_autor_adjudicacao),
-            fmt_num(teste.populacao[str(r.estrato)], 1),
+            fmt_int(teste.populacao[str(r.estrato)]),
         )  # fmt: skip
         for r in resumo.itertuples(index=False)
     ]
@@ -1196,7 +1196,7 @@ def tab_composicao(teste: Teste, prov: str) -> str:
         fmt_int(resumo[c].sum())
         for c in ("n_sorteados", "n_incerto_excluido", "n_final", "n_match", "n_autor_adjudicacao")
     ]
-    linhas += [LINHA_MEIA, linha("Total", *total, fmt_num(sum(teste.populacao.values()), 1))]
+    linhas += [LINHA_MEIA, linha("Total", *total, fmt_int(sum(teste.populacao.values())))]
     return montar_tabela(
         legenda="Composição do teste produto $\\times$ produto por estrato de score",
         rotulo="tab:composicao-teste-pxp",
@@ -1522,7 +1522,7 @@ def tab_validacao_estratos(validacao: pd.DataFrame, prov: str) -> str:
     linhas = [
         linha(
             nome_estrato(str(r.estrato)),
-            fmt_num(r.populacao, 1),
+            fmt_int(r.populacao),
             fmt_int(r.n_validacao),
             fmt_int(r.n_match_validacao),
             fmt_num(r.peso_por_par, 2),
@@ -1833,8 +1833,8 @@ def tab_exemplos(anotacoes: pd.DataFrame, prov: str) -> str:
         cabecalho=["N.º", "Tipo", "Descrição A", "Descrição B", "Score", "Cat.", "Observação"],
         linhas=linhas,
         fonte=(
-            "Elaborado pelo autor a partir do teste anotado. Score: probabilidade atribuída pelo "
-            "Cross-Encoder à resposta ``mesmo produto''. "
+            "Elaborado pelo autor a partir do teste anotado. Score: fração das 64 amostras em que o "
+            "Cross-Encoder respondeu ``mesmo produto''. "
             "Categorias na Tabela~\\ref{tab:taxonomia-erros-pxp}"
         ),
         proveniencia=prov,
