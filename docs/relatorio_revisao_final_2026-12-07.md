@@ -529,3 +529,41 @@ Depois da aplicação: `make latex` sem `Overfull`; `make auditar-tcc` com 0 ERR
 - D8 a D12.
 
 O título da subseção 3.1 ("...e ground truth") só muda com o M5.
+
+---
+
+## 7. Segunda aplicação (2026-12-07, com aval do autor)
+
+Decisões do autor: itens já aplicados confirmados e comitados (B1 a B3, I1 a I4, I6); retirar do texto o que não foi verificado; aplicar M7 a M13; D5, D6, D7 e D11 aprovados; D8 e D9 **não** feitos (sem scripts, sem regeneração); M4 pela via da frase; D10 como abaixo; Recall@K e MRR não são lacuna (decisão P3 do harness, 2026-11-16: dispensados no teste produto × produto).
+
+| Item | Mudança |
+|---|---|
+| Não verificado | 3.2: removida a oração dos "201 idiomas e dialetos"; 3.2 e 4.2: "GPU H100 (*tier* `h100-x1`)", sem "NVIDIA" nem "80 GB" |
+| M7 | Discussão: "Três resultados não confirmaram o que se esperava, e os três são informativos" |
+| M8 | Introdução remete à Seção 2.4 ("os limites da busca que os identificou"); a ressalva da data e do alcance da busca fica só em 2.4 |
+| M9 | `\hypersetup{pdftitle, pdfauthor}` antes de `\begin{document}`; título e autor conferidos nos metadados do PDF |
+| M10 | `referencias.bib`: `{{QWEN TEAM}}` e `{{OPENAI}}`; o resto das entradas não mudou |
+| M11 | `\path` trocado por `\texttt` (com `\_` e pontos de quebra) nos Apêndices A e B; sai sem os `<...>`; `\emergencystretch=3em` no preâmbulo para o caminho do Apêndice A não passar da margem |
+| M12 | Expandidos no primeiro uso do corpo: CNPq, TF-IDF, API, GPU, IC e MLX. A expansão do MLX ("biblioteca de aprendizado de máquina da Apple para seus processadores") é descrição genérica, não tem ficha nem fonte no repositório: **conferir** |
+| M13 | Considerações, limitações: o gerador dos sintéticos ser o mesmo Luna da referência externa, e o diagnóstico lexical (8 dos 290 pares do teste com cosseno de 0,9 ou mais contra o treino), ambos remetendo à Seção 4.13 |
+| M4 | 4.11: "O M16 trocou 0 decisões (o L1m também, segundo o registro) e igualou o L1" |
+| D5 | Retirado o `\input` da Tabela 8 (`tab_execucao_treino_pxp`); 4.2 remete ao Apêndice B. O arquivo gerado continua em `tabelas/` |
+| D6 | Duas equações em 2.3: o peso `w_i = N_h/n_h` (Eq. 2.1, com as contagens ponderadas) e P, R e F1 ponderados (Eq. 2.2); 3.4 remete à Eq. 2.1 |
+| D7 | Nova subseção 3.1 "Coleta e Pré-processamento": só o parágrafo que abria a EDA (extrato de 10/09/2026, 30.259 registros, 1.129 duplicatas, 29.130 registros, a limpeza só removeu defeitos de coleta). A EDA ficou com uma frase de remissão; tabelas, figuras e números dela não mudaram. A introdução da Metodologia cita a nova subseção |
+| D11 | Objetivo específico (ix) (inferência local e quantização) em 1.1; Considerações listam o (ix) entre os objetivos cumpridos |
+| D10 | Itálico só em *zero-shot*, agora de forma consistente ("Qwen *zero-shot*" no corpo; *baselines*, *pipeline*, *score* e *pool* seguem sem itálico). Capa: já era a do modelo, sem e-mails (ver pendência) |
+
+**Fonte das equações (D6).** A definição está em `scripts/harness_avaliacao.py`, que o script 06 chama (`harness = baselines.harness`), e não no próprio 06:
+
+- peso: `pesos_pos_estratificados`, linhas 594 a 608: `populacao[e] / contagem[e]`, isto é, N_h/n_h com n_h contado na amostra recebida; `N_h = n_sorteados / prob_inclusao` (linhas 585 a 592);
+- contagens ponderadas: `contar_confusao`, linhas 72 a 103: TP, FP, FN e TN são somas dos pesos;
+- métricas: `precisao`, `recall` e `f1`, linhas 106 a 118: TP/(TP+FP), TP/(TP+FN) e 2TP/(2TP+FP+FN).
+
+Nenhum número mudou. Verificação: `make latex DOC=tcc_artigo` sem `Overfull` nem referência indefinida, 53 páginas; `make auditar-tcc` com 0 ERRO e os mesmos 6 AVISO; `make check` verde (2.479 testes passaram, 1 ignorado).
+
+**Pendências que dependem do autor ou de script:**
+
+- **A Tabela 26 ainda diz "1 GPU H100 80 GB"** (`tab_custo_computacional_pxp.tex:12`, gerada). A origem é `scripts/comparar_inferencia_local_pxp.py:308` (e o comentário de `configs/custo_computacional.yaml:14`). Só se corrige no script, com regeneração; não foi feito (D9).
+- **Não aplicados:** D8, D9 (M1 a M3), M5 (caixa dos títulos e "ground truth" em 3.2), M6 (pontos de linguagem), M14 (página "Apêndices"), M16 (título com termos em inglês), D12.
+- **"Prof. Dr." na capa (D10):** o modelo traz "Prof. Dr."; o texto traz "Prof.". Mantive "Prof." porque o título acadêmico do orientador não está em nenhum registro do repositório. Se for "Dr.", é só acrescentar em `\autor`.
+- **Itálico (D10):** li "itálico só em *zero-shot*" como a regra para o conjunto inconsistente do M15. Os termos que já saíam em itálico de modo consistente (*match*, *não-match*, *bootstrap*, *softmax*, *dry run*, as glosas em inglês) não foram tocados. Se a intenção era tirar o itálico de todos os demais, é uma passada à parte.
