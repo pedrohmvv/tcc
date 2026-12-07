@@ -224,6 +224,8 @@ Na inferência local, o score foi a probabilidade exata de \textit{A}, o \textit
 \label{sec:reprodutibilidade}
 
 A reprodutibilidade foi tratada como requisito. Todas as etapas estocásticas usaram sementes fixas (42 no pipeline, no treino e no \textit{bootstrap}; 43 no sorteio do reteste; 44 na auditoria; 20261125 na amostragem das respostas), e as configurações foram versionadas em arquivos YAML, com dependências do ambiente travadas. Antes da primeira leitura do teste, o \textit{hash} SHA-256 dos insumos da avaliação (configurações, scripts, partições e registros de execução) foi gravado em registros de congelamento; as mudanças posteriores foram registradas com data e justificativa. O registro de cada execução de treino, versionado e sem credenciais, guarda o enunciado e a configuração enviados, a versão da biblioteca, o modelo-base e sua revisão, o \textit{hash} de cada partição de dados, a semente, a camada de GPU e o estado da tarefa; as curvas de treino vêm do estado do treinador salvo no ponto de verificação. A reprodução é possível no nível do protocolo (mesma configuração, semente e versões): a igualdade bit a bit não é garantida, porque operações em GPU com bf16 não são determinísticas, e a execução do GPT-6 Luna não foi semeada. Os dados de origem (ALTA e TAIL) são públicos; o conjunto de teste anotado não foi publicado nesta etapa. O código interno da biblioteca de treinamento não integra o repositório, a descrição da plataforma e o uso de sua infraestrutura contam com a anuência da Dharma-AI, e nenhuma credencial é versionada.
+% Frase de reprodutibilidade a reinserir quando a PUB existir (com a URL do modelo no Hugging Face e o DOI do conceito do Zenodo):
+% O código do pipeline, as configurações e o adaptador LoRA final foram disponibilizados publicamente, em repositório de código (DOI do Zenodo: ...) e no Hugging Face Hub (URL do modelo: ...).
 
 % ============================================================
 % 4. RESULTADOS E DISCUSSÃO
@@ -231,42 +233,147 @@ A reprodutibilidade foi tratada como requisito. Todas as etapas estocásticas us
 \section{Resultados e Discussão}
 \label{sec:resultados}
 
+Esta seção reporta os resultados do protocolo congelado antes da primeira leitura do teste (Seção~\ref{sec:baselines-avaliacao}). Os métodos comparados são o Cross-Encoder com adaptador LoRA sobre o Qwen3.5-2B; o mesmo modelo-base sem adaptador (\textit{Qwen zero-shot}), que isola o efeito da especialização; quatro baselines lexicais (TF-IDF, BM25, Levenshtein e Jaccard); e, como referência externa exploratória, o GPT-6 Luna. Todas as estimativas de teste são pós-estratificadas e saem com intervalo de confiança \textit{bootstrap} estratificado, com e sem os pares adjudicados pelo autor. O texto relata o que foi feito e inclui os resultados nulos e negativos com o mesmo destaque dos positivos.
 
-% Frase de reprodutibilidade a reinserir quando a PUB existir (com a URL do modelo no Hugging Face e o DOI do conceito do Zenodo):
-% O código do pipeline, as configurações e o adaptador LoRA final foram disponibilizados publicamente, em repositório de código (DOI do Zenodo: ...) e no Hugging Face Hub (URL do modelo: ...).
 
 \subsection{Análise Exploratória}
 \label{sec:analise-exploratoria}
 
+A caracterização da base ALTA foi feita sobre um extrato consolidado de preços de 10 de setembro de 2026. O extrato tinha 30.259 registros, dos quais 1.129 (3,7\%) eram duplicatas exatas, idênticas em todas as colunas, removidas na limpeza; o resultado foram 29.130 registros, e toda a caracterização a seguir refere-se a essa base limpa. A limpeza removeu só defeitos objetivos de coleta e preservou o ruído linguístico de PDV, que é o objeto do estudo.
+
+Os registros vêm de oito redes de supermercado em sete localizações: seis localizações correspondem a estabelecimentos individuais e uma (\textit{CE, Várias Unidades}, 1.625 registros de uma única rede) agrega lojas sem identificá-las. A distribuição pelos três estados é equilibrada: 10.286 registros na Paraíba, 9.881 no Piauí e 8.963 no Ceará. Como a coleta foi pontual, de um único dia, a base não constitui série temporal nem representa o histórico acumulado pelo projeto, e nada nesta caracterização permite afirmar a estabilidade das descrições ao longo do tempo. Só 2,1\% das descrições distintas, após normalização de caixa e acentuação, aparecem de forma idêntica em mais de uma rede. Esse valor é um piso, e não a sobreposição real de produtos entre lojas: o mesmo produto raramente recebe a mesma descrição em redes diferentes.
+
+As descrições têm em média 38,7 caracteres e 6,3 tokens (Tabela~\ref{tab:comprimento-descricoes} e Figura~\ref{fig:comprimento-descricoes}), e carregam marca, embalagem, tamanho e variante.
+
+\input{tabelas/tab_comprimento_descricoes}
+
+\input{figuras/fig_comprimento_descricoes}
+
+Quanto ao ruído, 90,3\% das descrições trazem a quantidade colada à unidade de medida (por exemplo, \texttt{500G}), 74,2\% não contêm nenhum caractere acentuado, 24,0\% estão inteiramente em caixa alta e 3,4\% exibem marca explícita de abreviação ou truncamento, que é um piso, já que abreviações sem marca gráfica não são detectadas. Cada unidade de medida aparece em várias grafias; o grama, por exemplo, em cinco (Tabela~\ref{tab:formas-unidade}). Além disso, 376 grupos de produtos aparecem com os mesmos tokens em ordens diferentes entre redes. A Tabela~\ref{tab:exemplos-ruido} reúne exemplos reais de cada tipo; nos pares de unidade, as duas descrições são de produtos diferentes e ilustram apenas a variação de grafia da mesma unidade. A unidade estruturada (campos de valor e unidade normalizada) está ausente em 5,9\% dos registros, e entre esses só 7,8\% trazem a unidade no texto da descrição, o que limita a comparação de tamanho entre itens vendidos a peso ou por unidade.
+
+\input{tabelas/tab_formas_unidade}
+
+\input{tabelas/tab_exemplos_ruido}
+
+O vocabulário evidencia a especificidade do domínio (Tabela~\ref{tab:vocabulario}): dos 10.031 tipos de token, após normalização, 37\% ocorrem uma única vez e 60\% aparecem em uma única rede, e a similaridade de Jaccard entre os vocabulários das redes varia de 0,08 a 0,37 (Figura~\ref{fig:jaccard-lojas}). Esse quadro é evidência descritiva de que o mesmo produto é escrito de formas muito diferentes entre redes. Ele sustenta, mas não demonstra, a hipótese de que a similaridade textual simples é insuficiente: a comparação de desempenho cabe às seções seguintes.
+
+\input{tabelas/tab_vocabulario}
+
+\input{figuras/fig_jaccard_lojas}
+
 \subsection{Execução do treino}
 \label{sec:res-treino}
+
+O adaptador foi treinado em uma única execução (semente 42, sem busca de hiperparâmetros), em uma GPU NVIDIA H100 de 80~GB, em 20,5 minutos contados do envio ao término da tarefa, o que inclui a fila e não é tempo de GPU (Tabela~\ref{tab:custo-computacional-pxp}); a configuração está na Tabela~\ref{tab:execucao-treino-pxp}. O treino teve 41.071 pares (20.097 \textit{match} e 20.974 \textit{não-match}), dos quais 57,8\% derivam de títulos da TAIL, e a validação do treino, usada só para a perda de validação, teve 5.906 pares, 25 deles positivos. O limiar de decisão foi escolhido apenas nos 1.129 pares da validação que estão dentro da blocagem congelada (Seção~\ref{sec:res-validacao}).
+
+A menor perda de validação (0,0037) ocorreu no passo 1.400, de 2.568 passos em duas épocas, e esse ponto de verificação foi o usado em todas as inferências (Figura~\ref{fig:curvas-treino-pxp}). A perda de validação teve um pico no passo 1.600, já na segunda época, de cerca de seis vezes o mínimo, e se recuperou nas medições seguintes (0,0052 no passo 1.800); a causa do pico não foi investigada. Ao fim das duas épocas, a perda de validação ficou em 0,0041, próxima do mínimo.
+
+\input{tabelas/tab_execucao_treino_pxp}
+\input{figuras/fig_curvas_treino_pxp}
 
 \subsection{Limiar e desempenho na validação}
 \label{sec:res-validacao}
 
+O limiar de cada método foi o de maior F1 ponderado na validação, dentro da blocagem congelada (Tabelas~\ref{tab:limiares-validacao-pxp-limiar} e~\ref{tab:limiares-validacao-pxp-qualidade}); os estratos da validação estão na Tabela~\ref{tab:validacao-por-estrato-pxp}. O Cross-Encoder obteve F1 ponderado de 0,776 e PR-AUC de 0,704, contra 0,297 e 0,242 do Qwen zero-shot e F1 entre 0,270 e 0,511 dos baselines lexicais (PR-AUC entre 0,259 e 0,444). A ordem dos métodos é a da hipótese, mas a validação tem só 24 positivos dentro da blocagem, e isso aparece no intervalo do limiar do Cross-Encoder, que vai de 0,531 a 1,000, e no da PR-AUC (0,486 a 0,909, que se sobrepõe ao do BM25, de 0,255 a 0,684). O limiar escolhido (0,891, ou 57 das 64 amostras) também depende do peso dos estratos: sem os pesos, o mesmo critério daria 0,531. Na validação, portanto, o Cross-Encoder é o melhor método, mas a diferença de ranqueamento não está estabelecida; o ganho de F1 é o que aparece com mais clareza, e a seção seguinte o testa em dados não usados para escolher o limiar.
+
+\input{tabelas/tab_limiares_validacao_pxp}
+\input{tabelas/tab_validacao_por_estrato_pxp}
+
 \subsection{Desempenho no teste}
 \label{sec:res-teste}
+
+A Tabela~\ref{tab:resultados-teste-pxp} e a Figura~\ref{fig:f1-ic-pxp} resumem o desempenho; o relato por estrato está nas Tabelas~\ref{tab:teste-por-estrato-pxp-com} e~\ref{tab:teste-por-estrato-pxp-sem}, a composição do teste por estrato está na Tabela~\ref{tab:composicao-teste-pxp}, e a sensibilidade pré-registrada à adjudicação e à faixa de score mais baixa está na Tabela~\ref{tab:sensibilidade-teste-pxp}.
+
+O Cross-Encoder obteve F1 ponderado de 0,846 (IC de 0,678 a 0,957), com precisão de 0,788 e revocação de 0,913, contra 0,427 a 0,478 dos baselines lexicais, cujos intervalos (no máximo 0,626) ficam abaixo do limite inferior do Cross-Encoder. O Qwen zero-shot obteve 0,477 e errou principalmente por omissão (106 falsos negativos e um único falso positivo): o modelo sem especialização quase nunca responde que os produtos são o mesmo SKU nos estratos de score alto (revocação de 0,146 no estrato de 0,70 a 0,90 e de 0,193 no de 0,90 a 1,00). O GPT-6 Luna obteve 0,845 (0,679 a 0,955), praticamente igual ao Cross-Encoder. As quatro versões da sensibilidade (com e sem adjudicação, com e sem o estrato de score abaixo de 0,50) deram entre 0,845 e 0,846 para o Cross-Encoder, e a adjudicação não altera a leitura.
+
+A vantagem do Cross-Encoder sobre os métodos lexicais se concentra em dois lugares. No estrato de score de 0,70 a 0,90, onde a similaridade lexical é ambígua, o F1 foi de 0,875, contra 0,607 do TF-IDF, que acerta todos os positivos, mas com 53 falsos positivos para 41 positivos. E no estrato de dígito divergente (59 pares, nenhum \textit{match}), o Cross-Encoder não errou nenhum, enquanto os baselines lexicais erraram de 5 a 13: é o caso de produtos que diferem por tamanho ou quantidade, que a regra de SKU trata como distintos. No estrato de 0,90 a 1,00, onde 88 dos 97 pares são positivos, não há diferença prática (F1 de 0,960 contra 0,951 do TF-IDF). Como os estratos são definidos pelo próprio score do TF-IDF, parte do desempenho lexical por estrato é efeito do desenho (em um estrato quase todo positivo, responder \textit{match} para tudo já funciona), e por isso o relato por estrato é a leitura principal e o F1 global, a síntese.
+
+\input{tabelas/tab_resultados_teste_pxp}
+\input{figuras/fig_f1_ic_pxp}
+\input{tabelas/tab_teste_por_estrato_pxp}
+\input{tabelas/tab_sensibilidade_teste_pxp}
 
 \subsection{Comparação estatística entre métodos}
 \label{sec:res-comparacao}
 
+A Tabela~\ref{tab:mcnemar-pxp} traz o teste de McNemar exato e a diferença de F1 ponderado com intervalo de confiança, e a Figura~\ref{fig:delta-f1-pxp} a diferença com seu intervalo; as discordâncias por estrato estão nas Tabelas~\ref{tab:mcnemar-por-estrato-pxp-com} e~\ref{tab:mcnemar-por-estrato-pxp-sem}. Os p-valores não têm correção para múltiplas comparações.
+
+Contra o Qwen zero-shot e contra cada baseline lexical, o Cross-Encoder acerta muito mais pares onde o outro erra do que o contrário (por exemplo, 98 contra 9 no caso do Qwen), com $p<0{,}001$ em todas as cinco comparações, e a diferença de F1 ponderado vai de 0,368 a 0,419, com intervalos que excluem zero. Esses resultados sustentam a hipótese central: na decisão de se duas descrições de lojas distintas são o mesmo SKU, o modelo especializado superou tanto os métodos tradicionais de similaridade de strings quanto o mesmo modelo sem especialização, neste teste.
+
+Contra o GPT-6 Luna, não há diferença detectável: 7 pares só o Cross-Encoder acerta e 8 só o Luna acerta ($p=1{,}000$), com diferença de F1 de 0,002 (de $-$0,041 a 0,045); sem os pares adjudicados, a diferença é de $-$0,011 (de $-$0,052 a 0,028; $p=0{,}581$). A seção de análise de erro examina os 18 erros do Cross-Encoder; a coincidência com os erros do Luna não foi examinada. O Luna também é superior ao Qwen zero-shot (diferença de 0,368, de 0,212 a 0,588; Tabela~\ref{tab:mcnemar-luna-zero-shot-pxp}): o problema é resolvível sem treino por um modelo genérico maior, enquanto o modelo-base pequeno só o resolve depois da especialização. O resultado, então, é que um modelo de 2 bilhões de parâmetros especializado não se distinguiu, nesta amostra, de um modelo de grande porte, e não que o supere: o intervalo da diferença de F1 ponderado vai de $-$0,041 a 0,045, e o trabalho não incluiu teste de equivalência nem cálculo de poder. O protocolo do Luna difere do dos demais métodos (maioria de três execuções e limiar a priori, contra 64 amostras e limiar da validação), e a comparação deve ser lida com essa ressalva.
+
+\input{tabelas/tab_mcnemar_pxp}
+\input{figuras/fig_delta_f1_pxp}
+\input{tabelas/tab_mcnemar_por_estrato_pxp}
+\input{tabelas/tab_mcnemar_luna_zero_shot_pxp}
+
 \subsection{Ablação: treino sem os dados da TAIL}
 \label{sec:res-ablacao}
+
+O adaptador principal treinou com 23.758 pares derivados de títulos da TAIL (57,8\% do treino), quase todos variações sintéticas de títulos de comércio eletrônico e negativos que diferem só no tamanho, de um domínio distinto do supermercado. O mesmo adaptador foi treinado de novo sem esses pares, com a hipótese, registrada antes da execução, de que a TAIL não ajuda ou prejudica (a hipótese nula é que ajuda ou é neutra). O treino ficou com 17.313 pares (8.218 \textit{match} e 9.095 não-\textit{match}), mantidos os 1.139 positivos sintéticos. Hiperparâmetros, semente, modelo-base, validação e os mesmos 290 pares de teste não mudaram, e o limiar foi escolhido de novo na validação (0,906, contra 0,891 do adaptador principal) antes de qualquer leitura do teste. Com menos dados, o treino teve 1.084 passos em vez de 2.568, em cerca de 12 minutos do envio ao término; a menor perda de validação (0,0043) ocorreu no passo 400, a cerca de três quartos da primeira época, e é o ponto de verificação usado nas inferências. A perda de validação teve um pico no passo 600, de cerca de 2,5 vezes o mínimo, e voltou a valores próximos do mínimo no passo 800.
+
+A Tabela~\ref{tab:ablacao-pxp} traz o resultado. O F1 ponderado do adaptador sem TAIL foi de 0,896 (IC de 0,824 a 0,946), contra 0,846 (0,678 a 0,957) do principal. A diferença, a favor do modelo sem TAIL, é de 0,050 (de $-$0,070 a 0,204), e o intervalo inclui zero. No teste de McNemar exato, em 8 pares só o modelo sem TAIL acerta e em 10 só o principal acerta ($p=0{,}815$); sem os pares adjudicados, a diferença é de 0,062 (de $-$0,053 a 0,216), com 8 pares para cada lado ($p=1{,}000$). Pelo critério fixado antes da execução (decide o intervalo da diferença de F1 ponderado, e o McNemar só confirma), o desfecho é de empate: o teste não detecta efeito da TAIL, nem a favor nem contra. O adaptador principal segue como o modelo reportado nesta seção, qualquer que fosse o desfecho da ablação.
+
+Esse empate não é evidência de que a TAIL seja irrelevante. Só 18 dos 290 pares discordam, o intervalo da diferença vai de $-$0,07 a 0,20 e apenas diferenças grandes seriam detectadas (o poder não foi calculado). Cada variante foi treinada uma vez, com a semente 42, de modo que a estimativa pontual de $+0{,}05$ não se separa da variação entre sementes, que não foi medida. O F1 ponderado é maior para o modelo sem TAIL mesmo com mais pares que só o principal acerta (10 contra 8) porque o F1 pondera os estratos de score, enquanto o McNemar conta pares sem peso. Na validação, que tem 24 positivos, os dois também se parecem (F1 ponderado de 0,767 contra 0,776), e nada foi decidido por ela. Tirar a TAIL tampouco remove os negativos difíceis do treino: 90,2\% dos negativos restantes são pares que diferem só no tamanho, e os negativos difíceis reais são os 895 rotulados pelo autor. O conjunto externo da TAIL (Seção~\ref{sec:res-tail}) não foi inferido com o modelo sem TAIL.
+
+\input{tabelas/tab_ablacao_pxp}
 
 \subsection{Pipeline progressivo}
 \label{sec:res-pipeline}
 
+A Tabela~\ref{tab:pipeline-progressivo-pxp-gate} e a Figura~\ref{fig:pipeline-progressivo-pxp} mostram, para a grade fixa de limiares, a fração de chamadas ao modelo evitadas quando o TF-IDF resolve sozinho os pares de score alto, e a precisão do filtro lexical nessa fração; a Tabela~\ref{tab:pipeline-progressivo-pxp-f1} traz o F1 do pipeline combinado contra o do modelo sozinho. Nenhum ponto da grade foi escolhido no teste.
+
+O filtro lexical só é inócuo quando é conservador. Com limiar de 0,90, o pipeline combinado tem o mesmo F1 do modelo sozinho (diferença de $-$0,001, de $-$0,007 a 0,005), mas evita só 0,8\% das chamadas. Com 0,70, evita 4,1\% e perde 0,160 de F1; com 0,50, evita 13,9\% e perde 0,523. A razão é a composição da população de candidatos: 80\% dos pares da blocagem estão no estrato de score abaixo de 0,50, que o filtro não resolve, e os pares de score intermediário têm precisão lexical baixa (0,193 com limiar de 0,50). Nesta configuração, portanto, o pipeline progressivo não entregou a economia que motivou a sua investigação: a fração de chamadas poupada sem perda de acurácia é desprezível. A medida conta chamadas ao modelo, e não custo. Um filtro do outro lado, que descartasse os pares de score muito baixo sem consultar o modelo, não foi avaliado, e a validação indica que esses pares contêm positivos (7 em 1.000), o que torna a perda de revocação provável.
+
+\input{tabelas/tab_pipeline_progressivo_pxp}
+\input{figuras/fig_pipeline_progressivo_pxp}
+
 \subsection{Análise de erro}
 \label{sec:res-erros}
+
+O Cross-Encoder errou 18 pares no teste, 9 falsos positivos e 9 falsos negativos. O autor leu os 18 e os classificou numa taxonomia de nove categorias, definida por ele antes da classificação e registrada em arquivo (Tabela~\ref{tab:taxonomia-erros-pxp}); os 18 pares, com a categoria e a observação do autor, estão no Apêndice~\ref{ap:erros}. Todos os 18 têm rótulo da primeira passada de anotação (nenhum é par adjudicado), 17 estão nos estratos de score de 0,70 a 1,00 e nenhum envolve tamanho divergente, o que combina com o resultado do estrato de dígito divergente (Seção~\ref{sec:res-teste}).
+
+\input{tabelas/tab_taxonomia_erros_pxp}
+
+A categoria mais frequente é a de variante (5 falsos positivos): o modelo aceitou como o mesmo SKU pares que diferem num atributo de variante, como \textit{Cabernet Sauvignon} contra \textit{Gran Reserva}, ou \textit{Com Gás} contra \textit{Sem Gás}, quando o resto da descrição coincide. Três erros são de atributo ausente (um falso positivo e dois falsos negativos), em que uma descrição omite informação que a outra traz; sem ela, o par é indecidível pelo texto. Os demais erros ficaram em abreviação ou ruído de grafia (um), em produto ou apresentação (um) e em rótulo discutível (um). Nenhum erro foi classificado como de unidade ou tamanho, nem de marca ou linha.
+
+Em 7 dos 18 pares (3 falsos positivos e 4 falsos negativos), o autor julgou, ao relê-los, que o modelo estava certo e que o rótulo final do teste é contestável, seja porque o próprio autor passou a discordar dele, seja porque o protocolo não resolve o caso. Nesses pares, a divergência estaria no rótulo e não no modelo. O rótulo do teste não foi alterado e nenhuma métrica foi recalculada com essa leitura: ela é uma observação posterior, feita com conhecimento do resultado do modelo, e entra apenas como limitação (Seção~\ref{sec:consideracoes}). Entre os 18 pares, 9 estavam na amostra do reteste, e em 2 deles o rótulo da segunda passada diferiu do da primeira, o que é coerente com a existência de casos de fronteira na regra de SKU.
 
 \subsection{Benchmark externo da TAIL (exploratório)}
 \label{sec:res-tail}
 
+Este é um resultado exploratório, de outro domínio (anúncios de marketplace, com ruído diferente do de PDV) e com 30 positivos entre 1.200 pares (Tabelas~\ref{tab:tail-metricas}, \ref{tab:tail-mcnemar-completo} e~\ref{tab:tail-mcnemar-sem-sufixo}); não é extrapolável para supermercado. O limiar do Cross-Encoder é o da validação deste trabalho e não foi ajustado a esse conjunto.
+
+O Cross-Encoder teve F1 de 0,318 (0,129 a 0,485), com revocação de 0,233 (7 dos 30 positivos), abaixo do Qwen zero-shot (0,408) e dos baselines lexicais (0,296 a 0,543). Com a PR-AUC, que não depende de limiar, o resultado é o mesmo (0,434 contra 0,527 do TF-IDF e 0,572 do Jaccard), de modo que o problema não é só a calibração. Entre as predições salvas pela TAIL, o Gemini obteve 0,784 (0,625 a 0,895), com diferença contra o Cross-Encoder de $-$0,466 ($p<0{,}001$), enquanto contra o GPT (0,448) e o DeepSeek (0,444) as diferenças não são distinguíveis (de $-$0,130 e $-$0,126, com intervalos que incluem zero). Contra os dois TF-IDF da TAIL, o intervalo da diferença de F1 exclui zero, mas o McNemar não, possivelmente porque os negativos dominam a contagem de acertos. Sem os 16 pares que diferem só pelo sufixo, o Cross-Encoder cai para 0,267. Não há, portanto, evidência de que o adaptador treinado em dados de supermercado (mesmo com mais da metade dos pares de treino derivada de títulos da TAIL) transfira para o domínio de marketplace; com 30 positivos, só diferenças grandes seriam detectadas, e este resultado não sustenta uma conclusão sobre generalização, apenas a ausência de sinal de transferência.
+
+\input{tabelas/tab_tail_metricas}
+\input{tabelas/tab_tail_mcnemar}
+
 \subsection{Referência externa e custo computacional}
 \label{sec:res-custo}
 
+O GPT-6 Luna foi aplicado aos 290 pares do teste com o mesmo enunciado do Cross-Encoder, recebendo apenas as duas descrições, em três execuções por par (870 chamadas, todas concluídas com sucesso, sem tokens de raciocínio). O serviço recusou por limite de taxa (HTTP 429) a chamada mínima de verificação, que o código repete com espera crescente; nas 870 chamadas do teste não houve falha. A Tabela~\ref{tab:custo-computacional-pxp} traz os tempos e os preços.
+
+Na plataforma, o treino do adaptador levou 20,5 minutos, a inferência na validação 16,9 minutos, no teste 10,6 minutos e no conjunto externo da TAIL 18,3 minutos. Esses tempos vão do envio ao término da tarefa e incluem a fila e o fechamento; não são tempo de GPU e não foram convertidos em dólar, porque o custo efetivo da infraestrutura utilizada não foi medido. Para o Luna, os 75.534 tokens de entrada e os 3.480 de saída das 870 chamadas custariam, a preço de lista da API da OpenAI (US\$ 0,10 por milhão de tokens de entrada e US\$ 0,50 por milhão de saída, nível Standard, acesso em 7 de dezembro de 2026), cerca de US\$ 0,009; o serviço usado foi o do Azure, cujo faturamento real pode diferir do preço de lista.
+
+\input{tabelas/tab_custo_computacional_pxp}
+
+Sem diferença detectável de desempenho no teste, a comparação de custo registrada é só esta: a preço de lista, as 870 chamadas do Luna somariam cerca de US\$ 0,009, e o faturamento real do Azure pode diferir; o treino e a inferência do modelo especializado em GPU não foram convertidos em dólar, de modo que as duas colunas não são comparáveis em moeda. A inferência local, descrita na seção seguinte, mostra que o modelo especializado roda num laptop sem enviar as descrições a um serviço externo; essa propriedade foi observada, mas a sua vantagem prática sobre o uso de uma API não foi quantificada.
+
 \subsection{Inferência local e quantização}
 \label{sec:res-inferencia-local}
+
+A Tabela~\ref{tab:inferencia-local-pxp} resume a inferência local no teste de 290 pares. Na coluna \textit{Trocas}, está o número de decisões que mudam em relação ao L1; na coluna \textit{Aceit.}, o veredito da regra fixada antes de rodar (no máximo 3 trocas e limite inferior do intervalo de $\Delta$F1 de pelo menos $-0{,}05$).
+
+\textbf{O modelo local reproduz o da plataforma.} Nos dois conjuntos, os critérios pré-registrados de equivalência entre o L1 e a execução da plataforma foram cumpridos. Na validação (1.129 pares), nenhum par teve p-valor binomial inferior a 0,001, a razão entre a diferença média observada e a esperada foi de 0,94 e 2 decisões diferiram no limiar, contra 0,45 esperadas (intervalo de 99\% de 0 a 2). No teste, nenhum par teve p-valor inferior a 0,001, a razão foi de 0,80 e 1 decisão diferiu, contra 1,39 esperadas (intervalo de 0 a 4). A massa de probabilidade em \textit{A} e \textit{B} foi de pelo menos 0,9985 em todos os pares. Um controle negativo confirmou que a plataforma usou o ponto de verificação do passo 1.400: o ponto do passo 200 (o que a pasta rotulada como melhor guardava) divergiu em 56 de 122 pares examinados, e o do passo 1.400 em nenhum. O F1 ponderado do L1 foi de 0,847 (0,679 a 0,958), contra 0,846 da plataforma.
+
+\textbf{A quantização de 8 bits perdeu pouco; a de 4 bits, não foi aceitável.} As variantes L1m e M16 trocaram 0 decisões e igualaram o L1. O M8 teve F1 ponderado de 0,841, com 2 trocas e $\Delta$F1 de $-$0,0064 (de $-$0,0210 a 0,0000): aceitável. O M4 teve F1 de 0,826, com 5 trocas e $\Delta$F1 de $-$0,0217 (de $-$0,0502 a $-$0,0047): reprovou nas duas condições (5 trocas contra o limite de 3, e limite inferior de $-$0,0502 contra o de $-$0,05). Sem os pares adjudicados, a conclusão é a mesma. Todas as decisões trocadas pelo M8 e pelo M4 são erros novos. Os intervalos são largos (cerca de 0,28 de amplitude), de modo que L0, L1, M8 e Luna estão dentro do ruído entre si, e ``sem diferença detectável'' não é ``equivalente'': o poder não foi calculado, e o teste tem 142 \textit{match}.
+
+\input{tabelas/tab_inferencia_local_pxp}
+
+\textbf{Recursos.} O modelo coube em 1,4 a 5,0~GB de memória de pico e rodou a 0,19 a 0,23 s por par; a quantização reduziu a memória (de 3,98~GB no M16 para 2,30~GB no M8 e 1,36~GB no M4) e o espaço em disco (de 3,5 para 1,9 e 1,0~GB), mas não o tempo nem a energia, porque só os pesos foram quantizados e o cálculo segue em bf16. O MLX foi cerca de 17\% mais rápido que o PyTorch com MPS neste equipamento. A energia por par ficou entre 0,74 e 0,91~mWh, a potência média de CPU entre 0,31 e 0,55~W e a de GPU entre 11,2 e 17,1~W; o motor neural não foi usado. O custo em dólar da energia não foi calculado.
+
+\textbf{Limites da medição.} O hardware é único (um Apple M4) e a medição foi feita num só dia; as potências são estimativas do \texttt{powermetrics}, e não leitura de tomada; o pico de memória do PyTorch e o do MLX vêm de contadores diferentes e se comparam com reserva; o pico de GPU do M8 (33,9~W) é uma amostra isolada de um segundo; e a atenção linear do Qwen3.5 caiu numa implementação de referência do PyTorch no Mac, correta, porém lenta. Uma primeira tentativa de medir o M8 no teste foi interrompida por ação do usuário com a máquina ocupada, após 50 dos 290 pares, e foi descartada e refeita do zero sem que nenhum score do M8 tivesse sido visto antes da repetição.
 
 \subsection{Discussão dos Resultados}
 \label{sec:discussao}
