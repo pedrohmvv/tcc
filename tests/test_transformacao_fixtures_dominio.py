@@ -265,3 +265,15 @@ def test_selecionar_exemplos_ruido_inversao_usa_pares_entre_lojas(
         "Suco Uva Del Valle 1,5L",
         "Suco Del Valle Uva 1,5l",
     }
+
+
+def test_anonimizar_redes_troca_nomes_por_letras_na_ordem_alfabetica():
+    nomes = ["zeta_api", "alfa_api", "beta_api"]
+    matriz = pd.DataFrame(
+        [[1.0, 0.1, 0.2], [0.1, 1.0, 0.3], [0.2, 0.3, 1.0]], index=nomes, columns=nomes
+    )
+    anon = eda.anonimizar_redes(matriz)
+    assert list(anon.index) == ["Rede C", "Rede A", "Rede B"]  # alfa=A, beta=B, zeta=C
+    assert list(anon.columns) == list(anon.index)
+    assert anon.loc["Rede C", "Rede A"] == pytest.approx(0.1)  # zeta × alfa
+    assert list(matriz.index) == nomes  # a matriz original não muda

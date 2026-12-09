@@ -54,6 +54,7 @@ matplotlib.use("Agg")
 
 import matplotlib.pyplot as plt  # noqa: E402
 import matplotlib.ticker as mticker  # noqa: E402
+import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 import yaml  # noqa: E402
 
@@ -499,25 +500,51 @@ def gerar_tabela_vocabulario_tex(vocabulario: Vocabulario, caminho: Path) -> Non
     caminho.write_text(conteudo, encoding="utf-8")
 
 
+def anonimizar_redes(matriz: pd.DataFrame) -> pd.DataFrame:
+    """Troca os nomes das redes por «Rede A», «Rede B»… na ordem alfabética dos nomes originais.
+
+    Decisão do autor (2026-12-09, parecer item P54): a figura não identifica as redes. O CSV
+    `jaccard_lojas.csv` mantém os nomes originais; só o rótulo da figura muda. A ordem das linhas e
+    colunas segue a da matriz recebida.
+    """
+    nomes = sorted(set(matriz.index) | set(matriz.columns))
+    if len(nomes) > 26:
+        raise ValueError("anonimizar_redes suporta no máximo 26 redes (A–Z)")
+    rotulos = {nome: f"Rede {chr(ord('A') + i)}" for i, nome in enumerate(nomes)}
+    return matriz.rename(index=rotulos, columns=rotulos)
+
+
 def gerar_figura_jaccard(matriz: pd.DataFrame, caminho: Path) -> None:
-    """Gera o heatmap de similaridade de Jaccard do vocabulário entre lojas."""
+    """Gera o heatmap de Jaccard do vocabulário entre redes (anonimizadas, só triângulo inferior).
+
+    A matriz é simétrica e a diagonal vale 1 por construção; por isso a figura mostra só os pares
+    abaixo da diagonal (parecer, item P54, 2026-12-09). O CSV `jaccard_lojas.csv` segue completo.
+    """
+    matriz = anonimizar_redes(matriz)
+    valores = matriz.to_numpy(dtype=float)
+    n_linhas, n_colunas = valores.shape
+    abaixo = np.tril(np.ones((n_linhas, n_colunas), dtype=bool), k=-1)
     fig, ax = plt.subplots(figsize=(7, 6))
-    im = ax.imshow(matriz.to_numpy(), cmap="viridis", vmin=0, vmax=1)
-    ax.set_xticks(range(len(matriz.columns)))
+    im = ax.imshow(np.ma.masked_where(~abaixo, valores), cmap="viridis", vmin=0, vmax=1)
+    ax.set_xticks(range(n_colunas))
     ax.set_xticklabels(matriz.columns, rotation=45, ha="right")
-    ax.set_yticks(range(len(matriz.index)))
+    ax.set_yticks(range(n_linhas))
     ax.set_yticklabels(matriz.index)
-    for i in range(len(matriz.index)):
-        for j in range(len(matriz.columns)):
+    for i in range(n_linhas):
+        for j in range(n_colunas):
+            if not abaixo[i, j]:
+                continue
             ax.text(
                 j,
                 i,
-                formatar_decimal(float(matriz.iloc[i, j]), 2),
+                formatar_decimal(float(valores[i, j]), 2),
                 ha="center",
                 va="center",
-                color="white" if matriz.iloc[i, j] < 0.5 else "black",
+                color="white" if valores[i, j] < 0.5 else "black",
                 fontsize=8,
             )
+    for lado in ("top", "right"):
+        ax.spines[lado].set_visible(False)
     barra = fig.colorbar(im, ax=ax, label="Jaccard")
     _eixo_com_virgula(barra.ax.yaxis)
     fig.tight_layout()
@@ -531,7 +558,7 @@ def gerar_figura_jaccard_tex(caminho: Path, nome_arquivo_png: str) -> None:
         "% Gerado automaticamente por scripts/02_analise_exploratoria.py — não editar à mão.\n"
         "\\begin{figure}[htbp]\n"
         "\\centering\n"
-        "\\caption{Similaridade de Jaccard do vocabulário entre lojas}\n"
+        "\\caption{Similaridade de Jaccard do vocabulário entre redes}\n"
         "\\label{fig:jaccard-lojas}\n"
         f"\\includegraphics[width=0.8\\textwidth]{{{nome_arquivo_png}}}\n"
         "\\vspace{2mm}\n"

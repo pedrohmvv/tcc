@@ -64,6 +64,15 @@
       "mudanca": "06: legenda do limiar «regra P2» vira «com ponderação pelos estratos» e a nota de tab_validacao_por_estrato_pxp perde «(P2)»; «gate» vira «filtro» nas tabelas e na figura do pipeline progressivo; NOMES_VARIANTE_ABLACAO («sem os dados da TAIL») e «vs. principal» na tabela da ablação; NOMES_VERSAO_TAIL «conjunto completo» e «Conjunto externo da TAIL» nas legendas das tabelas da TAIL; tab_kappa_reteste_pxp: «$\\kappa$ de Cohen», sem a coluna «Tipo de par» (só produto × produto) e «não-match»; _eixo_com_virgula nas figuras de F1, ΔF1, pipeline e curvas; NOMES_SERIES_CURVA («Perda de treino», «Perda de validação»). Só rótulo, formato de eixo e texto de nota: nenhuma métrica, tabela ou figura nova, allowlist sem nome novo, nomes de coluna dos CSVs intactos. Verificado: os CSVs de resultados/metricas/ têm sha256 idêntico antes e depois de rodar o 06 sobre os resultados existentes.",
       "sha256_anterior": "b0de8181653babf4bb4d161ee60c6f19325adeb332faf24c91a4a555e57d30d0",
       "sha256_novo": "27eec609b6c4e267390694ba4d717323c834291076b1fbba6dfa3e95770be3a0"
+    },
+    {
+      "data": "2026-12-09",
+      "depois_de_qualquer_predicao_do_pxp_do_luna_e_da_tail": true,
+      "insumo": "script_06",
+      "motivo": "correções pós-parecer (item P55, decisão do autor, 2026-12-09): na figura do pipeline progressivo as séries «com» e «sem adjudicação» se sobrepõem, e a legenda anunciava quatro séries das quais só duas apareciam",
+      "mudanca": "figura_pipeline: a versão «sem adjudicação» passa a ser desenhada por baixo, com marcadores vazados e maiores, e as duas medidas têm cor fixa (fração resolvida em azul, precisão do filtro em laranja). Só estilo da figura: nenhuma métrica, tabela ou figura nova, allowlist sem nome novo. Verificado: os CSVs de resultados/metricas/ têm sha256 idêntico antes e depois de rodar o 06 sobre os resultados existentes, e as tabelas geradas não mudam.",
+      "sha256_anterior": "27eec609b6c4e267390694ba4d717323c834291076b1fbba6dfa3e95770be3a0",
+      "sha256_novo": "6e1eb6be4272e972c15319afb5c6be7e812085ee2614b7105c9ca4f90eee6f9b"
     }
   ],
   "insumos": {
@@ -81,7 +90,7 @@
     },
     "script_06": {
       "caminho": "scripts/06_avaliacao_exportacao.py",
-      "sha256": "27eec609b6c4e267390694ba4d717323c834291076b1fbba6dfa3e95770be3a0"
+      "sha256": "6e1eb6be4272e972c15319afb5c6be7e812085ee2614b7105c9ca4f90eee6f9b"
     }
   },
   "versao": 1

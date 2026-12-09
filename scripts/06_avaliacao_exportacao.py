@@ -2040,12 +2040,27 @@ def figura_delta_f1(mc: pd.DataFrame) -> bytes:
 
 
 def figura_pipeline(pipe: pd.DataFrame) -> bytes:
+    """Fração resolvida e precisão do filtro, com e sem pares adjudicados.
+
+    As curvas das duas versões quase coincidem; a versão «sem adjudicação» é desenhada por baixo,
+    com marcadores vazados e maiores, para que as quatro séries da legenda apareçam na figura
+    (parecer de 2026-12-08, item P55). Cor = o que se mede; marcador cheio ou vazado = a versão.
+    """
     fig, ax = plt.subplots(figsize=(6.5, 4))
+    estilo = {
+        "com_adjudicacao": {"markersize": 6, "markerfacecolor": None, "zorder": 3},
+        "sem_adjudicacao": {"markersize": 12, "markerfacecolor": "none", "zorder": 2},
+    }
     for versao in VERSOES:
         parte = pipe[pipe["versao"] == versao]
+        cheio = estilo[versao]["markerfacecolor"] is None
         ax.plot(parte["limiar_gate"], parte["fracao_resolvida_ponderada"], marker="o",
+                color="C0", markersize=estilo[versao]["markersize"],
+                markerfacecolor="C0" if cheio else "none", zorder=estilo[versao]["zorder"],
                 label=f"fração resolvida, {NOMES_VERSAO[versao]}")  # fmt: skip
         ax.plot(parte["limiar_gate"], parte["precisao_gate"], marker="s", linestyle="--",
+                color="C1", markersize=estilo[versao]["markersize"],
+                markerfacecolor="C1" if cheio else "none", zorder=estilo[versao]["zorder"],
                 label=f"precisão do filtro, {NOMES_VERSAO[versao]}")  # fmt: skip
     ax.set_ylim(0, 1.02)
     ax.set_xlabel("Limiar do score do filtro")
