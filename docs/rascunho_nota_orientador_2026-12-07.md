@@ -21,7 +21,7 @@ Segue o TCC completo em PDF (52 páginas). O texto trata só de produto × produ
 
 **Perguntas.**
 - O curso exige declaração de uso de ferramentas de IA no texto? Hoje o PDF não traz uma.
-- Pretendo publicar o adaptador e o código; ainda não publiquei. Há alguma objeção de patente ou de registro que eu deva resolver antes?
+- O adaptador está publicado no Hugging Face e o código e os textos, no GitHub (os links estão na seção de Reprodutibilidade do TCC). Há alguma objeção de patente ou de registro sobre o que já está publicado?
 - Sobre o depósito: quais são os elementos que faltam (folha de aprovação e ficha catalográfica) e quando?
 
 Aguardo as correções até 11/12, conforme combinado.

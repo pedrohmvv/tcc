@@ -168,3 +168,7 @@ docs/adr/
 # Arquivos soltos que não pertencem ao repositório público.
 test.py
 proposta_tcc.docx
+
+# Espelho da memória do Claude Code (retrato de 2026-12-09, para o Cursor ler): traz decisões
+# internas, ocultação da plataforma e estado de sessões. Só no disco, nunca no git público.
+docs/memoria_claude/

@@ -180,3 +180,24 @@ Visão única do que foi feito e do que falta em `docs/estado_consolidado_para_s
   - **N1. Confirmação da Dharma antes de qualquer push.** Pontos do `~/tcc-publicacao/PUBLICAR.md` (passo "Pré-condições", item 5): (a) publicar o `scripts/05_finetuning.py` e seus testes, que citam nomes de repositórios internos e de arquivos da plataforma; (b) publicar ou manter fora os documentos hoje no `.gitignore` (bloco "Documentos que descrevem por dentro a plataforma"); (c) nomes de colegas: trocados por "contato da Dharma-AI" em 24 arquivos públicos, resta o `configs/baseline_llm_luna.yaml` (5 menções em comentários e no campo `fonte`), que não se edita porque o hash está no congelamento da Luna: perguntar se pode ficar; (d) nomes do registro da plataforma em `resultados/treino/` (ex.: `dharma/tcc-em/...`). Junto: o push só como PR com **squash merge**, apagando os ramos remotos antigos (o `anotacoes_amostra_cega.csv` está no histórico deles; ver B2).
   - **N2. Titular e licença do código (Q2 do plano).** O `LICENSE` é MIT em nome da UFPB, herdado do modelo. Confirmar com o orientador quem é o titular e conferir o contrato de trabalho com a Dharma-AI antes de abrir o código; se for você, trocar a linha de copyright. Nada é publicado até lá.
   - **N3. Nota ao orientador** (uma página, F8 do plano): mudanças desde a proposta (inclui o corte de produto × dicionário, ADR-0014 e ADR-0023), os avais do C4 (ADR-0013, protocolo de anotação, desvio do reteste de 7 dias), pergunta sobre a declaração de uso de IA, depósito e patente.
+
+## Atualização de 2026-12-09: ajustes pós-parecer (`docs/relatorio_parecer_orientador_2026-12-09.md`)
+- **P1. Expansão da sigla ALTA (lista de siglas).** O texto usa "projeto ALTA" sem expandir a sigla, e eu não a conheço de fonte do repositório. Enquanto você não informa, o ALTA fica **fora** da lista de siglas do PDF, com um comentário `% [PENDENTE]` no `main.tex`. Quando souber, acrescentar a linha em `\begin{siglas}` e remover o comentário.
+- **P2. Decisões do relatório ainda em aberto:** D2 (declaração de uso de IA), D3 (publicar o teste anotado ou reescrever a contribuição), D6 (sha do adaptador no Hugging Face), D7 (confirmações por escrito da Dharma e do ALTA), D8 (motivos de PR-AUC no teste e das 64 amostras), D9 a D13. Detalhes no relatório, Parte 5.
+- **P3. `CLAUDE.md` e nota do ADR-0023: feito em 2026-12-09** (a pedido do autor). A regra "produto × dicionário não aparece no texto, nem como trabalho futuro" foi emendada: o texto declara o corte (Introdução e Seção 3.9) e cita a retomada como sexta direção futura (Seção 5).
+
+**Atualização de 2026-12-09 (madrugada): publicações e decisões do autor**
+
+- D13 fechada pelo autor: o *tier* `h100-x1` pode constar no texto (3.2, 4.2, tabela de custo e Apêndice B).
+- Dharma-AI: autorização registrada por mensagem (Slack) para publicar o adaptador e os modelos e dizer que o treino foi na plataforma, sem informações internas; scripts de envio à API **não** podem ser publicados.
+- Publicado em 2026-12-09: modelo MLX 8 bits `pedrohmvv/tcc-em-pxp-qwen3.5-2b-lora-mlx-8bit`, revisão `11285400b9412e29a7c0315ece1820a1273b8cf3`; `model.safetensors` conferido por download (sha256 `b9c4bff4…796f`); impressão digital da pasta igual à do pré-registro (`3cb179f1…3a98`). Citado em 3.7 e 3.8 (`vieira2026modeloq8`).
+- Novo diagnóstico descritivo `scripts/diagnostico_fragilidade_teste_pxp.py` (n_eff de Kish, influência de um par, ablação e validação por estrato); saídas em `resultados/metricas/diagnostico_fragilidade_pxp_*`. Números ainda **não** entraram no `main.tex` (aguarda aval do autor).
+
+**Atualização de 2026-12-09 (04h): respostas do autor ao relatório**
+
+- Datas: entrega no máximo em 10/12; ensaio em 11/12; defesa em 14/12.
+- D3/P18: o teste anotado **já está publicado** (`vieira2026teste`, revisão `841025aa…`, CC BY 4.0); o texto já o diz na Seção 3.8 e na primeira contribuição. Resolvida.
+- D6/P27: o README do Hugging Face mostra passo 1.400 de 2.568 e sha256 do `adapter_model.safetensors` começando por `ff90bf2b5a92…`. Falta só conferir que a revisão `c2e10333…` é a que traz esse README (aba de commits).
+- D13: confirmada.
+- D7/P74: e-mail da Dharma só amanhã (10/12); do ALTA, não é preciso.
+- P1 (sigla ALTA): fica para depois, pelo autor.
