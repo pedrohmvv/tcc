@@ -1,9 +1,20 @@
 {
   "congelado_em": "2026-12-06",
+  "descongelamentos": [
+    {
+      "data": "2026-12-09",
+      "depois_de_qualquer_predicao_do_pxp_do_luna_e_da_tail": true,
+      "insumo": "config",
+      "motivo": "correção de um comentário desatualizado (R37 da revisão pós-parecer, aprovada pelo autor em 2026-12-09): o comentário de dataset_sft_prefixo dizia train (39.034), mas o treino tem 41.071 pares (resultados/treino/manifesto_exportacao_pxp.json)",
+      "mudanca": "só o texto do comentário na linha de dataset_sft_prefixo; nenhuma chave nem valor do YAML muda, o hash_config dos métodos e o conteúdo dos datasets não mudam",
+      "sha256_anterior": "51c3aa4b5c7a93ac04ee9879ee188a7409decc5c0208fb231f71175cb87d3edf",
+      "sha256_novo": "643ea205b6370b59ad5b59d3ee70457687074f25ffb1dd684d0021096549b6be"
+    }
+  ],
   "insumos": {
     "config": {
       "caminho": "configs/finetuning_pxp.yaml",
-      "sha256": "51c3aa4b5c7a93ac04ee9879ee188a7409decc5c0208fb231f71175cb87d3edf"
+      "sha256": "643ea205b6370b59ad5b59d3ee70457687074f25ffb1dd684d0021096549b6be"
     },
     "config_ablacao": {
       "caminho": "configs/finetuning_pxp_ablacao_sem_tail.yaml",

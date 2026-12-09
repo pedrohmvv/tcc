@@ -232,13 +232,13 @@ def _ausente(x: object) -> bool:
 
 
 def fmt_num(x: object, casas: int = 3) -> str:
-    """Decimal com vírgula; negativo como `$-$0,052`; NaN como `--`; `-0,000` vira `0,000`."""
+    """Decimal com vírgula e milhar com ponto; negativo como `$-$0,052`; NaN como `--`; `-0,000` vira `0,000`."""
     if _ausente(x):
         return TRACO
     valor = round(float(x), casas)  # type: ignore[arg-type]
     if valor == 0:
         valor = 0.0
-    texto = f"{abs(valor):.{casas}f}".replace(".", ",")
+    texto = f"{abs(valor):,.{casas}f}".replace(",", "#").replace(".", ",").replace("#", ".")
     return f"$-${texto}" if valor < 0 else texto
 
 
@@ -1204,7 +1204,7 @@ def tab_composicao(teste: Teste, prov: str) -> str:
     ]
     linhas += [LINHA_MEIA, linha("Total", *total, fmt_int(sum(teste.populacao.values())))]
     return montar_tabela(
-        legenda="Composição do teste produto $\\times$ produto por estrato de score",
+        legenda="Composição do teste por estrato de score",
         rotulo="tab:composicao-teste-pxp",
         alinhamento="lrrrrrr",
         cabecalho=[
@@ -1235,7 +1235,7 @@ def tab_kappa(kappa: pd.DataFrame, prov: str) -> str:
             fmt_pct(r.concordancia_binaria),
             fmt_int(r.n_pares),
             fmt_int(r.n_binario),
-            fmt_num(r.intervalo_horas, 1),
+            fmt_int(r.intervalo_horas * 60),
         )  # fmt: skip
         for r in kappa.itertuples(index=False)
     ]
@@ -1250,12 +1250,12 @@ def tab_kappa(kappa: pd.DataFrame, prov: str) -> str:
             "Conc. 2",
             "$n_3$",
             "$n_2$",
-            "Horas",
+            "Intervalo (min)",
         ],  # fmt: skip
         linhas=linhas,
         fonte=(
             "Elaborado pelo autor. Índice 3: três classes (\\textit{match}, \\textit{não-match}, "
-            "\\textit{incerto}); índice 2: binário, sem os \\textit{incerto}; horas entre as duas "
+            "\\textit{incerto}); índice 2: binário, sem os \\textit{incerto}; minutos entre as duas "
             "passagens. Reteste feito em intervalo muito inferior aos sete dias planejados "
             "(desvio declarado): mede sobretudo a consistência de curto prazo, um "
             "limite superior"
@@ -1290,7 +1290,7 @@ def tab_resultados(ponderado: pd.DataFrame, cfg: Mapping[str, Any], prov: str) -
                 celulas.append(fmt_int(r.n_sem_predicao))
             linhas.append(linha(*celulas))
     return montar_tabela(
-        legenda="Desempenho no teste produto $\\times$ produto (estimativas ponderadas)",
+        legenda="Desempenho no teste (estimativas ponderadas)",
         rotulo="tab:resultados-teste-pxp",
         alinhamento="l" + "r" * (len(cabecalho) - 1),
         cabecalho=cabecalho,
@@ -1334,7 +1334,7 @@ def tab_por_estrato(por_estrato: pd.DataFrame, ordem_estratos: Sequence[str], pr
         tabelas.append(
             montar_tabela(
                 legenda=(
-                    "Desempenho por estrato de score no teste produto $\\times$ produto, "
+                    "Desempenho por estrato de score no teste, "
                     f"{NOMES_VERSAO[versao]}"
                 ),
                 rotulo=f"tab:teste-por-estrato-pxp-{sufixo}",
@@ -1410,7 +1410,7 @@ def tab_mcnemar(
             )
     return montar_tabela(
         legenda=(
-            "McNemar exato e diferença de F1 ponderado no teste produto $\\times$ produto: "
+            "McNemar exato e diferença de F1 ponderado no teste: "
             f"{nome_metodo(referencia)} contra cada método"
         ),
         rotulo=rotulo,
@@ -1534,7 +1534,7 @@ def tab_validacao_estratos(validacao: pd.DataFrame, prov: str) -> str:
         for r in validacao.itertuples(index=False)
     ]
     return montar_tabela(
-        legenda="Estratos da validação produto $\\times$ produto dentro da blocagem congelada",
+        legenda="Estratos da validação dentro da blocagem congelada",
         rotulo="tab:validacao-por-estrato-pxp",
         alinhamento="lrrrr",
         cabecalho=["Estrato", "$N_h$", "$n$ validação", "Match", "Peso por par"],
@@ -1594,7 +1594,7 @@ def tab_execucao(run: Mapping[str, Any], prov: str) -> str:
         ):
             linhas.append(linha(escapar_latex(chave), _fmt_hiperparametro(hiper[chave])))
     return montar_tabela(
-        legenda="Execução do treino do adaptador produto $\\times$ produto na plataforma",
+        legenda="Execução do treino do adaptador na plataforma",
         rotulo="tab:execucao-treino-pxp",
         alinhamento="ll",
         cabecalho=["Item", "Valor"],
@@ -1654,7 +1654,7 @@ def tab_pipeline(pipe: pd.DataFrame, cfg: Mapping[str, Any], prov: str) -> str |
             + ". Os resolvidos são a contagem bruta da amostra de pares; a fração resolvida é "
             "ponderada pelos estratos e é a fração de chamadas ao SLM evitadas",
             proveniencia=prov,
-            tamanho="\\footnotesize",
+            tamanho="\\footnotesize\\setlength{\\tabcolsep}{4pt}",
         )
     ]
     if com_slm:
@@ -1804,8 +1804,7 @@ def tab_taxonomia(anotacoes: pd.DataFrame, taxonomia: pd.DataFrame, prov: str) -
         linha("", "Total", fmt_int(total_fp), fmt_int(total_fn), fmt_int(total_fp + total_fn))
     )
     return montar_tabela(
-        legenda="Taxonomia manual dos erros do Cross-Encoder (LoRA) no teste produto "
-        "$\\times$ produto",
+        legenda="Taxonomia manual dos erros do Cross-Encoder (LoRA) no teste",
         rotulo="tab:taxonomia-erros-pxp",
         alinhamento="llrrr",
         cabecalho=["Código", "Categoria", "Falsos positivos", "Falsos negativos", "Total"],
@@ -1837,7 +1836,7 @@ def tab_exemplos(anotacoes: pd.DataFrame, prov: str) -> str:
             )  # fmt: skip
         )
     return montar_longtabela(
-        legenda="Pares errados pelo Cross-Encoder (LoRA) no teste produto $\\times$ produto, "
+        legenda="Pares errados pelo Cross-Encoder (LoRA) no teste, "
         "com a categoria e a observação do autor",
         rotulo="tab:exemplos-erros-pxp",
         alinhamento=(
@@ -1878,7 +1877,7 @@ def tab_tail_metricas(metricas: pd.DataFrame, cfg: Mapping[str, Any], prov: str)
                 )  # fmt: skip
             )
     return montar_tabela(
-        legenda="Conjunto externo da TAIL (exploratório, produto $\\times$ produto)",
+        legenda="Conjunto externo da TAIL (exploratório)",
         rotulo="tab:tail-metricas",
         alinhamento="lrrrrrlr",
         cabecalho=["Método", "TP", "FP", "FN", "Precisão", "Revocação", "F1 [IC]", "PR-AUC"],
@@ -1953,7 +1952,7 @@ def tab_ablacao(ablacao: pd.DataFrame, cfg: Mapping[str, Any], prov: str) -> str
                 )  # fmt: skip
             )
     return montar_tabela(
-        legenda="Ablação do adaptador produto $\\times$ produto",
+        legenda="Ablação do adaptador: treino sem os dados da TAIL",
         rotulo="tab:ablacao-pxp",
         alinhamento="lllrrr",
         cabecalho=["Variante", "F1 [IC]", "$\\Delta$F1 vs. principal [IC]", "$b$", "$c$", "$p$"],
@@ -1989,6 +1988,14 @@ def _eixo_com_virgula(eixo: Any) -> None:
 NOMES_SERIES_CURVA = {("Loss", "train"): "Perda de treino", ("Loss", "val"): "Perda de validação"}
 
 
+# A versão não se distingue só pela cor: o marcador também muda (círculo cheio x quadrado vazado),
+# para a leitura em preto e branco.
+ESTILO_VERSAO: dict[str, dict[str, Any]] = {
+    "com_adjudicacao": {"fmt": "o", "color": "C0", "markerfacecolor": "C0"},
+    "sem_adjudicacao": {"fmt": "s", "color": "C1", "markerfacecolor": "none"},
+}
+
+
 def figura_f1_ic(ponderado: pd.DataFrame) -> bytes:
     todos = ponderado[ponderado["escopo"] == "todos_os_estratos"]
     metodos = ordenar_metodos(todos["metodo"].unique().tolist())
@@ -2001,8 +2008,8 @@ def figura_f1_ic(ponderado: pd.DataFrame) -> bytes:
         f1s = np.array([float(r.f1) for r in linhas_])
         baixo = f1s - np.array([float(r.f1_ic_baixo) for r in linhas_])
         alto = np.array([float(r.f1_ic_alto) for r in linhas_]) - f1s
-        ax.errorbar(f1s, posicoes + deslocamento, xerr=[baixo, alto], fmt="o", capsize=3,
-                    label=NOMES_VERSAO[versao])  # fmt: skip
+        ax.errorbar(f1s, posicoes + deslocamento, xerr=[baixo, alto], capsize=3,
+                    label=NOMES_VERSAO[versao], **ESTILO_VERSAO[versao])  # fmt: skip
     ax.set_yticks(posicoes)
     ax.set_yticklabels([NOMES_METODOS.get(m, m) for m in metodos])
     ax.invert_yaxis()
@@ -2025,8 +2032,8 @@ def figura_delta_f1(mc: pd.DataFrame) -> bytes:
         delta = np.array([float(r.delta_f1) for r in linhas_])
         baixo = delta - np.array([float(r.delta_f1_ic_baixo) for r in linhas_])
         alto = np.array([float(r.delta_f1_ic_alto) for r in linhas_]) - delta
-        ax.errorbar(delta, posicoes + deslocamento, xerr=[baixo, alto], fmt="o", capsize=3,
-                    label=NOMES_VERSAO[versao])  # fmt: skip
+        ax.errorbar(delta, posicoes + deslocamento, xerr=[baixo, alto], capsize=3,
+                    label=NOMES_VERSAO[versao], **ESTILO_VERSAO[versao])  # fmt: skip
     ax.axvline(0.0, color="gray", linewidth=1)
     ax.set_yticks(posicoes)
     ax.set_yticklabels([NOMES_METODOS.get(m, m) for m in comparados])
@@ -2206,7 +2213,7 @@ def gravar_saidas(raiz: Path, saidas: Saidas, relatorio: Mapping[str, Any]) -> l
 
 # ── Orquestração ─────────────────────────────────────────────────────────────────────────────────
 
-FONTE_FIGURA = "Elaborado pelo autor a partir do teste produto $\\times$ produto anotado"
+FONTE_FIGURA = "Elaborado pelo autor a partir do teste anotado"
 FONTE_CURVAS = "Elaborado pelo autor a partir do trainer\\_state.json do treino na plataforma"
 
 
@@ -2344,7 +2351,7 @@ def montar_saidas(raiz: Path) -> tuple[Saidas, dict[str, Any]]:
 
     figura(
         "fig_f1_ic_pxp", figura_f1_ic(calculo["ponderado"]),
-        "F1 ponderado no teste produto $\\times$ produto, com e sem pares adjudicados",
+        "F1 ponderado no teste, com e sem pares adjudicados",
         "fig:f1-ic-pxp",
     )  # fmt: skip
     if not comparacoes["mcnemar"].empty:
@@ -2423,7 +2430,7 @@ def montar_saidas(raiz: Path) -> tuple[Saidas, dict[str, Any]]:
         saidas.tabelas["tab_execucao_treino_pxp"] = tab_execucao(resumo_run, prov_teste)
         figura(
             "fig_curvas_treino_pxp", figura_curvas(curvas, resumo_run),
-            "Curvas de perda do treino do adaptador produto $\\times$ produto",
+            "Curvas de perda do treino do adaptador",
             "fig:curvas-treino-pxp", FONTE_CURVAS,
         )  # fmt: skip
 

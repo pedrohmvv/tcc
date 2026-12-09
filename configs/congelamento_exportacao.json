@@ -73,6 +73,15 @@
       "mudanca": "figura_pipeline: a versão «sem adjudicação» passa a ser desenhada por baixo, com marcadores vazados e maiores, e as duas medidas têm cor fixa (fração resolvida em azul, precisão do filtro em laranja). Só estilo da figura: nenhuma métrica, tabela ou figura nova, allowlist sem nome novo. Verificado: os CSVs de resultados/metricas/ têm sha256 idêntico antes e depois de rodar o 06 sobre os resultados existentes, e as tabelas geradas não mudam.",
       "sha256_anterior": "27eec609b6c4e267390694ba4d717323c834291076b1fbba6dfa3e95770be3a0",
       "sha256_novo": "6e1eb6be4272e972c15319afb5c6be7e812085ee2614b7105c9ca4f90eee6f9b"
+    },
+    {
+      "data": "2026-12-09",
+      "depois_de_qualquer_predicao_do_pxp_do_luna_e_da_tail": true,
+      "insumo": "script_06",
+      "motivo": "ajustes de forma das tabelas e figuras geradas, aprovados pelo autor em 2026-12-09 após o parecer do orientador (R29, R30 e R35 da revisão): milhar com ponto em «Peso por par»; intervalo do reteste em minutos; tabela do pipeline progressivo sem overfull; marcador distinto por versão nas figuras de F1 e de ΔF1; legendas e fonte sem o qualificador «produto × produto»",
+      "mudanca": "fmt_num passa a separar milhar com ponto (só afeta valores ≥ 1.000, hoje só o peso por par da validação); tab_kappa mostra o intervalo em minutos (fmt_int(horas × 60)); tab_pipeline (gate) com \\tabcolsep de 4 pt; ESTILO_VERSAO nas figuras f1_ic e delta_f1 (círculo cheio × quadrado vazado); legendas e FONTE_FIGURA sem «produto × produto»; legenda da ablação passa a dizer que o treino é sem os dados da TAIL. Só forma: nenhuma métrica, limiar, estimativa ou allowlist muda.",
+      "sha256_anterior": "6e1eb6be4272e972c15319afb5c6be7e812085ee2614b7105c9ca4f90eee6f9b",
+      "sha256_novo": "07a92f2da1bba7dce060f5d41d31e7932e6b317aa786943c8230c93f3515b884"
     }
   ],
   "insumos": {
@@ -90,7 +99,7 @@
     },
     "script_06": {
       "caminho": "scripts/06_avaliacao_exportacao.py",
-      "sha256": "6e1eb6be4272e972c15319afb5c6be7e812085ee2614b7105c9ca4f90eee6f9b"
+      "sha256": "07a92f2da1bba7dce060f5d41d31e7932e6b317aa786943c8230c93f3515b884"
     }
   },
   "versao": 1

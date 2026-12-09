@@ -1110,7 +1110,7 @@ def montar_tabela_recall_pxp_tex(recall: pd.DataFrame) -> str:
         "% Gerado automaticamente por scripts/03_construcao_dataset.py — não editar à mão.\n"
         "\\begin{table}[htbp]\n"
         "\\centering\n"
-        "\\caption{Recall da blocagem produto $\\times$ produto isolada, por método e número de "
+        "\\caption{Recall da blocagem isolada, por método e número de "
         "candidatos (k): por par positivo e por âncora com positivo}\n"
         "\\label{tab:recall-blocagem-pxp}\n"
         "\\small\n"

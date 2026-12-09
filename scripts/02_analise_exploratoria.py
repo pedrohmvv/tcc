@@ -472,7 +472,7 @@ def gerar_tabela_vocabulario_tex(vocabulario: Vocabulario, caminho: Path) -> Non
         ("Tipos (normalizado)", "tipos_normalizados"),
         ("Hapax legomena (frequência 1)", "hapax"),
         ("Dis legomena (frequência 2)", "dis_legomena"),
-        ("Tokens exclusivos de uma loja", "tokens_exclusivos_uma_loja"),
+        ("Tokens exclusivos de uma rede", "tokens_exclusivos_uma_loja"),
         ("— idem, com frequência $\\geq$ 2", "tokens_exclusivos_uma_loja_freq_min2"),
     ]
     linhas_tabela = "\n".join(
@@ -483,7 +483,7 @@ def gerar_tabela_vocabulario_tex(vocabulario: Vocabulario, caminho: Path) -> Non
         "% Gerado automaticamente por scripts/02_analise_exploratoria.py — não editar à mão.\n"
         "\\begin{table}[htbp]\n"
         "\\centering\n"
-        "\\caption{Vocabulário e dispersão lexical entre lojas}\n"
+        "\\caption{Vocabulário e dispersão lexical entre redes}\n"
         "\\label{tab:vocabulario}\n"
         "\\small\n"
         "\\begin{tabular}{lr}\n"
@@ -733,9 +733,19 @@ def gerar_tabela_exemplos_ruido_tex(exemplos: list[dict[str, object]], caminho: 
     Candidata a fundamentar a Tabela de heterogeneidade da Introdução — o
     autor decide depois se algum exemplo migra para lá.
     """
+    # Nos tipos com uma só descrição (abreviação, tipografia) a célula da descrição ocupa as duas
+    # colunas, em vez de deixar a "Descrição B" vazia.
+    coluna_mesclada = ">{\\raggedright\\arraybackslash}p{126mm}"
     linhas_tabela = "\n".join(
-        f"{escapar_latex(str(exemplo['tipo']))} & {escapar_latex(str(exemplo['descricao_a']))} & "
-        f"{escapar_latex(str(exemplo['descricao_b']))} \\\\"
+        (
+            f"{escapar_latex(str(exemplo['tipo']))} & "
+            f"\\multicolumn{{2}}{{{coluna_mesclada}}}"
+            f"{{{escapar_latex(str(exemplo['descricao_a']))}}} \\\\"
+            if not str(exemplo["descricao_b"]).strip()
+            else f"{escapar_latex(str(exemplo['tipo']))} & "
+            f"{escapar_latex(str(exemplo['descricao_a']))} & "
+            f"{escapar_latex(str(exemplo['descricao_b']))} \\\\"
+        )
         for exemplo in exemplos
     )
     conteudo = (
@@ -755,7 +765,8 @@ def gerar_tabela_exemplos_ruido_tex(exemplos: list[dict[str, object]], caminho: 
         "\\bottomrule\n"
         "\\end{tabular}\n"
         "\\vspace{2mm}\n"
-        "\\fonte{Elaborado pelo autor a partir de dados do projeto ALTA}\n"
+        "\\fonte{Elaborado pelo autor a partir de dados do projeto ALTA. Em abreviação e "
+        "tipografia o ruído aparece dentro de uma só descrição, que ocupa as duas colunas}\n"
         "\\end{table}\n"
     )
     caminho.write_text(conteudo, encoding="utf-8")

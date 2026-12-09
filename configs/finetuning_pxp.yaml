@@ -51,7 +51,7 @@ dados:
   # Um segmento só (sem "/"): o upload do webapp usa o nome da pasta como id (2026-12-01).
   # Ids finais = prefixo + "-" + 8 primeiros hex do hash do conteúdo (`exportar`): cada mudança
   # nos dados gera id novo, porque a plataforma sobrescreve sem versão (ADR-0021 item 6).
-  dataset_sft_prefixo: tcc-em-pxp-sft # splits train (39.034) e validation (5.906, só para o eval_loss)
+  dataset_sft_prefixo: tcc-em-pxp-sft # splits train (41.071) e validation (5.906, só para o eval_loss)
   # Validação de inferência: só os pares dentro da blocagem congelada (P2), sem rótulo (ADR-0021 item 6).
   dataset_validacao_prefixo: tcc-em-pxp-validacao
   dataset_teste_prefixo: tcc-em-pxp-teste # sem rótulo
