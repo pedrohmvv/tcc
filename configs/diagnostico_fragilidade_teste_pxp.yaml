@@ -1,0 +1,28 @@
+# Diagnóstico posterior da fragilidade do teste (parecer de 2026-12-08, itens A1, I1, I2 e A4 do
+# relatório de 2026-12-09). Só descreve; NÃO altera nenhuma métrica, partição, rótulo, limiar nem
+# config congelada, e não escolhe nada a partir do resultado. Nada aqui é estocástico: a semente é
+# registrada por convenção (reprodutibilidade-ml).
+# Definições: peso de cada par = N_h / n_h (o mesmo do script 06); n_eff = (Σw)² / Σw² (Kish, só
+# como diagnóstico); influência do par = variação do F1 ponderado se a predição dele fosse invertida.
+versao: 1
+seed: 42
+
+teste: dados/processados/teste_pxp.parquet
+resumo_teste: resultados/metricas/teste_pxp_resumo.csv
+validacao: dados/processados/validacao_pxp.parquet
+produtos: dados/processados/produtos_limpos.parquet
+config_blocagem: configs/blocagem_pxp.yaml
+recall_blocagem: resultados/metricas/recall_blocagem_pxp.csv
+
+predicoes_teste_principal: resultados/predicoes/produto_produto_teste_cross_encoder_lora.parquet
+predicoes_teste_ablacao_sem_tail: resultados/predicoes/ablacao_sem_tail/produto_produto_teste_cross_encoder_lora.parquet
+predicoes_validacao_principal: resultados/predicoes/produto_produto_validacao_cross_encoder_lora.parquet
+
+saida_neff: resultados/metricas/diagnostico_fragilidade_pxp_neff.csv
+saida_influencia: resultados/metricas/diagnostico_fragilidade_pxp_influencia.csv
+saida_influencia_ablacao: resultados/metricas/diagnostico_fragilidade_pxp_influencia_ablacao.csv
+saida_intervalo: resultados/metricas/diagnostico_fragilidade_pxp_intervalo.csv
+saida_ablacao: resultados/metricas/diagnostico_fragilidade_pxp_ablacao.csv
+saida_validacao_por_estrato: resultados/metricas/diagnostico_fragilidade_pxp_validacao_por_estrato.csv
+saida_recall_blocagem_wilson: resultados/metricas/diagnostico_fragilidade_pxp_recall_blocagem_wilson.csv
+saida_registro: resultados/metricas/diagnostico_fragilidade_pxp.json
