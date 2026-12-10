@@ -232,7 +232,10 @@ def _ausente(x: object) -> bool:
 
 
 def fmt_num(x: object, casas: int = 3) -> str:
-    """Decimal com vírgula e milhar com ponto; negativo como `$-$0,052`; NaN como `--`; `-0,000` vira `0,000`."""
+    """Decimal com vírgula e milhar com ponto; negativo como `$-$0,052`; NaN como `--`.
+
+    `-0,000` vira `0,000`.
+    """
     if _ausente(x):
         return TRACO
     valor = round(float(x), casas)  # type: ignore[arg-type]
@@ -1255,8 +1258,8 @@ def tab_kappa(kappa: pd.DataFrame, prov: str) -> str:
         linhas=linhas,
         fonte=(
             "Elaborado pelo autor. Índice 3: três classes (\\textit{match}, \\textit{não-match}, "
-            "\\textit{incerto}); índice 2: binário, sem os \\textit{incerto}; minutos entre as duas "
-            "passagens. Reteste feito em intervalo muito inferior aos sete dias planejados "
+            "\\textit{incerto}); índice 2: binário, sem os \\textit{incerto}; minutos entre as "
+            "duas passagens. Reteste feito em intervalo muito inferior aos sete dias planejados "
             "(desvio declarado): mede sobretudo a consistência de curto prazo, um "
             "limite superior"
         ),
@@ -1333,10 +1336,7 @@ def tab_por_estrato(por_estrato: pd.DataFrame, ordem_estratos: Sequence[str], pr
         sufixo = "com" if versao == "com_adjudicacao" else "sem"
         tabelas.append(
             montar_tabela(
-                legenda=(
-                    "Desempenho por estrato de score no teste, "
-                    f"{NOMES_VERSAO[versao]}"
-                ),
+                legenda=(f"Desempenho por estrato de score no teste, {NOMES_VERSAO[versao]}"),
                 rotulo=f"tab:teste-por-estrato-pxp-{sufixo}",
                 alinhamento="lrrrrrrrr",
                 cabecalho=[
@@ -2054,7 +2054,7 @@ def figura_pipeline(pipe: pd.DataFrame) -> bytes:
     (parecer de 2026-12-08, item P55). Cor = o que se mede; marcador cheio ou vazado = a versão.
     """
     fig, ax = plt.subplots(figsize=(6.5, 4))
-    estilo = {
+    estilo: dict[str, dict[str, Any]] = {
         "com_adjudicacao": {"markersize": 6, "markerfacecolor": None, "zorder": 3},
         "sem_adjudicacao": {"markersize": 12, "markerfacecolor": "none", "zorder": 2},
     }

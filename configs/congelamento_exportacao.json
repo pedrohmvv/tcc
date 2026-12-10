@@ -82,6 +82,15 @@
       "mudanca": "fmt_num passa a separar milhar com ponto (só afeta valores ≥ 1.000, hoje só o peso por par da validação); tab_kappa mostra o intervalo em minutos (fmt_int(horas × 60)); tab_pipeline (gate) com \\tabcolsep de 4 pt; ESTILO_VERSAO nas figuras f1_ic e delta_f1 (círculo cheio × quadrado vazado); legendas e FONTE_FIGURA sem «produto × produto»; legenda da ablação passa a dizer que o treino é sem os dados da TAIL. Só forma: nenhuma métrica, limiar, estimativa ou allowlist muda.",
       "sha256_anterior": "6e1eb6be4272e972c15319afb5c6be7e812085ee2614b7105c9ca4f90eee6f9b",
       "sha256_novo": "07a92f2da1bba7dce060f5d41d31e7932e6b317aa786943c8230c93f3515b884"
+    },
+    {
+      "data": "2026-12-09",
+      "depois_de_qualquer_predicao_do_pxp_do_luna_e_da_tail": true,
+      "insumo": "script_06",
+      "motivo": "correção de lint antes de publicar (make check): duas linhas acima de 100 colunas, formatação do ruff e um erro de tipo do mypy em figura_pipeline, introduzidos ou deixados pelos ajustes do mesmo dia",
+      "mudanca": "docstring de fmt_num e texto da fonte de tab_kappa quebrados em linhas mais curtas (mesmo conteúdo); anotação de tipo em figura_pipeline. Nenhuma métrica, tabela ou figura muda.",
+      "sha256_anterior": "07a92f2da1bba7dce060f5d41d31e7932e6b317aa786943c8230c93f3515b884",
+      "sha256_novo": "407cd748f8475d3f84b330786361ef44e220b077f032ed88711464a7a7daa083"
     }
   ],
   "insumos": {
@@ -99,7 +108,7 @@
     },
     "script_06": {
       "caminho": "scripts/06_avaliacao_exportacao.py",
-      "sha256": "07a92f2da1bba7dce060f5d41d31e7932e6b317aa786943c8230c93f3515b884"
+      "sha256": "407cd748f8475d3f84b330786361ef44e220b077f032ed88711464a7a7daa083"
     }
   },
   "versao": 1
