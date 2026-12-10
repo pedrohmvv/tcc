@@ -187,7 +187,7 @@ def test_gerar_tabela_comprimentos_tex_escreve_arquivo_com_estatisticas(
     assert "bruta" not in conteudo.lower()  # descreve a base limpa (ADR-0012)
     assert "29,5" in conteudo  # vírgula decimal (ABNT)
     assert "27,5" in conteudo  # mediana de caracteres
-    assert "38,0" in conteudo  # máximo de caracteres
+    assert "Máximo & 38 &" in conteudo  # máximo de caracteres, sem casa decimal
     assert "29.5" not in conteudo
     assert "dicion" not in conteudo.lower()  # o texto trata só de produto × produto (ADR-0023)
 

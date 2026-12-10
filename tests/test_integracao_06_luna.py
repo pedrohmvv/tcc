@@ -96,7 +96,7 @@ def test_luna_entra_nas_tabelas_do_teste_e_no_mcnemar_contra_o_lora(tmp_path):
         == rel["metodos_avaliados"].index("llama_zero_shot") + 1
     )  # ordem fixa por constante
     tex = (tmp_path / "latex/tcc_artigo/tabelas/tab_resultados_teste_pxp.tex").read_text()
-    assert "GPT-6 Luna (zero-shot)" in tex and "gpt_6_luna registro" in tex
+    assert "GPT-6 Luna (\\textit{zero-shot})" in tex and "gpt_6_luna registro" in tex
     mc = pd.read_csv(tmp_path / "resultados/metricas/avaliacao_pxp_mcnemar.csv")
     assert "gpt_6_luna" in set(mc["comparado"]) and set(mc["referencia"]) == {"cross_encoder_lora"}
     ponderado = pd.read_csv(tmp_path / "resultados/metricas/avaliacao_pxp_ponderado.csv")
@@ -111,7 +111,9 @@ def test_luna_contra_qwen_zero_shot_tem_csv_e_tabela_proprios(tmp_path):
     assert set(mc["versao"]) == {"com_adjudicacao", "sem_adjudicacao"}
     tex = (tmp_path / "latex/tcc_artigo/tabelas/tab_mcnemar_luna_zero_shot_pxp.tex").read_text()
     assert (
-        "tab:mcnemar-luna-zero-shot-pxp" in tex and "GPT-6 Luna" in tex and "Qwen zero-shot" in tex
+        "tab:mcnemar-luna-zero-shot-pxp" in tex
+        and "GPT-6 Luna" in tex
+        and "Qwen \\textit{zero-shot}" in tex
     )
     principal = (tmp_path / "latex/tcc_artigo/tabelas/tab_mcnemar_pxp.tex").read_text()
     assert principal.count("tab:mcnemar-pxp") == 1  # rótulos LaTeX distintos, sem colisão

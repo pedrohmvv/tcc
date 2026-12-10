@@ -332,7 +332,7 @@ def test_um_so_metodo_devolve_comparacoes_vazias_com_as_colunas():
     predicoes = _predicoes(teste, tfidf=(np.zeros(len(teste.ids)), 0.5))
     saida = s06.calcular_comparacoes(teste, predicoes, "tfidf", CFG)
     assert saida["mcnemar"].empty and list(saida["mcnemar"].columns) == s06.COLUNAS_MCNEMAR
-    assert s06.tab_mcnemar(saida["mcnemar"], "tfidf", "p") is None
+    assert s06.tab_mcnemar(saida["mcnemar"], "tfidf", CFG, "p") is None
     assert s06.tab_mcnemar_estrato(saida["mcnemar_estrato"], integ.ESTRATOS, "tfidf", "p") is None
 
 
@@ -461,7 +461,8 @@ def test_calcular_tail_gera_as_duas_tabelas_no_esquema_do_04(monkeypatch):
     )
     tex = s06.tab_tail_metricas(saida["metricas"], CFG, "p")
     assert "exploratório" in tex and "TF-IDF" in tex and "Gemini (TAIL)" in tex
-    assert s06.tab_tail_mcnemar(saida["mcnemar"], "p").count("\\begin{table}") == 2
+    tex_mc = s06.tab_tail_mcnemar(saida["mcnemar"], saida["metricas"], CFG, "p")
+    assert tex_mc.count("\\begin{table}") == 2
 
 
 def test_calcular_tail_recusa_se_o_golden_publicado_nao_for_reproduzido():
@@ -523,8 +524,8 @@ def test_figuras_sao_png_e_deterministicas():
             for m in ("tfidf", "bm25")
         ]
     )
-    primeira = s06.figura_f1_ic(ponderado)
-    assert primeira[:4] == b"\x89PNG" and s06.figura_f1_ic(ponderado) == primeira
+    primeira = s06.figura_f1_ic(ponderado, "95")
+    assert primeira[:4] == b"\x89PNG" and s06.figura_f1_ic(ponderado, "95") == primeira
 
 
 def test_score_da_classificacao_manual_compara_com_4_casas_e_trata_ausente():

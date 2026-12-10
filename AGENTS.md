@@ -54,6 +54,7 @@ Três categorias de arquivo em `latex/tcc_artigo/figuras/` e `tabelas/`, com reg
   - **Inferência local e custo (decisão do autor, 2026-12-07; D20 e D22 do plano de finalização):** o comparador `scripts/comparar_inferencia_local_pxp.py` gera `.tex` (tabela da inferência local e tabela de custo, esta a partir de um YAML versionado), além dos CSVs. Os arquivos gerados nunca se editam à mão.
 - **Tabelas/figuras de conteúdo qualitativo** (não derivam de dado real: critérios de seleção, diagrama do pipeline) — escritas à mão, versionadas normalmente. Hoje: `tab_criterios_selecao_slm.tex`, `fig_pipeline.tex`. A tabela de cronograma (`tab_cronograma_execucao.tex`) deixa de ser usada: o texto final não tem Cronograma (D05, spec 005), e o arquivo sai na remoção dos órfãos.
 - **Exceção à regra de não digitar tabela (decisão do autor, 2026-12-07):** a tabela de hiperparâmetros do Apêndice B do `main.tex` é digitada a partir de `configs/finetuning_pxp.yaml` e dos registros de `resultados/treino/`, sem gerador; o comentário no `.tex` registra a origem.
+- **A tabela de desvios em relação ao projeto também é digitada à mão** (Seção 3.9 do `main.tex`, `tab:desvios-projeto`; aprovada pelo autor em 2026-12-09), sem gerador: o conteúdo é qualitativo e os poucos números que traz já estão publicados no texto e em `tab_kappa_reteste_pxp.tex`; o comentário no `.tex` registra a origem.
 
 Strings LaTeX exportadas do Pandas precisam preservar escapes (`replace("_", r"\_")` e equivalentes).
 

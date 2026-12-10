@@ -1083,10 +1083,10 @@ def montar_tabela_recall_pxp_tex(recall: pd.DataFrame) -> str:
     por_k = {m: recall[recall["metodo"] == m].set_index("k").sort_index() for m in metodos}
     ks = list(por_k[metodos[0]].index)
     cabecalho_metodos = " & ".join(
-        f"\\multicolumn{{2}}{{c}}{{\\textbf{{{_NOMES_METODO[m]}}}}}" for m in metodos
+        f"\\multicolumn{{2}}{{c}}{{{_NOMES_METODO[m]}}}" for m in metodos
     )
     intervalos = "".join(f"\\cmidrule(lr){{{2 + 2 * i}-{3 + 2 * i}}}" for i in range(len(metodos)))
-    cabecalho_colunas = " & ".join(["\\textbf{k}"] + ["Pares & Âncoras"] * len(metodos))
+    cabecalho_colunas = " & ".join(["$k$"] + ["Pares & Âncoras"] * len(metodos))
     linhas = "\n".join(
         " & ".join(
             [str(k)]
@@ -1101,20 +1101,20 @@ def montar_tabela_recall_pxp_tex(recall: pd.DataFrame) -> str:
     )
     ref = recall.iloc[0]
     nota = (
-        f"Elaborado pelo autor (pool cego entre lojas: {ref['n_ancoras_com_positivo']} âncoras "
+        f"\\textit{{Pool}} cego entre lojas: {ref['n_ancoras_com_positivo']} âncoras "
         f"com positivo e {ref['n_positivos']} pares positivos; {ref['n_ancoras_sem_positivo']} "
-        f"âncoras sem positivo e {ref['n_pares_incerto']} pares incertos, fora do cálculo). "
-        "Recall é um limite superior: o mesmo SKU fora do pool não foi visto pelo autor"
+        f"âncoras sem positivo e {ref['n_pares_incerto']} pares incertos, fora do cálculo. "
+        "Recall é um limite superior: o mesmo SKU fora do \\textit{pool} não foi visto pelo autor"
     )
     return (
         "% Gerado automaticamente por scripts/03_construcao_dataset.py — não editar à mão.\n"
         "\\begin{table}[htbp]\n"
         "\\centering\n"
         "\\caption{Recall da blocagem isolada, por método e número de "
-        "candidatos (k): por par positivo e por âncora com positivo}\n"
+        "candidatos ($k$): por par positivo e por âncora com positivo}\n"
         "\\label{tab:recall-blocagem-pxp}\n"
         "\\small\n"
-        f"\\begin{{tabular}}{{l{'cc' * len(metodos)}}}\n"
+        f"\\begin{{tabular}}{{l{'rr' * len(metodos)}}}\n"
         "\\toprule\n"
         f" & {cabecalho_metodos} \\\\\n"
         f"{intervalos}\n"
@@ -1124,7 +1124,8 @@ def montar_tabela_recall_pxp_tex(recall: pd.DataFrame) -> str:
         "\\bottomrule\n"
         "\\end{tabular}\n"
         "\\vspace{2mm}\n"
-        f"\\fonte{{{nota}}}\n"
+        "\\fonte{Elaborado pelo autor}\n"
+        f"\\nota{{{nota}}}\n"
         "\\end{table}\n"
     )
 

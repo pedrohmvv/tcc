@@ -162,6 +162,7 @@ def _montar_tabela(
     fonte: str,
     proveniencia: str,
     tamanho: str = "\\small",
+    nota: str = "",
 ) -> str:
     """`table` booktabs; `corpo` já vem em LaTeX (linhas `a & b \\\\` e `\\midrule`)."""
     return (
@@ -173,7 +174,9 @@ def _montar_tabela(
         + " \\\\\n\\midrule\n"
         + "\n".join(corpo)
         + "\n\\bottomrule\n\\end{tabular}\n\\vspace{2mm}\n"
-        + f"\\fonte{{{fonte}}}\n\\end{{table}}\n"
+        + f"\\fonte{{{fonte}}}\n"
+        + (f"\\nota{{{nota}}}\n" if nota else "")
+        + "\\end{table}\n"
     )
 
 
@@ -218,11 +221,11 @@ def tabela_inferencia_local_tex(completa: pd.DataFrame, energia: Mapping[str, fl
             "variação do F1 contra o L1 e recursos"
         ),
         rotulo="tab:inferencia-local-pxp",
-        alinhamento="lrrrcrrr",
+        alinhamento="lrrrcrr@{\\hspace{6pt}}r",
         cabecalho=[
             "Variante",
             "F1 pond.",
-            "$\\Delta$F1 (IC 95\\%)",
+            "$\\Delta$F1 [IC 95\\%]",
             "Trocas",
             "Aceit.",
             "Mem. (GB)",
@@ -230,9 +233,10 @@ def tabela_inferencia_local_tex(completa: pd.DataFrame, energia: Mapping[str, fl
             "mWh/par",
         ],
         corpo=corpo,
-        fonte=(
-            "Elaborado pelo autor a partir das predições e das medições locais "
-            "(Apple M4; energia incremental estimada por powermetrics)"
+        fonte="Elaborado pelo autor a partir das predições e das medições locais",
+        nota=(
+            "Apple M4; energia incremental estimada por \\textit{powermetrics}. "
+            "--: não se aplica (o L1 é a referência)"
         ),
         proveniencia=f"Fonte: {CSV_COMPLETO} e {PASTA_ENERGIA}/energia_teste_*.json.",
         tamanho="\\footnotesize\\setlength{\\tabcolsep}{3pt}",
@@ -336,7 +340,7 @@ def tabela_custo_tex(cfg: Mapping[str, Any], raiz: Path) -> str:
                 f"{f.escapar_latex(p['rotulo'])} & {f.fmt_num(p['valor_usd'], 2)} & {origem} \\\\"
             )
     return _montar_tabela(
-        legenda="Custo computacional do modelo final e do baseline externo",
+        legenda="Custo computacional do modelo final e do \\textit{baseline} externo",
         rotulo="tab:custo-computacional-pxp",
         alinhamento=f"lr>{{{celula_origem}}}p{{4.2cm}}",
         cabecalho=["Item", "Valor", "Origem"],

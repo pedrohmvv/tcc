@@ -766,6 +766,7 @@ def test_tabela_tex_traz_os_numeros_do_csv_e_a_nota_de_limite_superior(rankings_
     assert "2 âncoras com positivo" in tex
     assert "3 pares positivos" in tex
     assert "limite superior" in tex
+    assert "\\fonte{Elaborado pelo autor}\n\\nota{\\textit{Pool} cego" in tex
     for k in (1, 5, 50, 100):
         assert f"\n{k} &" in tex
 

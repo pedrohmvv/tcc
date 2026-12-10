@@ -91,6 +91,24 @@
       "mudanca": "docstring de fmt_num e texto da fonte de tab_kappa quebrados em linhas mais curtas (mesmo conteúdo); anotação de tipo em figura_pipeline. Nenhuma métrica, tabela ou figura muda.",
       "sha256_anterior": "07a92f2da1bba7dce060f5d41d31e7932e6b317aa786943c8230c93f3515b884",
       "sha256_novo": "407cd748f8475d3f84b330786361ef44e220b077f032ed88711464a7a7daa083"
+    },
+    {
+      "data": "2026-12-10",
+      "depois_de_qualquer_predicao_do_pxp_do_luna_e_da_tail": true,
+      "insumo": "script_06",
+      "motivo": "revisão de forma das tabelas do texto final (fechamento do TCC, decisões do autor na Fase A de 2026-12-10): separação entre Fonte (só a origem) e Nota, itálico em termos estrangeiros, alinhamento das colunas com IC, respiro entre blocos e textos de nota corrigidos ou completados",
+      "mudanca": "construtores de tabela: montar_tabela e montar_longtabela ganham o parâmetro nota (\\nota do abnTeX2); NOMES_METODOS_TEX só para tabelas e legendas (itálico em zero-shot; as figuras seguem com NOMES_METODOS); texto_ic com \\textit{bootstrap}; \\textit{Match}, \\textit{baseline} e \\textit{benchmark}; colunas com IC alinhadas à direita; \\addlinespace entre blocos; \\midrule entre TCC e TAIL; 'continua' no pé da tabela longa; cabeçalhos da tabela de limiares por extenso e frase da nota sobre o score do BM25 não ter limite superior (por isso o seu limiar passa de 1); nota própria da tabela de desempenho na validação; nível e réplicas do IC nas notas de McNemar e da TAIL (lidos de avaliacao.yaml); nota da TAIL sem pares de sufixo com o número de positivos lido do CSV (19, antes 30 por engano), com erro se o número não for único por versão; 'igual ou acima do limiar' no pipeline progressivo; legenda do McNemar com um só método comparado; artigo nas legendas do McNemar por estrato ('Discordâncias do ...'); legenda do traço; \\tabcolsep de 3 pt na tabela de limiares e \\arraystretch de 0,95 nas tabelas por estrato do teste, para caberem na largura e na altura da página. Nenhum cálculo muda: resultados/ e todos os números das tabelas ficam iguais, exceto o 30 corrigido para 19 e os números de nível, réplicas e semente acrescentados às notas.",
+      "sha256_anterior": "407cd748f8475d3f84b330786361ef44e220b077f032ed88711464a7a7daa083",
+      "sha256_novo": "cfbac268987069a36374c179dec1f033385731c4e49cc5f1882eb62e59853fe8"
+    },
+    {
+      "data": "2026-12-10",
+      "depois_de_qualquer_predicao_do_pxp_do_luna_e_da_tail": true,
+      "insumo": "script_06",
+      "motivo": "revisão de forma das figuras do texto final (fechamento do TCC, decisões do autor na Fase A de 2026-12-10)",
+      "mudanca": "figuras: figsize de 6,3 pol de largura (fonte efetiva de 8 pt a 0,8 da largura do texto); resolução de 300 dpi; formatador de eixo com casas fixas e vírgula decimal, mantendo o sinal de menos Unicode; legenda acima do gráfico nas Figs. 5 e 6; rótulo do eixo com o nível do IC lido de avaliacao.yaml (figura_f1_ic e figura_delta_f1 ganham o parâmetro nivel_ic); Fig. 4 com traço fino no treino e traço grosso com marcador na validação; Fig. 7 com cor por versão (a das Figs. 5 e 6), eixo y de -0,04 a 1,06, ticks só nos limiares avaliados e legenda de 9 pt com marcadores reduzidos; legenda do traço da tabela de exemplos de erro ('--: sem observação'). Nenhum cálculo muda: resultados/ e todos os números das tabelas ficam iguais.",
+      "sha256_anterior": "cfbac268987069a36374c179dec1f033385731c4e49cc5f1882eb62e59853fe8",
+      "sha256_novo": "cf7cae18c964354d924f4e31914c9393d73009c79c01d715f6659dc834d0b0d2"
     }
   ],
   "insumos": {
@@ -108,7 +126,7 @@
     },
     "script_06": {
       "caminho": "scripts/06_avaliacao_exportacao.py",
-      "sha256": "407cd748f8475d3f84b330786361ef44e220b077f032ed88711464a7a7daa083"
+      "sha256": "cf7cae18c964354d924f4e31914c9393d73009c79c01d715f6659dc834d0b0d2"
     }
   },
   "versao": 1

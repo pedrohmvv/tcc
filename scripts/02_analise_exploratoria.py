@@ -220,9 +220,16 @@ def formatar_inteiro(valor: float) -> str:
     return f"{int(round(float(valor))):,}".replace(",", ".")
 
 
+class _FormatadorVirgula(mticker.ScalarFormatter):
+    """Mesmo número de casas em todos os rótulos do eixo, com vírgula decimal (`0,05`, `0,10`)."""
+
+    def __call__(self, x: float, pos: int | None = None) -> str:
+        return super().__call__(x, pos).replace(".", ",")
+
+
 def _eixo_com_virgula(eixo: Any) -> None:
-    """Rótulos numéricos de um eixo ou barra de cor com vírgula decimal (`0,5`)."""
-    eixo.set_major_formatter(mticker.FuncFormatter(lambda valor, _: f"{valor:g}".replace(".", ",")))
+    """Rótulos numéricos de um eixo ou barra de cor com vírgula decimal e casas fixas por eixo."""
+    eixo.set_major_formatter(_FormatadorVirgula(useOffset=False))
 
 
 def escapar_latex(texto: str) -> str:
@@ -470,10 +477,13 @@ def gerar_tabela_vocabulario_tex(vocabulario: Vocabulario, caminho: Path) -> Non
     linhas_por_metrica: list[tuple[str, str]] = [
         ("Tipos (bruto, sensível a caixa/acento)", "tipos_brutos"),
         ("Tipos (normalizado)", "tipos_normalizados"),
-        ("Hapax legomena (frequência 1)", "hapax"),
-        ("Dis legomena (frequência 2)", "dis_legomena"),
+        ("\\textit{Hapax legomena} (frequência 1)", "hapax"),
+        ("\\textit{Dis legomena} (frequência 2)", "dis_legomena"),
         ("Tokens exclusivos de uma rede", "tokens_exclusivos_uma_loja"),
-        ("— idem, com frequência $\\geq$ 2", "tokens_exclusivos_uma_loja_freq_min2"),
+        (
+            "Tokens exclusivos de uma rede, com frequência $\\geq$ 2",
+            "tokens_exclusivos_uma_loja_freq_min2",
+        ),
     ]
     linhas_tabela = "\n".join(
         f"{rotulo} & {formatar_inteiro(vocabulario[chave])} \\\\"  # type: ignore[literal-required]
@@ -521,11 +531,15 @@ def gerar_figura_jaccard(matriz: pd.DataFrame, caminho: Path) -> None:
     abaixo da diagonal (parecer, item P54, 2026-12-09). O CSV `jaccard_lojas.csv` segue completo.
     """
     matriz = anonimizar_redes(matriz)
+    # A primeira linha e a última coluna não têm nenhuma célula abaixo da diagonal.
+    matriz = matriz.iloc[1:, :-1]
     valores = matriz.to_numpy(dtype=float)
     n_linhas, n_colunas = valores.shape
-    abaixo = np.tril(np.ones((n_linhas, n_colunas), dtype=bool), k=-1)
-    fig, ax = plt.subplots(figsize=(7, 6))
-    im = ax.imshow(np.ma.masked_where(~abaixo, valores), cmap="viridis", vmin=0, vmax=1)
+    abaixo = np.tril(np.ones((n_linhas, n_colunas), dtype=bool), k=0)
+    maximo = float(np.nanmax(valores[abaixo])) if abaixo.any() else 1.0
+    vmax = float(np.ceil(round(maximo / 0.05, 9)) * 0.05)
+    fig, ax = plt.subplots(figsize=(6.3, 5.4))
+    im = ax.imshow(np.ma.masked_where(~abaixo, valores), cmap="viridis", vmin=0, vmax=vmax)
     ax.set_xticks(range(n_colunas))
     ax.set_xticklabels(matriz.columns, rotation=45, ha="right")
     ax.set_yticks(range(n_linhas))
@@ -540,15 +554,15 @@ def gerar_figura_jaccard(matriz: pd.DataFrame, caminho: Path) -> None:
                 formatar_decimal(float(valores[i, j]), 2),
                 ha="center",
                 va="center",
-                color="white" if valores[i, j] < 0.5 else "black",
-                fontsize=8,
+                color="white" if valores[i, j] < vmax / 2 else "black",
+                fontsize=10,
             )
     for lado in ("top", "right"):
         ax.spines[lado].set_visible(False)
     barra = fig.colorbar(im, ax=ax, label="Jaccard")
     _eixo_com_virgula(barra.ax.yaxis)
     fig.tight_layout()
-    fig.savefig(caminho)
+    fig.savefig(caminho, dpi=300)
     plt.close(fig)
 
 
@@ -735,7 +749,7 @@ def gerar_tabela_exemplos_ruido_tex(exemplos: list[dict[str, object]], caminho: 
     """
     # Nos tipos com uma só descrição (abreviação, tipografia) a célula da descrição ocupa as duas
     # colunas, em vez de deixar a "Descrição B" vazia.
-    coluna_mesclada = ">{\\raggedright\\arraybackslash}p{126mm}"
+    coluna_mesclada = ">{\\raggedright\\arraybackslash}p{123mm}"
     linhas_tabela = "\n".join(
         (
             f"{escapar_latex(str(exemplo['tipo']))} & "
@@ -755,9 +769,9 @@ def gerar_tabela_exemplos_ruido_tex(exemplos: list[dict[str, object]], caminho: 
         "\\caption{Exemplos reais por tipo de ruído de PDV}\n"
         "\\label{tab:exemplos-ruido}\n"
         "\\footnotesize\n"
-        "\\begin{tabular}{>{\\raggedright\\arraybackslash}p{20mm}"
-        ">{\\raggedright\\arraybackslash}p{62mm}"
-        ">{\\raggedright\\arraybackslash}p{62mm}}\n"
+        "\\begin{tabular}{>{\\raggedright\\arraybackslash}p{23mm}"
+        ">{\\raggedright\\arraybackslash}p{60.5mm}"
+        ">{\\raggedright\\arraybackslash}p{60.5mm}}\n"
         "\\toprule\n"
         "Tipo de ruído & Descrição A & Descrição B \\\\\n"
         "\\midrule\n"
@@ -765,8 +779,9 @@ def gerar_tabela_exemplos_ruido_tex(exemplos: list[dict[str, object]], caminho: 
         "\\bottomrule\n"
         "\\end{tabular}\n"
         "\\vspace{2mm}\n"
-        "\\fonte{Elaborado pelo autor a partir de dados do projeto ALTA. Em abreviação e "
-        "tipografia o ruído aparece dentro de uma só descrição, que ocupa as duas colunas}\n"
+        "\\fonte{Elaborado pelo autor a partir de dados do projeto ALTA}\n"
+        "\\nota{Em abreviação e tipografia o ruído aparece dentro de uma só descrição, que ocupa "
+        "as duas colunas}\n"
         "\\end{table}\n"
     )
     caminho.write_text(conteudo, encoding="utf-8")
@@ -776,7 +791,7 @@ def gerar_tabela_formas_unidade_tex(formas: list[dict[str, object]], caminho: Pa
     """Escreve a tabela LaTeX de grafias de unidade de medida (EDA textual, item 5)."""
     linhas_tabela = "\n".join(
         f"{escapar_latex(str(linha['unidade_canonica']))} & "
-        f"{escapar_latex(str(linha['forma']))} & "
+        f"\\texttt{{{escapar_latex(str(linha['forma']))}}} & "
         f"{formatar_inteiro(linha['contagem'])} \\\\"  # type: ignore[arg-type]
         for linha in formas
     )
@@ -801,6 +816,11 @@ def gerar_tabela_formas_unidade_tex(formas: list[dict[str, object]], caminho: Pa
     caminho.write_text(conteudo, encoding="utf-8")
 
 
+def _casas(chave: str) -> int:
+    """Mínimo e máximo de contagens saem sem casa decimal; as demais estatísticas, com uma."""
+    return 0 if chave in ("min", "max") else 1
+
+
 def gerar_tabela_comprimentos_tex(comparacao: ComparacaoComprimentos, caminho: Path) -> None:
     """Escreve a tabela LaTeX de comprimento das descrições do PDV (EDA textual, item 1).
 
@@ -814,8 +834,8 @@ def gerar_tabela_comprimentos_tex(comparacao: ComparacaoComprimentos, caminho: P
         ("Máximo", "max"),
     ]
     linhas_tabela = "\n".join(
-        f"{rotulo} & {formatar_decimal(comparacao['caracteres_bruto'][chave])} & "
-        f"{formatar_decimal(comparacao['tokens_bruto'][chave])} \\\\"
+        f"{rotulo} & {formatar_decimal(comparacao['caracteres_bruto'][chave], _casas(chave))} & "
+        f"{formatar_decimal(comparacao['tokens_bruto'][chave], _casas(chave))} \\\\"
         for rotulo, chave in linhas_por_metrica
     )
     conteudo = (
@@ -844,19 +864,20 @@ def gerar_figura_comprimentos(df_produtos: pd.DataFrame, caminho: Path) -> None:
     caracteres = df_produtos["description"].str.len()
     tokens = df_produtos["description"].map(lambda texto: len(tokenizar(texto)))
 
-    fig, (ax_caracteres, ax_tokens) = plt.subplots(1, 2, figsize=(10, 4))
+    fig, (ax_caracteres, ax_tokens) = plt.subplots(1, 2, figsize=(6.3, 2.6))
 
-    ax_caracteres.hist(caracteres, bins=20, density=True)
+    ax_caracteres.hist(caracteres, bins=np.arange(0, caracteres.max() + 5, 5), density=True)
     ax_caracteres.set_xlabel("Caracteres")
     ax_caracteres.set_ylabel("Densidade")
     _eixo_com_virgula(ax_caracteres.yaxis)
 
-    ax_tokens.hist(tokens, bins=15, density=True)
+    ax_tokens.hist(tokens, bins=np.arange(tokens.min() - 0.5, tokens.max() + 1.5, 1), density=True)
     ax_tokens.set_xlabel("Tokens")
+    ax_tokens.set_ylabel("Densidade")
     _eixo_com_virgula(ax_tokens.yaxis)
 
     fig.tight_layout()
-    fig.savefig(caminho)
+    fig.savefig(caminho, dpi=300)
     plt.close(fig)
 
 
@@ -868,7 +889,7 @@ def gerar_figura_comprimentos_tex(caminho: Path, nome_arquivo_png: str) -> None:
         "\\centering\n"
         "\\caption{Comprimento das descrições do PDV}\n"
         "\\label{fig:comprimento-descricoes}\n"
-        f"\\includegraphics[width=\\textwidth]{{{nome_arquivo_png}}}\n"
+        f"\\includegraphics[width=0.8\\textwidth]{{{nome_arquivo_png}}}\n"
         "\\vspace{2mm}\n"
         "\\fonte{Elaborado pelo autor a partir de dados do projeto ALTA}\n"
         "\\end{figure}\n"

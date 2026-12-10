@@ -145,6 +145,12 @@ NOMES_METODOS = {
     "jaccard": "Jaccard",
     "embeddings_genericos": "Embeddings genéricos",
 }
+# Nomes nas tabelas e legendas (LaTeX); os rótulos das figuras do matplotlib usam NOMES_METODOS.
+NOMES_METODOS_TEX = {
+    **NOMES_METODOS,
+    "llama_zero_shot": "Qwen \\textit{zero-shot}",
+    "gpt_6_luna": "GPT-6 Luna (\\textit{zero-shot})",
+}
 NOMES_EXTERNOS_TAIL = {
     "gemini_weighted": "Gemini (TAIL)",
     "gpt_weighted": "GPT (TAIL)",
@@ -225,6 +231,8 @@ NOMES_PROTEGIDOS = frozenset(
 # ── Formatação numérica PT-BR e tabelas booktabs (funções puras: dado -> texto) ──────────────────
 
 TRACO = "--"
+NOTA_TRACO = "--: não se aplica ou indefinido (denominador zero)"
+NOTA_TRACO_OBSERVACAO = "--: sem observação"  # coluna Observação dos exemplos de erro
 
 
 def _ausente(x: object) -> bool:
@@ -277,7 +285,7 @@ def fmt_pct(x: object, casas: int = 1) -> str:
 
 
 def nome_metodo(metodo: str) -> str:
-    return NOMES_METODOS.get(metodo, escapar_latex(metodo))
+    return NOMES_METODOS_TEX.get(metodo, escapar_latex(metodo))
 
 
 def nome_estrato(estrato: str) -> str:
@@ -308,6 +316,8 @@ def _corpo(linhas: Sequence[tuple[str, ...]], n_colunas: int) -> list[str]:
         if item[0] == "meio":
             saida.append("\\midrule")
         elif item[0] == "sub":
+            if saida and saida[-1] != "\\midrule":
+                saida.append("\\addlinespace[3pt]")
             saida.append(f"\\multicolumn{{{n_colunas}}}{{l}}{{\\textit{{{item[1]}}}}} \\\\")
         else:
             if len(item) - 1 != n_colunas:
@@ -333,8 +343,10 @@ def montar_tabela(
     fonte: str,
     proveniencia: str,
     tamanho: str = "\\small",
+    nota: str = "",
 ) -> str:
-    """Uma `table` booktabs. Legenda e fonte já vêm em LaTeX; células já formatadas e escapadas."""
+    """Uma `table` booktabs. Legenda, fonte (só a origem) e nota já vêm em LaTeX; células já
+    formatadas e escapadas."""
     n = len(cabecalho)
     partes = [
         cabecalho_gerado(proveniencia),
@@ -344,9 +356,13 @@ def montar_tabela(
         " & ".join(cabecalho) + " \\\\\n\\midrule\n",
         "\n".join(_corpo(linhas, n)) + "\n",
         "\\bottomrule\n\\end{tabular}\n\\vspace{2mm}\n",
-        f"\\fonte{{{fonte}}}\n\\end{{table}}\n",
+        f"\\fonte{{{fonte}}}\n{_linha_nota(nota)}\\end{{table}}\n",
     ]
     return "".join(partes)
+
+
+def _linha_nota(nota: str) -> str:
+    return f"\\nota{{{nota}}}\n" if nota else ""
 
 
 def montar_figura_tex(
@@ -1174,17 +1190,21 @@ def calcular_ablacao(
 # ── Construtores de .tex (DataFrame -> texto; sem I/O) ───────────────────────────────────────────
 
 
+def _nivel_ic(cfg: Mapping[str, Any]) -> str:
+    return f"{cfg['nivel'] * 100:.0f}"
+
+
+def _replicas_ic(cfg: Mapping[str, Any]) -> str:
+    return f"{fmt_int(cfg['n_boot'])} réplicas, semente {cfg['seed']}"
+
+
 def texto_ic(cfg: Mapping[str, Any]) -> str:
     """Nota do IC, só com valores de `avaliacao.yaml` (nada digitado)."""
-    nivel = f"{cfg['nivel'] * 100:.0f}"
-    return (
-        f"IC bootstrap percentil de {nivel}\\% ({fmt_int(cfg['n_boot'])} réplicas, "
-        f"semente {cfg['seed']})"
-    )
+    return f"IC \\textit{{bootstrap}} percentil de {_nivel_ic(cfg)}\\% ({_replicas_ic(cfg)})"
 
 
 def _eh_lexico_ou_modelo(nome: str) -> str:
-    return NOMES_METODOS.get(nome) or NOMES_EXTERNOS_TAIL.get(nome) or escapar_latex(nome)
+    return NOMES_METODOS_TEX.get(nome) or NOMES_EXTERNOS_TAIL.get(nome) or escapar_latex(nome)
 
 
 def tab_composicao(teste: Teste, prov: str) -> str:
@@ -1215,14 +1235,15 @@ def tab_composicao(teste: Teste, prov: str) -> str:
             "Sorteados",
             "Incertos excl.",
             "Pares finais",
-            "Match",
+            "\\textit{Match}",
             "Adjudicados",
             "$N_h$",
         ],  # fmt: skip
         linhas=linhas,
-        fonte=(
-            "Elaborado pelo autor. $N_h$ = sorteados / probabilidade de inclusão (pares únicos "
-            "da blocagem congelada no estrato); adjudicados = rótulo \\texttt{autor\\_adjudicacao}"
+        fonte="Elaborado pelo autor",
+        nota=(
+            "$N_h$ = sorteados / probabilidade de inclusão (pares únicos da blocagem congelada no "
+            "estrato); adjudicados = rótulo \\texttt{autor\\_adjudicacao}"
         ),
         proveniencia=prov,
         tamanho="\\small\\setlength{\\tabcolsep}{4pt}",
@@ -1256,8 +1277,9 @@ def tab_kappa(kappa: pd.DataFrame, prov: str) -> str:
             "Intervalo (min)",
         ],  # fmt: skip
         linhas=linhas,
-        fonte=(
-            "Elaborado pelo autor. Índice 3: três classes (\\textit{match}, \\textit{não-match}, "
+        fonte="Elaborado pelo autor",
+        nota=(
+            "Índice 3: três classes (\\textit{match}, \\textit{não-match}, "
             "\\textit{incerto}); índice 2: binário, sem os \\textit{incerto}; minutos entre as "
             "duas passagens. Reteste feito em intervalo muito inferior aos sete dias planejados "
             "(desvio declarado): mede sobretudo a consistência de curto prazo, um "
@@ -1298,10 +1320,10 @@ def tab_resultados(ponderado: pd.DataFrame, cfg: Mapping[str, Any], prov: str) -
         alinhamento="l" + "r" * (len(cabecalho) - 1),
         cabecalho=cabecalho,
         linhas=linhas,
-        fonte=(
-            "Elaborado pelo autor. Precisão, revocação e F1 ponderados pelos estratos "
-            f"(peso $N_h/n_h$); TP, FP e FN são contagens brutas; {texto_ic(cfg)}. Par sem "
-            "predição conta como não-positivo"
+        fonte="Elaborado pelo autor",
+        nota=(
+            "Precisão, revocação e F1 ponderados pelos estratos (peso $N_h/n_h$); TP, FP e FN são "
+            f"contagens brutas; {texto_ic(cfg)}. Par sem predição conta como não-positivo"
         ),
         proveniencia=prov,
         tamanho="\\footnotesize",
@@ -1342,7 +1364,7 @@ def tab_por_estrato(por_estrato: pd.DataFrame, ordem_estratos: Sequence[str], pr
                 cabecalho=[
                     "Estrato",
                     "$n$",
-                    "Match",
+                    "\\textit{Match}",
                     "TP",
                     "FP",
                     "FN",
@@ -1351,9 +1373,11 @@ def tab_por_estrato(por_estrato: pd.DataFrame, ordem_estratos: Sequence[str], pr
                     "F1",
                 ],
                 linhas=linhas,
-                fonte="Elaborado pelo autor. Contagens e razões brutas dentro de cada estrato",
+                fonte="Elaborado pelo autor",
+                nota=f"Contagens e razões brutas dentro de cada estrato. {NOTA_TRACO}",
                 proveniencia=prov,
-                tamanho="\\footnotesize",
+                # 42 linhas: sem o aperto, a tabela passa da altura útil da página
+                tamanho="\\footnotesize\\renewcommand{\\arraystretch}{0.95}",
             )
         )
     return juntar_tabelas(tabelas)
@@ -1377,13 +1401,13 @@ def tab_sensibilidade(ponderado: pd.DataFrame, cfg: Mapping[str, Any], prov: str
     return montar_tabela(
         legenda="Sensibilidade do F1 ponderado à adjudicação e à faixa de score mais baixa",
         rotulo="tab:sensibilidade-teste-pxp",
-        alinhamento="lrl",
+        alinhamento="lrr",
         cabecalho=["Método", "$n$", "F1 [IC]"],
         linhas=linhas,
-        fonte=(
-            "Elaborado pelo autor. Sensibilidades pré-registradas: sem "
-            "os pares adjudicados pelo autor e só com estratos de score $\\geq$ 0,5; "
-            f"{texto_ic(cfg)}"
+        fonte="Elaborado pelo autor",
+        nota=(
+            "Sensibilidades pré-registradas: sem os pares adjudicados pelo autor e só com estratos "
+            f"de score $\\geq$ 0,5; {texto_ic(cfg)}"
         ),
         proveniencia=prov,
         tamanho="\\footnotesize",
@@ -1391,10 +1415,16 @@ def tab_sensibilidade(ponderado: pd.DataFrame, cfg: Mapping[str, Any], prov: str
 
 
 def tab_mcnemar(
-    mc: pd.DataFrame, referencia: str, prov: str, rotulo: str = "tab:mcnemar-pxp"
+    mc: pd.DataFrame,
+    referencia: str,
+    cfg: Mapping[str, Any],
+    prov: str,
+    rotulo: str = "tab:mcnemar-pxp",
 ) -> str | None:
     if mc.empty:
         return None
+    comparados = list(dict.fromkeys(str(m) for m in mc["comparado"]))
+    alvo = f"o {nome_metodo(comparados[0])}" if len(comparados) == 1 else "cada método"
     linhas: list[tuple[str, ...]] = []
     for versao in VERSOES:
         linhas.append(sublinha(NOMES_VERSAO[versao]))
@@ -1411,17 +1441,18 @@ def tab_mcnemar(
     return montar_tabela(
         legenda=(
             "McNemar exato e diferença de F1 ponderado no teste: "
-            f"{nome_metodo(referencia)} contra cada método"
+            f"{nome_metodo(referencia)} contra {alvo}"
         ),
         rotulo=rotulo,
-        alinhamento="lrrrl",
+        alinhamento="lrrrr",
         cabecalho=["Comparado com", "$b$", "$c$", "$p$ (exato)", "$\\Delta$F1 [IC]"],
         linhas=linhas,
-        fonte=(
-            f"Elaborado pelo autor. $b$: só {nome_metodo(referencia)} acerta; $c$: só o outro "
-            "método acerta (pares não ponderados); $\\Delta$F1 = F1 ponderado da referência menos "
-            "o do outro método, com IC bootstrap estratificado pareado. Sem correção para "
-            "múltiplas comparações"
+        fonte="Elaborado pelo autor",
+        nota=(
+            f"$b$: só {nome_metodo(referencia)} acerta; $c$: só o outro método acerta (pares não "
+            "ponderados); $\\Delta$F1 = F1 ponderado da referência menos o do outro método, com "
+            "IC \\textit{bootstrap} estratificado pareado, percentil de "
+            f"{_nivel_ic(cfg)}\\% ({_replicas_ic(cfg)}). Sem correção para múltiplas comparações"
         ),
         proveniencia=prov,
     )
@@ -1451,17 +1482,15 @@ def tab_mcnemar_estrato(
         tabelas.append(
             montar_tabela(
                 legenda=(
-                    f"Discordâncias de {nome_metodo(referencia)} por estrato, "
+                    f"Discordâncias do {nome_metodo(referencia)} por estrato, "
                     f"{NOMES_VERSAO[versao]}"
                 ),
                 rotulo=f"tab:mcnemar-por-estrato-pxp-{sufixo}",
                 alinhamento="lrrr",
                 cabecalho=["Estrato", "$n$", "$b$", "$c$"],
                 linhas=linhas,
-                fonte=(
-                    f"Elaborado pelo autor. $b$: só {nome_metodo(referencia)} acerta; $c$: só o "
-                    "outro método acerta"
-                ),
+                fonte="Elaborado pelo autor",
+                nota=f"$b$: só {nome_metodo(referencia)} acerta; $c$: só o outro método acerta",
                 proveniencia=prov,
             )
         )
@@ -1491,10 +1520,18 @@ def tab_limiares(limiares: pd.DataFrame, cfg: Mapping[str, Any], prov: str) -> s
         )  # fmt: skip
         for m, r in por_metodo.items()
     ]
-    nota = (
-        "Elaborado pelo autor. Limiar de maior F1 ponderado na validação dentro da blocagem "
-        "congelada (empate: o maior limiar); com poucos positivos nos estratos de score alto, "
-        f"o IC é largo; {texto_ic(cfg)}"
+    nota_ic = f"com poucos positivos nos estratos de score alto, o IC é largo; {texto_ic(cfg)}"
+    nota_limiar = (
+        "Limiar de maior F1 ponderado na validação dentro da blocagem congelada (empate: o maior "
+        f"limiar); {nota_ic}"
+    )
+    if "bm25" in por_metodo:
+        nota_limiar += (
+            "; o score do BM25 não tem limite superior, e por isso o seu limiar passa de 1"
+        )
+    nota_limiar += f". {NOTA_TRACO}"
+    nota_qualidade = (
+        f"Precisão, revocação e F1 ponderados pelos estratos (peso $N_h/n_h$); {nota_ic}"
     )
     return juntar_tabelas(
         [
@@ -1502,11 +1539,18 @@ def tab_limiares(limiares: pd.DataFrame, cfg: Mapping[str, Any], prov: str) -> s
                 legenda="Limiar escolhido na validação, com ponderação pelos estratos",
                 rotulo="tab:limiares-validacao-pxp-limiar",
                 alinhamento="lrrrr",
-                cabecalho=["Método", "Limiar [IC]", "Limiar s/ pesos", "Sem pred.", "Scores dist."],
+                cabecalho=[
+                    "Método",
+                    "Limiar [IC]",
+                    "Limiar s/ pesos",
+                    "Pares sem predição",
+                    "Scores distintos",
+                ],
                 linhas=escolha,
-                fonte=nota,
+                fonte="Elaborado pelo autor",
+                nota=nota_limiar,
                 proveniencia=prov,
-                tamanho="\\footnotesize",
+                tamanho="\\footnotesize\\setlength{\\tabcolsep}{3pt}",
             ),
             montar_tabela(
                 legenda="Desempenho ponderado na validação no limiar escolhido e PR-AUC",
@@ -1514,7 +1558,8 @@ def tab_limiares(limiares: pd.DataFrame, cfg: Mapping[str, Any], prov: str) -> s
                 alinhamento="lrrrr",
                 cabecalho=["Método", "F1", "Precisão", "Revocação", "PR-AUC [IC]"],
                 linhas=qualidade,
-                fonte=nota,
+                fonte="Elaborado pelo autor",
+                nota=nota_qualidade,
                 proveniencia=prov,
                 tamanho="\\footnotesize",
             ),
@@ -1537,11 +1582,12 @@ def tab_validacao_estratos(validacao: pd.DataFrame, prov: str) -> str:
         legenda="Estratos da validação dentro da blocagem congelada",
         rotulo="tab:validacao-por-estrato-pxp",
         alinhamento="lrrrr",
-        cabecalho=["Estrato", "$N_h$", "$n$ validação", "Match", "Peso por par"],
+        cabecalho=["Estrato", "$N_h$", "$n$ validação", "\\textit{Match}", "Peso por par"],
         linhas=linhas,
-        fonte=(
-            "Elaborado pelo autor. Peso por par = $N_h/n_h$ (população do estrato dividida "
-            "pelo número de pares da validação nele)"
+        fonte="Elaborado pelo autor",
+        nota=(
+            "Peso por par = $N_h/n_h$ (população do estrato dividida pelo número de pares da "
+            "validação nele)"
         ),
         proveniencia=prov,
     )
@@ -1634,7 +1680,7 @@ def tab_pipeline(pipe: pd.DataFrame, cfg: Mapping[str, Any], prov: str) -> str |
                     )  # fmt: skip
                 )
     nota = (
-        "Elaborado pelo autor. Pares com score do filtro acima do limiar são aceitos como "
+        "Pares com score do filtro igual ou acima do limiar são aceitos como "
         "\\textit{match} sem o SLM (dígito divergente vai sempre ao SLM); grade fixa, sem "
         f"ponto escolhido no teste. Estimativas ponderadas pelos estratos; {texto_ic(cfg)}"
     )
@@ -1642,7 +1688,7 @@ def tab_pipeline(pipe: pd.DataFrame, cfg: Mapping[str, Any], prov: str) -> str |
         montar_tabela(
             legenda=f"Pipeline progressivo sobre {nome_metodo(gate)}: pares resolvidos sem o SLM",
             rotulo="tab:pipeline-progressivo-pxp-gate",
-            alinhamento="lrrl",
+            alinhamento="lrrr",
             cabecalho=[
                 "Limiar do filtro",
                 "Resolvidos (amostra bruta)",
@@ -1650,7 +1696,8 @@ def tab_pipeline(pipe: pd.DataFrame, cfg: Mapping[str, Any], prov: str) -> str |
                 "Precisão do filtro [IC]",
             ],
             linhas=gate_linhas,
-            fonte=nota
+            fonte="Elaborado pelo autor",
+            nota=nota
             + ". Os resolvidos são a contagem bruta da amostra de pares; a fração resolvida é "
             "ponderada pelos estratos e é a fração de chamadas ao SLM evitadas",
             proveniencia=prov,
@@ -1662,7 +1709,7 @@ def tab_pipeline(pipe: pd.DataFrame, cfg: Mapping[str, Any], prov: str) -> str |
             montar_tabela(
                 legenda="Pipeline progressivo: F1 do pipeline combinado contra o SLM sozinho",
                 rotulo="tab:pipeline-progressivo-pxp-f1",
-                alinhamento="llrl",
+                alinhamento="lrrr",
                 cabecalho=[
                     "Limiar do filtro",
                     "F1 do pipeline [IC]",
@@ -1670,7 +1717,8 @@ def tab_pipeline(pipe: pd.DataFrame, cfg: Mapping[str, Any], prov: str) -> str |
                     "$\\Delta$F1 [IC]",
                 ],
                 linhas=f1_linhas,
-                fonte=nota,
+                fonte="Elaborado pelo autor",
+                nota=nota,
                 proveniencia=prov,
                 tamanho="\\footnotesize",
             )
@@ -1759,9 +1807,11 @@ def montar_longtabela(
     fonte: str,
     proveniencia: str,
     tamanho: str = "\\footnotesize",
+    nota: str = "",
 ) -> str:
-    """Uma `longtable` booktabs (quebra de página), com cabeçalho repetido. Legenda e fonte já
-    vêm em LaTeX; células já formatadas e escapadas. O tamanho fica num grupo."""
+    """Uma `longtable` booktabs (quebra de página), com cabeçalho repetido e "continua" no pé das
+    páginas que não são a última. Legenda, fonte (só a origem) e nota já vêm em LaTeX; células já
+    formatadas e escapadas. O tamanho fica num grupo."""
     n = len(cabecalho)
     cab = " & ".join(cabecalho) + " \\\\\n"
     return "".join(
@@ -1771,10 +1821,11 @@ def montar_longtabela(
             f"\\caption{{{legenda}}}\n\\label{{{rotulo}}} \\\\\n",
             f"\\toprule\n{cab}\\midrule\n\\endfirsthead\n",
             f"\\toprule\n{cab}\\midrule\n\\endhead\n",
+            f"\\midrule\n\\multicolumn{{{n}}}{{r}}{{\\footnotesize\\textit{{continua}}}} \\\\\n"
             "\\bottomrule\n\\endfoot\n\\bottomrule\n\\endlastfoot\n",
             "\n".join(_corpo(linhas, n)) + "\n",
             "\\end{longtable}\n\\endgroup\n",
-            f"\\fonte{{{fonte}}}\n",
+            f"\\fonte{{{fonte}}}\n{_linha_nota(nota)}",
         ]
     )
 
@@ -1809,8 +1860,9 @@ def tab_taxonomia(anotacoes: pd.DataFrame, taxonomia: pd.DataFrame, prov: str) -
         alinhamento="llrrr",
         cabecalho=["Código", "Categoria", "Falsos positivos", "Falsos negativos", "Total"],
         linhas=linhas,
-        fonte=(
-            "Elaborado pelo autor. Classificação manual, feita pelo autor, dos "
+        fonte="Elaborado pelo autor",
+        nota=(
+            "Classificação manual, feita pelo autor, dos "
             f"{fmt_int(total_fp + total_fn)} pares que o Cross-Encoder errou no teste "
             f"({fmt_int(total_fp)} falsos positivos e {fmt_int(total_fn)} falsos negativos)"
         ),
@@ -1845,10 +1897,10 @@ def tab_exemplos(anotacoes: pd.DataFrame, prov: str) -> str:
         ),
         cabecalho=["N.º", "Tipo", "Descrição A", "Descrição B", "Score", "Cat.", "Observação"],
         linhas=linhas,
-        fonte=(
-            "Elaborado pelo autor a partir do teste anotado. Score: fração das 64 amostras em "
-            "que o Cross-Encoder respondeu ``mesmo produto''. "
-            "Categorias na Tabela~\\ref{tab:taxonomia-erros-pxp}"
+        fonte="Elaborado pelo autor a partir do teste anotado",
+        nota=(
+            "Score: fração das 64 amostras em que o Cross-Encoder respondeu ``mesmo produto''. "
+            f"Categorias na Tabela~\\ref{{tab:taxonomia-erros-pxp}}. {NOTA_TRACO_OBSERVACAO}"
         ),
         proveniencia=prov,
         tamanho="\\scriptsize\\setlength{\\tabcolsep}{3pt}",
@@ -1862,42 +1914,53 @@ def tab_tail_metricas(metricas: pd.DataFrame, cfg: Mapping[str, Any], prov: str)
         do_versao = metricas[metricas["versao"] == versao]
         tcc = ordenar_metodos(do_versao.loc[do_versao["origem"] == "tcc", "baseline"].tolist())
         externos = [n for n in baselines.PREDICOES_TAIL if n in set(do_versao["baseline"])]
-        for nome in [*tcc, *externos]:
-            r = do_versao[do_versao["baseline"] == nome].iloc[0]
-            linhas.append(
-                linha(
-                    _eh_lexico_ou_modelo(nome),
-                    fmt_int(r.tp),
-                    fmt_int(r.fp),
-                    fmt_int(r.fn),
-                    fmt_num(r.precisao),
-                    fmt_num(r.recall),
-                    fmt_com_ic(r.f1, r.f1_ic_baixo, r.f1_ic_alto),
-                    fmt_num(r.pr_auc),
-                )  # fmt: skip
-            )
+        for grupo in (tcc, externos):
+            if grupo is externos and tcc and externos:
+                linhas.append(LINHA_MEIA)
+            for nome in grupo:
+                r = do_versao[do_versao["baseline"] == nome].iloc[0]
+                linhas.append(
+                    linha(
+                        _eh_lexico_ou_modelo(nome),
+                        fmt_int(r.tp),
+                        fmt_int(r.fp),
+                        fmt_int(r.fn),
+                        fmt_num(r.precisao),
+                        fmt_num(r.recall),
+                        fmt_com_ic(r.f1, r.f1_ic_baixo, r.f1_ic_alto),
+                        fmt_num(r.pr_auc),
+                    )  # fmt: skip
+                )
     return montar_tabela(
         legenda="Conjunto externo da TAIL (exploratório)",
         rotulo="tab:tail-metricas",
-        alinhamento="lrrrrrlr",
+        alinhamento="lrrrrrrr",
         cabecalho=["Método", "TP", "FP", "FN", "Precisão", "Revocação", "F1 [IC]", "PR-AUC"],
         linhas=linhas,
         fonte=(
-            "Elaborado pelo autor a partir do benchmark de pares do Mercado Livre da TAIL "
-            "(1.200 pares, 30 positivos). Resultado exploratório, de outro domínio, sem blocagem; "
-            "o limiar vem da validação do TCC. IC bootstrap percentil por cluster de títulos "
-            f"({fmt_int(cfg['n_boot'])} réplicas, semente {cfg['seed']})"
+            "Elaborado pelo autor a partir do \\textit{benchmark} de pares do Mercado Livre da "
+            "TAIL (1.200 pares, 30 positivos)"
+        ),
+        nota=(
+            "Resultado exploratório, de outro domínio, sem blocagem; o limiar vem da validação do "
+            f"TCC. IC \\textit{{bootstrap}} percentil de {_nivel_ic(cfg)}\\% por cluster de "
+            f"títulos ({_replicas_ic(cfg)}). {NOTA_TRACO}"
         ),
         proveniencia=prov,
         tamanho="\\footnotesize\\setlength{\\tabcolsep}{4pt}",
     )
 
 
-def tab_tail_mcnemar(mc: pd.DataFrame, prov: str) -> str:
+def tab_tail_mcnemar(
+    mc: pd.DataFrame, metricas: pd.DataFrame, cfg: Mapping[str, Any], prov: str
+) -> str:
     tabelas: list[str] = []
     for versao in baselines.VERSOES_TAIL:
         linhas: list[tuple[str, ...]] = []
         do_versao = mc[mc["versao"] == versao]
+        n_positivos = metricas.loc[metricas["versao"] == versao, "n_positivos"].unique()
+        if len(n_positivos) != 1:
+            raise ValueError(f"n_positivos da TAIL ({versao}) não é único: {list(n_positivos)}.")
         for nosso in ordenar_metodos(do_versao["baseline_tcc"].unique().tolist()):
             linhas.append(sublinha(nome_metodo(nosso)))
             for r in do_versao[do_versao["baseline_tcc"] == nosso].itertuples(index=False):
@@ -1918,12 +1981,15 @@ def tab_tail_mcnemar(mc: pd.DataFrame, prov: str) -> str:
                     f"predições salvas da TAIL, {NOMES_VERSAO_TAIL[versao]}"
                 ),
                 rotulo=f"tab:tail-mcnemar-{sufixo}",
-                alinhamento="lrrrl",
+                alinhamento="lrrrr",
                 cabecalho=["Comparado com", "$b$", "$c$", "$p$ (exato)", "$\\Delta$F1 [IC]"],
                 linhas=linhas,
-                fonte=(
-                    "Elaborado pelo autor. $b$: só o método do TCC acerta; $c$: só o baseline da "
-                    "TAIL acerta. Com 30 positivos, só diferenças grandes são distinguíveis"
+                fonte="Elaborado pelo autor",
+                nota=(
+                    "$b$: só o método do TCC acerta; $c$: só o \\textit{baseline} da TAIL acerta. "
+                    f"Com {fmt_int(n_positivos[0])} positivos, só diferenças grandes são "
+                    "distinguíveis; $\\Delta$F1 com IC \\textit{bootstrap} percentil de "
+                    f"{_nivel_ic(cfg)}\\% por cluster de títulos ({_replicas_ic(cfg)})"
                 ),
                 proveniencia=prov,
                 tamanho="\\footnotesize",
@@ -1954,13 +2020,11 @@ def tab_ablacao(ablacao: pd.DataFrame, cfg: Mapping[str, Any], prov: str) -> str
     return montar_tabela(
         legenda="Ablação do adaptador: treino sem os dados da TAIL",
         rotulo="tab:ablacao-pxp",
-        alinhamento="lllrrr",
+        alinhamento="lrrrrr",
         cabecalho=["Variante", "F1 [IC]", "$\\Delta$F1 vs. principal [IC]", "$b$", "$c$", "$p$"],
         linhas=linhas,
-        fonte=(
-            "Elaborado pelo autor. $b$: só a variante acerta; $c$: só o modelo principal acerta; "
-            f"{texto_ic(cfg)}"
-        ),
+        fonte="Elaborado pelo autor",
+        nota=f"$b$: só a variante acerta; $c$: só o modelo principal acerta; {texto_ic(cfg)}",
         proveniencia=prov,
         tamanho="\\footnotesize",
     )
@@ -1972,16 +2036,22 @@ def tab_ablacao(ablacao: pd.DataFrame, cfg: Mapping[str, Any], prov: str) -> str
 def _png(fig: Any) -> bytes:
     buffer = io.BytesIO()
     fig.tight_layout()
-    fig.savefig(buffer, format="png", dpi=150, metadata={"Software": None})
+    fig.savefig(buffer, format="png", dpi=300, metadata={"Software": None})
     plt.close(fig)
     return buffer.getvalue()
 
 
+class _FormatadorVirgula(mticker.ScalarFormatter):
+    """Mesmo número de casas em todos os rótulos do eixo, com vírgula decimal (`0,05`, `0,10`) e
+    sinal de menos Unicode (`−0,2`)."""
+
+    def __call__(self, x: float, pos: int | None = None) -> str:
+        return super().__call__(x, pos).replace(".", ",").replace("-", "\u2212")
+
+
 def _eixo_com_virgula(eixo: Any) -> None:
-    """Rótulos numéricos do eixo com vírgula decimal (`0,5`) e sinal de menos (`−0,2`)."""
-    eixo.set_major_formatter(
-        mticker.FuncFormatter(lambda v, _: f"{v:g}".replace(".", ",").replace("-", "\u2212"))
-    )
+    """Rótulos numéricos do eixo com vírgula decimal, casas fixas por eixo e `−` para negativos."""
+    eixo.set_major_formatter(_FormatadorVirgula(useOffset=False))
 
 
 # Rótulo de exibição das séries de perda do trainer_state.json (o dado não muda).
@@ -1990,16 +2060,17 @@ NOMES_SERIES_CURVA = {("Loss", "train"): "Perda de treino", ("Loss", "val"): "Pe
 
 # A versão não se distingue só pela cor: o marcador também muda (círculo cheio x quadrado vazado),
 # para a leitura em preto e branco.
+COR_VERSAO = {"com_adjudicacao": "C0", "sem_adjudicacao": "C1"}
 ESTILO_VERSAO: dict[str, dict[str, Any]] = {
     "com_adjudicacao": {"fmt": "o", "color": "C0", "markerfacecolor": "C0"},
     "sem_adjudicacao": {"fmt": "s", "color": "C1", "markerfacecolor": "none"},
 }
 
 
-def figura_f1_ic(ponderado: pd.DataFrame) -> bytes:
+def figura_f1_ic(ponderado: pd.DataFrame, nivel_ic: str) -> bytes:
     todos = ponderado[ponderado["escopo"] == "todos_os_estratos"]
     metodos = ordenar_metodos(todos["metodo"].unique().tolist())
-    fig, ax = plt.subplots(figsize=(7, 1.2 + 0.6 * len(metodos)))
+    fig, ax = plt.subplots(figsize=(6.3, 1.2 + 0.6 * len(metodos)))
     posicoes = np.arange(len(metodos))
     for deslocamento, versao in ((-0.15, "com_adjudicacao"), (0.15, "sem_adjudicacao")):
         linhas_ = [
@@ -2014,16 +2085,16 @@ def figura_f1_ic(ponderado: pd.DataFrame) -> bytes:
     ax.set_yticklabels([NOMES_METODOS.get(m, m) for m in metodos])
     ax.invert_yaxis()
     ax.set_xlim(0, 1)
-    ax.set_xlabel("F1 ponderado (IC bootstrap estratificado)")
+    ax.set_xlabel(f"F1 ponderado (IC {nivel_ic}% por bootstrap estratificado)")
     _eixo_com_virgula(ax.xaxis)
-    ax.legend(loc="lower right")
+    ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.01), ncol=2, frameon=False)
     return _png(fig)
 
 
-def figura_delta_f1(mc: pd.DataFrame) -> bytes:
+def figura_delta_f1(mc: pd.DataFrame, nivel_ic: str) -> bytes:
     referencia = str(mc["referencia"].iloc[0])
     comparados = ordenar_metodos(mc["comparado"].unique().tolist())
-    fig, ax = plt.subplots(figsize=(7, 1.2 + 0.6 * len(comparados)))
+    fig, ax = plt.subplots(figsize=(6.3, 1.2 + 0.6 * len(comparados)))
     posicoes = np.arange(len(comparados))
     for deslocamento, versao in ((-0.15, "com_adjudicacao"), (0.15, "sem_adjudicacao")):
         linhas_ = [
@@ -2039,10 +2110,11 @@ def figura_delta_f1(mc: pd.DataFrame) -> bytes:
     ax.set_yticklabels([NOMES_METODOS.get(m, m) for m in comparados])
     ax.invert_yaxis()
     ax.set_xlabel(
-        f"$\\Delta$F1 ponderado: {NOMES_METODOS.get(referencia, referencia)} menos o método"
+        f"$\\Delta$F1 ponderado: {NOMES_METODOS.get(referencia, referencia)} menos o método\n"
+        f"IC {nivel_ic}% por bootstrap estratificado pareado"
     )
     _eixo_com_virgula(ax.xaxis)
-    ax.legend(loc="best")
+    ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.01), ncol=2, frameon=False)
     return _png(fig)
 
 
@@ -2051,9 +2123,10 @@ def figura_pipeline(pipe: pd.DataFrame) -> bytes:
 
     As curvas das duas versões quase coincidem; a versão «sem adjudicação» é desenhada por baixo,
     com marcadores vazados e maiores, para que as quatro séries da legenda apareçam na figura
-    (parecer de 2026-12-08, item P55). Cor = o que se mede; marcador cheio ou vazado = a versão.
+    (parecer de 2026-12-08, item P55). Cor = a versão (a mesma das Figs. 5 e 6); marcador e
+    traço = o que se mede.
     """
-    fig, ax = plt.subplots(figsize=(6.5, 4))
+    fig, ax = plt.subplots(figsize=(6.3, 3.9))
     estilo: dict[str, dict[str, Any]] = {
         "com_adjudicacao": {"markersize": 6, "markerfacecolor": None, "zorder": 3},
         "sem_adjudicacao": {"markersize": 12, "markerfacecolor": "none", "zorder": 2},
@@ -2062,24 +2135,34 @@ def figura_pipeline(pipe: pd.DataFrame) -> bytes:
         parte = pipe[pipe["versao"] == versao]
         cheio = estilo[versao]["markerfacecolor"] is None
         ax.plot(parte["limiar_gate"], parte["fracao_resolvida_ponderada"], marker="o",
-                color="C0", markersize=estilo[versao]["markersize"],
-                markerfacecolor="C0" if cheio else "none", zorder=estilo[versao]["zorder"],
+                color=COR_VERSAO[versao], markersize=estilo[versao]["markersize"],
+                markerfacecolor=COR_VERSAO[versao] if cheio else "none",
+                zorder=estilo[versao]["zorder"],
                 label=f"fração resolvida, {NOMES_VERSAO[versao]}")  # fmt: skip
         ax.plot(parte["limiar_gate"], parte["precisao_gate"], marker="s", linestyle="--",
-                color="C1", markersize=estilo[versao]["markersize"],
-                markerfacecolor="C1" if cheio else "none", zorder=estilo[versao]["zorder"],
+                color=COR_VERSAO[versao], markersize=estilo[versao]["markersize"],
+                markerfacecolor=COR_VERSAO[versao] if cheio else "none",
+                zorder=estilo[versao]["zorder"],
                 label=f"precisão do filtro, {NOMES_VERSAO[versao]}")  # fmt: skip
-    ax.set_ylim(0, 1.02)
+    ax.set_ylim(-0.04, 1.06)
+    ax.set_xticks(sorted(pipe["limiar_gate"].unique()))
     ax.set_xlabel("Limiar do score do filtro")
     ax.set_ylabel("Fração ponderada")
     _eixo_com_virgula(ax.xaxis)
     _eixo_com_virgula(ax.yaxis)
-    ax.legend(fontsize=7, loc="best")
+    ax.legend(fontsize=9, loc="best", markerscale=0.6, labelspacing=0.8)
     return _png(fig)
 
 
+# Treino fino; validação mais grossa e com marcador, para a leitura em preto e branco.
+ESTILO_CURVA: dict[str, dict[str, Any]] = {
+    "train": {"linewidth": 1.0},
+    "val": {"linewidth": 1.8, "marker": "o", "markersize": 3.5},
+}
+
+
 def figura_curvas(curvas: pd.DataFrame, resumo: Mapping[str, Any]) -> bytes:
-    fig, ax = plt.subplots(figsize=(6.5, 4))
+    fig, ax = plt.subplots(figsize=(6.3, 3.9))
     for (titulo, serie), parte in curvas.groupby(["titulo", "serie"], sort=True):
         if "loss" not in f"{titulo}/{serie}".lower():
             continue
@@ -2087,6 +2170,7 @@ def figura_curvas(curvas: pd.DataFrame, resumo: Mapping[str, Any]) -> bytes:
         ax.plot(
             parte["passo"], parte["valor"],
             label=NOMES_SERIES_CURVA.get((titulo, serie), f"{titulo}/{serie}"),
+            **ESTILO_CURVA.get(str(serie), {}),
         )  # fmt: skip
     menor = resumo.get("menor_loss_de_validacao")
     if isinstance(menor, dict):
@@ -2096,7 +2180,7 @@ def figura_curvas(curvas: pd.DataFrame, resumo: Mapping[str, Any]) -> bytes:
     ax.set_xlabel("Passo")
     ax.set_ylabel("Perda")
     _eixo_com_virgula(ax.yaxis)
-    ax.legend(fontsize=8)
+    ax.legend()
     return _png(fig)
 
 
@@ -2305,7 +2389,7 @@ def montar_saidas(raiz: Path) -> tuple[Saidas, dict[str, Any]]:
         calculo["ponderado"], cfg, prov_teste
     )
     for nome, tex in (
-        ("tab_mcnemar_pxp", tab_mcnemar(comparacoes["mcnemar"], referencia, prov_teste)),
+        ("tab_mcnemar_pxp", tab_mcnemar(comparacoes["mcnemar"], referencia, cfg, prov_teste)),
         (
             "tab_mcnemar_por_estrato_pxp",
             tab_mcnemar_estrato(
@@ -2324,7 +2408,9 @@ def montar_saidas(raiz: Path) -> tuple[Saidas, dict[str, Any]]:
         mc_luna = calcular_comparacoes(teste, so_dois, luna.METODO, cfg)["mcnemar"]
         saidas.csvs["avaliacao_pxp_mcnemar_luna_zero_shot"] = mc_luna
         saidas.tabelas["tab_mcnemar_luna_zero_shot_pxp"] = str(
-            tab_mcnemar(mc_luna, luna.METODO, prov_teste, rotulo="tab:mcnemar-luna-zero-shot-pxp")
+            tab_mcnemar(
+                mc_luna, luna.METODO, cfg, prov_teste, rotulo="tab:mcnemar-luna-zero-shot-pxp"
+            )
         )
     else:
         ausentes["tab_mcnemar_luna_zero_shot_pxp"] = "sem predições do Luna ou do Qwen zero-shot"
@@ -2350,13 +2436,13 @@ def montar_saidas(raiz: Path) -> tuple[Saidas, dict[str, Any]]:
         saidas.figuras[nome] = (png, wrapper)
 
     figura(
-        "fig_f1_ic_pxp", figura_f1_ic(calculo["ponderado"]),
+        "fig_f1_ic_pxp", figura_f1_ic(calculo["ponderado"], _nivel_ic(cfg)),
         "F1 ponderado no teste, com e sem pares adjudicados",
         "fig:f1-ic-pxp",
     )  # fmt: skip
     if not comparacoes["mcnemar"].empty:
         figura(
-            "fig_delta_f1_pxp", figura_delta_f1(comparacoes["mcnemar"]),
+            "fig_delta_f1_pxp", figura_delta_f1(comparacoes["mcnemar"], _nivel_ic(cfg)),
             f"Diferença de F1 ponderado: {nome_metodo(referencia)} menos cada método",
             "fig:delta-f1-pxp",
         )  # fmt: skip
@@ -2417,7 +2503,9 @@ def montar_saidas(raiz: Path) -> tuple[Saidas, dict[str, Any]]:
         saidas.tabelas["tab_tail_metricas"] = tab_tail_metricas(
             tail_tabelas["metricas"], cfg, prov_tail
         )
-        saidas.tabelas["tab_tail_mcnemar"] = tab_tail_mcnemar(tail_tabelas["mcnemar"], prov_tail)
+        saidas.tabelas["tab_tail_mcnemar"] = tab_tail_mcnemar(
+            tail_tabelas["mcnemar"], tail_tabelas["metricas"], cfg, prov_tail
+        )
 
     # ── execução e curvas do treino
     run = localizar_run(raiz, cfg_exp["task_id"])
