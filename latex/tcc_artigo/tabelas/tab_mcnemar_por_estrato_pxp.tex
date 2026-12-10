@@ -2,27 +2,29 @@
 % Insumos: congelamento_avaliacao.json 44f8e5a01e38; avaliacao.yaml 0e1cda2cbc37; exportacao_resultados.yaml 0b73facd981b; cross_encoder_lora registro aa3a082bb46b hash_config a4f65b61b6d6; llama_zero_shot registro 9397085771a2 hash_config 5f3a197c571d; gpt_6_luna registro 2c5b2d9c0c4b hash_config 396d375f8718; tfidf hash_config 0e1cda2cbc37; bm25 hash_config 0e1cda2cbc37; levenshtein hash_config 0e1cda2cbc37; jaccard hash_config 0e1cda2cbc37
 \begin{table}[htbp]
 \centering
-\caption{Discordâncias de Cross-Encoder (LoRA) por estrato, com adjudicação}
+\caption{Discordâncias do Cross-Encoder (LoRA) por estrato, com adjudicação}
 \label{tab:mcnemar-por-estrato-pxp-com}
 \small
 \begin{tabular}{lrrr}
 \toprule
 Estrato & $n$ & $b$ & $c$ \\
 \midrule
-\multicolumn{4}{l}{\textit{contra Qwen zero-shot}} \\
+\multicolumn{4}{l}{\textit{contra Qwen \textit{zero-shot}}} \\
 {[0,00; 0,50)} & 8 & 0 & 0 \\
 {[0,50; 0,70)} & 20 & 0 & 0 \\
 {[0,70; 0,90)} & 94 & 30 & 5 \\
 {[0,90; 1,00]} & 97 & 68 & 4 \\
 dígito divergente & 59 & 0 & 0 \\
 texto idêntico & 12 & 0 & 0 \\
-\multicolumn{4}{l}{\textit{contra GPT-6 Luna (zero-shot)}} \\
+\addlinespace[3pt]
+\multicolumn{4}{l}{\textit{contra GPT-6 Luna (\textit{zero-shot})}} \\
 {[0,00; 0,50)} & 8 & 0 & 0 \\
 {[0,50; 0,70)} & 20 & 0 & 0 \\
 {[0,70; 0,90)} & 94 & 6 & 5 \\
 {[0,90; 1,00]} & 97 & 1 & 3 \\
 dígito divergente & 59 & 0 & 0 \\
 texto idêntico & 12 & 0 & 0 \\
+\addlinespace[3pt]
 \multicolumn{4}{l}{\textit{contra TF-IDF}} \\
 {[0,00; 0,50)} & 8 & 0 & 0 \\
 {[0,50; 0,70)} & 20 & 3 & 1 \\
@@ -30,6 +32,7 @@ texto idêntico & 12 & 0 & 0 \\
 {[0,90; 1,00]} & 97 & 5 & 3 \\
 dígito divergente & 59 & 13 & 0 \\
 texto idêntico & 12 & 0 & 0 \\
+\addlinespace[3pt]
 \multicolumn{4}{l}{\textit{contra BM25}} \\
 {[0,00; 0,50)} & 8 & 0 & 0 \\
 {[0,50; 0,70)} & 20 & 3 & 1 \\
@@ -37,6 +40,7 @@ texto idêntico & 12 & 0 & 0 \\
 {[0,90; 1,00]} & 97 & 11 & 3 \\
 dígito divergente & 59 & 6 & 0 \\
 texto idêntico & 12 & 2 & 0 \\
+\addlinespace[3pt]
 \multicolumn{4}{l}{\textit{contra Levenshtein}} \\
 {[0,00; 0,50)} & 8 & 0 & 0 \\
 {[0,50; 0,70)} & 20 & 2 & 1 \\
@@ -44,6 +48,7 @@ texto idêntico & 12 & 2 & 0 \\
 {[0,90; 1,00]} & 97 & 46 & 2 \\
 dígito divergente & 59 & 7 & 0 \\
 texto idêntico & 12 & 0 & 0 \\
+\addlinespace[3pt]
 \multicolumn{4}{l}{\textit{contra Jaccard}} \\
 {[0,00; 0,50)} & 8 & 0 & 0 \\
 {[0,50; 0,70)} & 20 & 6 & 1 \\
@@ -54,32 +59,35 @@ texto idêntico & 12 & 0 & 0 \\
 \bottomrule
 \end{tabular}
 \vspace{2mm}
-\fonte{Elaborado pelo autor. $b$: só Cross-Encoder (LoRA) acerta; $c$: só o outro método acerta}
+\fonte{Elaborado pelo autor}
+\nota{$b$: só Cross-Encoder (LoRA) acerta; $c$: só o outro método acerta}
 \end{table}
 
 \begin{table}[htbp]
 \centering
-\caption{Discordâncias de Cross-Encoder (LoRA) por estrato, sem adjudicação}
+\caption{Discordâncias do Cross-Encoder (LoRA) por estrato, sem adjudicação}
 \label{tab:mcnemar-por-estrato-pxp-sem}
 \small
 \begin{tabular}{lrrr}
 \toprule
 Estrato & $n$ & $b$ & $c$ \\
 \midrule
-\multicolumn{4}{l}{\textit{contra Qwen zero-shot}} \\
+\multicolumn{4}{l}{\textit{contra Qwen \textit{zero-shot}}} \\
 {[0,00; 0,50)} & 8 & 0 & 0 \\
 {[0,50; 0,70)} & 20 & 0 & 0 \\
 {[0,70; 0,90)} & 90 & 29 & 5 \\
 {[0,90; 1,00]} & 93 & 67 & 4 \\
 dígito divergente & 58 & 0 & 0 \\
 texto idêntico & 12 & 0 & 0 \\
-\multicolumn{4}{l}{\textit{contra GPT-6 Luna (zero-shot)}} \\
+\addlinespace[3pt]
+\multicolumn{4}{l}{\textit{contra GPT-6 Luna (\textit{zero-shot})}} \\
 {[0,00; 0,50)} & 8 & 0 & 0 \\
 {[0,50; 0,70)} & 20 & 0 & 0 \\
 {[0,70; 0,90)} & 90 & 4 & 5 \\
 {[0,90; 1,00]} & 93 & 1 & 3 \\
 dígito divergente & 58 & 0 & 0 \\
 texto idêntico & 12 & 0 & 0 \\
+\addlinespace[3pt]
 \multicolumn{4}{l}{\textit{contra TF-IDF}} \\
 {[0,00; 0,50)} & 8 & 0 & 0 \\
 {[0,50; 0,70)} & 20 & 3 & 1 \\
@@ -87,6 +95,7 @@ texto idêntico & 12 & 0 & 0 \\
 {[0,90; 1,00]} & 93 & 2 & 3 \\
 dígito divergente & 58 & 13 & 0 \\
 texto idêntico & 12 & 0 & 0 \\
+\addlinespace[3pt]
 \multicolumn{4}{l}{\textit{contra BM25}} \\
 {[0,00; 0,50)} & 8 & 0 & 0 \\
 {[0,50; 0,70)} & 20 & 3 & 1 \\
@@ -94,6 +103,7 @@ texto idêntico & 12 & 0 & 0 \\
 {[0,90; 1,00]} & 93 & 9 & 3 \\
 dígito divergente & 58 & 6 & 0 \\
 texto idêntico & 12 & 2 & 0 \\
+\addlinespace[3pt]
 \multicolumn{4}{l}{\textit{contra Levenshtein}} \\
 {[0,00; 0,50)} & 8 & 0 & 0 \\
 {[0,50; 0,70)} & 20 & 2 & 1 \\
@@ -101,6 +111,7 @@ texto idêntico & 12 & 2 & 0 \\
 {[0,90; 1,00]} & 93 & 43 & 2 \\
 dígito divergente & 58 & 7 & 0 \\
 texto idêntico & 12 & 0 & 0 \\
+\addlinespace[3pt]
 \multicolumn{4}{l}{\textit{contra Jaccard}} \\
 {[0,00; 0,50)} & 8 & 0 & 0 \\
 {[0,50; 0,70)} & 20 & 6 & 1 \\
@@ -111,5 +122,6 @@ texto idêntico & 12 & 0 & 0 \\
 \bottomrule
 \end{tabular}
 \vspace{2mm}
-\fonte{Elaborado pelo autor. $b$: só Cross-Encoder (LoRA) acerta; $c$: só o outro método acerta}
+\fonte{Elaborado pelo autor}
+\nota{$b$: só Cross-Encoder (LoRA) acerta; $c$: só o outro método acerta}
 \end{table}

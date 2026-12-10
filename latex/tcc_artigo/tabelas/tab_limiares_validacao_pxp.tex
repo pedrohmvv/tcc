@@ -4,13 +4,13 @@
 \centering
 \caption{Limiar escolhido na validação, com ponderação pelos estratos}
 \label{tab:limiares-validacao-pxp-limiar}
-\footnotesize
+\footnotesize\setlength{\tabcolsep}{3pt}
 \begin{tabular}{lrrrr}
 \toprule
-Método & Limiar [IC] & Limiar s/ pesos & Sem pred. & Scores dist. \\
+Método & Limiar [IC] & Limiar s/ pesos & Pares sem predição & Scores distintos \\
 \midrule
 Cross-Encoder (LoRA) & 0,891 [0,531; 1,000] & 0,531 & 0 & 31 \\
-Qwen zero-shot & 0,672 [0,547; 0,781] & 0,766 & 0 & 48 \\
+Qwen \textit{zero-shot} & 0,672 [0,547; 0,781] & 0,766 & 0 & 48 \\
 TF-IDF & 0,646 [0,646; 0,922] & 0,646 & -- & -- \\
 BM25 & 21,817 [19,284; 28,575] & 21,817 & -- & -- \\
 Levenshtein & 0,692 [0,609; 0,853] & 0,833 & -- & -- \\
@@ -18,7 +18,8 @@ Jaccard & 0,556 [0,500; 0,625] & 0,556 & -- & -- \\
 \bottomrule
 \end{tabular}
 \vspace{2mm}
-\fonte{Elaborado pelo autor. Limiar de maior F1 ponderado na validação dentro da blocagem congelada (empate: o maior limiar); com poucos positivos nos estratos de score alto, o IC é largo; IC bootstrap percentil de 95\% (10.000 réplicas, semente 42)}
+\fonte{Elaborado pelo autor}
+\nota{Limiar de maior F1 ponderado na validação dentro da blocagem congelada (empate: o maior limiar); com poucos positivos nos estratos de score alto, o IC é largo; IC \textit{bootstrap} percentil de 95\% (10.000 réplicas, semente 42); o score do BM25 não tem limite superior, e por isso o seu limiar passa de 1. --: não se aplica ou indefinido (denominador zero)}
 \end{table}
 
 \begin{table}[htbp]
@@ -31,7 +32,7 @@ Jaccard & 0,556 [0,500; 0,625] & 0,556 & -- & -- \\
 Método & F1 & Precisão & Revocação & PR-AUC [IC] \\
 \midrule
 Cross-Encoder (LoRA) & 0,776 & 0,732 & 0,825 & 0,704 [0,486; 0,909] \\
-Qwen zero-shot & 0,297 & 0,350 & 0,257 & 0,242 [0,126; 0,440] \\
+Qwen \textit{zero-shot} & 0,297 & 0,350 & 0,257 & 0,242 [0,126; 0,440] \\
 TF-IDF & 0,505 & 0,403 & 0,676 & 0,398 [0,269; 0,573] \\
 BM25 & 0,511 & 0,432 & 0,625 & 0,444 [0,255; 0,684] \\
 Levenshtein & 0,270 & 0,278 & 0,262 & 0,259 [0,144; 0,412] \\
@@ -39,5 +40,6 @@ Jaccard & 0,472 & 0,374 & 0,640 & 0,323 [0,221; 0,496] \\
 \bottomrule
 \end{tabular}
 \vspace{2mm}
-\fonte{Elaborado pelo autor. Limiar de maior F1 ponderado na validação dentro da blocagem congelada (empate: o maior limiar); com poucos positivos nos estratos de score alto, o IC é largo; IC bootstrap percentil de 95\% (10.000 réplicas, semente 42)}
+\fonte{Elaborado pelo autor}
+\nota{Precisão, revocação e F1 ponderados pelos estratos (peso $N_h/n_h$); com poucos positivos nos estratos de score alto, o IC é largo; IC \textit{bootstrap} percentil de 95\% (10.000 réplicas, semente 42)}
 \end{table}

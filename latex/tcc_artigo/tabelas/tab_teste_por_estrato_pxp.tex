@@ -4,10 +4,10 @@
 \centering
 \caption{Desempenho por estrato de score no teste, com adjudicação}
 \label{tab:teste-por-estrato-pxp-com}
-\footnotesize
+\footnotesize\renewcommand{\arraystretch}{0.95}
 \begin{tabular}{lrrrrrrrr}
 \toprule
-Estrato & $n$ & Match & TP & FP & FN & Precisão & Revocação & F1 \\
+Estrato & $n$ & \textit{Match} & TP & FP & FN & Precisão & Revocação & F1 \\
 \midrule
 \multicolumn{9}{l}{\textit{Cross-Encoder (LoRA)}} \\
 {[0,00; 0,50)} & 8 & 0 & 0 & 0 & 0 & -- & -- & -- \\
@@ -16,20 +16,23 @@ Estrato & $n$ & Match & TP & FP & FN & Precisão & Revocação & F1 \\
 {[0,90; 1,00]} & 97 & 88 & 85 & 4 & 3 & 0,955 & 0,966 & 0,960 \\
 dígito divergente & 59 & 0 & 0 & 0 & 0 & -- & -- & -- \\
 texto idêntico & 12 & 12 & 12 & 0 & 0 & 1,000 & 1,000 & 1,000 \\
-\multicolumn{9}{l}{\textit{Qwen zero-shot}} \\
+\addlinespace[3pt]
+\multicolumn{9}{l}{\textit{Qwen \textit{zero-shot}}} \\
 {[0,00; 0,50)} & 8 & 0 & 0 & 0 & 0 & -- & -- & -- \\
 {[0,50; 0,70)} & 20 & 1 & 1 & 1 & 0 & 0,500 & 1,000 & 0,667 \\
 {[0,70; 0,90)} & 94 & 41 & 6 & 0 & 35 & 1,000 & 0,146 & 0,255 \\
 {[0,90; 1,00]} & 97 & 88 & 17 & 0 & 71 & 1,000 & 0,193 & 0,324 \\
 dígito divergente & 59 & 0 & 0 & 0 & 0 & -- & -- & -- \\
 texto idêntico & 12 & 12 & 12 & 0 & 0 & 1,000 & 1,000 & 1,000 \\
-\multicolumn{9}{l}{\textit{GPT-6 Luna (zero-shot)}} \\
+\addlinespace[3pt]
+\multicolumn{9}{l}{\textit{GPT-6 Luna (\textit{zero-shot})}} \\
 {[0,00; 0,50)} & 8 & 0 & 0 & 0 & 0 & -- & -- & -- \\
 {[0,50; 0,70)} & 20 & 1 & 1 & 1 & 0 & 0,500 & 1,000 & 0,667 \\
 {[0,70; 0,90)} & 94 & 41 & 36 & 6 & 5 & 0,857 & 0,878 & 0,867 \\
 {[0,90; 1,00]} & 97 & 88 & 85 & 2 & 3 & 0,977 & 0,966 & 0,971 \\
 dígito divergente & 59 & 0 & 0 & 0 & 0 & -- & -- & -- \\
 texto idêntico & 12 & 12 & 12 & 0 & 0 & 1,000 & 1,000 & 1,000 \\
+\addlinespace[3pt]
 \multicolumn{9}{l}{\textit{TF-IDF}} \\
 {[0,00; 0,50)} & 8 & 0 & 0 & 0 & 0 & -- & -- & -- \\
 {[0,50; 0,70)} & 20 & 1 & 0 & 2 & 1 & 0,000 & 0,000 & 0,000 \\
@@ -37,6 +40,7 @@ texto idêntico & 12 & 12 & 12 & 0 & 0 & 1,000 & 1,000 & 1,000 \\
 {[0,90; 1,00]} & 97 & 88 & 88 & 9 & 0 & 0,907 & 1,000 & 0,951 \\
 dígito divergente & 59 & 0 & 0 & 13 & 0 & 0,000 & -- & 0,000 \\
 texto idêntico & 12 & 12 & 12 & 0 & 0 & 1,000 & 1,000 & 1,000 \\
+\addlinespace[3pt]
 \multicolumn{9}{l}{\textit{BM25}} \\
 {[0,00; 0,50)} & 8 & 0 & 0 & 0 & 0 & -- & -- & -- \\
 {[0,50; 0,70)} & 20 & 1 & 0 & 2 & 1 & 0,000 & 0,000 & 0,000 \\
@@ -44,6 +48,7 @@ texto idêntico & 12 & 12 & 12 & 0 & 0 & 1,000 & 1,000 & 1,000 \\
 {[0,90; 1,00]} & 97 & 88 & 80 & 7 & 8 & 0,920 & 0,909 & 0,914 \\
 dígito divergente & 59 & 0 & 0 & 6 & 0 & 0,000 & -- & 0,000 \\
 texto idêntico & 12 & 12 & 10 & 0 & 2 & 1,000 & 0,833 & 0,909 \\
+\addlinespace[3pt]
 \multicolumn{9}{l}{\textit{Levenshtein}} \\
 {[0,00; 0,50)} & 8 & 0 & 0 & 0 & 0 & -- & -- & -- \\
 {[0,50; 0,70)} & 20 & 1 & 1 & 2 & 0 & 0,333 & 1,000 & 0,500 \\
@@ -51,6 +56,7 @@ texto idêntico & 12 & 12 & 10 & 0 & 2 & 1,000 & 0,833 & 0,909 \\
 {[0,90; 1,00]} & 97 & 88 & 44 & 7 & 44 & 0,863 & 0,500 & 0,633 \\
 dígito divergente & 59 & 0 & 0 & 7 & 0 & 0,000 & -- & 0,000 \\
 texto idêntico & 12 & 12 & 12 & 0 & 0 & 1,000 & 1,000 & 1,000 \\
+\addlinespace[3pt]
 \multicolumn{9}{l}{\textit{Jaccard}} \\
 {[0,00; 0,50)} & 8 & 0 & 0 & 0 & 0 & -- & -- & -- \\
 {[0,50; 0,70)} & 20 & 1 & 0 & 5 & 1 & 0,000 & 0,000 & 0,000 \\
@@ -61,17 +67,18 @@ texto idêntico & 12 & 12 & 12 & 0 & 0 & 1,000 & 1,000 & 1,000 \\
 \bottomrule
 \end{tabular}
 \vspace{2mm}
-\fonte{Elaborado pelo autor. Contagens e razões brutas dentro de cada estrato}
+\fonte{Elaborado pelo autor}
+\nota{Contagens e razões brutas dentro de cada estrato. --: não se aplica ou indefinido (denominador zero)}
 \end{table}
 
 \begin{table}[htbp]
 \centering
 \caption{Desempenho por estrato de score no teste, sem adjudicação}
 \label{tab:teste-por-estrato-pxp-sem}
-\footnotesize
+\footnotesize\renewcommand{\arraystretch}{0.95}
 \begin{tabular}{lrrrrrrrr}
 \toprule
-Estrato & $n$ & Match & TP & FP & FN & Precisão & Revocação & F1 \\
+Estrato & $n$ & \textit{Match} & TP & FP & FN & Precisão & Revocação & F1 \\
 \midrule
 \multicolumn{9}{l}{\textit{Cross-Encoder (LoRA)}} \\
 {[0,00; 0,50)} & 8 & 0 & 0 & 0 & 0 & -- & -- & -- \\
@@ -80,20 +87,23 @@ Estrato & $n$ & Match & TP & FP & FN & Precisão & Revocação & F1 \\
 {[0,90; 1,00]} & 93 & 87 & 84 & 4 & 3 & 0,955 & 0,966 & 0,960 \\
 dígito divergente & 58 & 0 & 0 & 0 & 0 & -- & -- & -- \\
 texto idêntico & 12 & 12 & 12 & 0 & 0 & 1,000 & 1,000 & 1,000 \\
-\multicolumn{9}{l}{\textit{Qwen zero-shot}} \\
+\addlinespace[3pt]
+\multicolumn{9}{l}{\textit{Qwen \textit{zero-shot}}} \\
 {[0,00; 0,50)} & 8 & 0 & 0 & 0 & 0 & -- & -- & -- \\
 {[0,50; 0,70)} & 20 & 1 & 1 & 1 & 0 & 0,500 & 1,000 & 0,667 \\
 {[0,70; 0,90)} & 90 & 40 & 6 & 0 & 34 & 1,000 & 0,150 & 0,261 \\
 {[0,90; 1,00]} & 93 & 87 & 17 & 0 & 70 & 1,000 & 0,195 & 0,327 \\
 dígito divergente & 58 & 0 & 0 & 0 & 0 & -- & -- & -- \\
 texto idêntico & 12 & 12 & 12 & 0 & 0 & 1,000 & 1,000 & 1,000 \\
-\multicolumn{9}{l}{\textit{GPT-6 Luna (zero-shot)}} \\
+\addlinespace[3pt]
+\multicolumn{9}{l}{\textit{GPT-6 Luna (\textit{zero-shot})}} \\
 {[0,00; 0,50)} & 8 & 0 & 0 & 0 & 0 & -- & -- & -- \\
 {[0,50; 0,70)} & 20 & 1 & 1 & 1 & 0 & 0,500 & 1,000 & 0,667 \\
 {[0,70; 0,90)} & 90 & 40 & 36 & 5 & 4 & 0,878 & 0,900 & 0,889 \\
 {[0,90; 1,00]} & 93 & 87 & 84 & 2 & 3 & 0,977 & 0,966 & 0,971 \\
 dígito divergente & 58 & 0 & 0 & 0 & 0 & -- & -- & -- \\
 texto idêntico & 12 & 12 & 12 & 0 & 0 & 1,000 & 1,000 & 1,000 \\
+\addlinespace[3pt]
 \multicolumn{9}{l}{\textit{TF-IDF}} \\
 {[0,00; 0,50)} & 8 & 0 & 0 & 0 & 0 & -- & -- & -- \\
 {[0,50; 0,70)} & 20 & 1 & 0 & 2 & 1 & 0,000 & 0,000 & 0,000 \\
@@ -101,6 +111,7 @@ texto idêntico & 12 & 12 & 12 & 0 & 0 & 1,000 & 1,000 & 1,000 \\
 {[0,90; 1,00]} & 93 & 87 & 87 & 6 & 0 & 0,935 & 1,000 & 0,967 \\
 dígito divergente & 58 & 0 & 0 & 13 & 0 & 0,000 & -- & 0,000 \\
 texto idêntico & 12 & 12 & 12 & 0 & 0 & 1,000 & 1,000 & 1,000 \\
+\addlinespace[3pt]
 \multicolumn{9}{l}{\textit{BM25}} \\
 {[0,00; 0,50)} & 8 & 0 & 0 & 0 & 0 & -- & -- & -- \\
 {[0,50; 0,70)} & 20 & 1 & 0 & 2 & 1 & 0,000 & 0,000 & 0,000 \\
@@ -108,6 +119,7 @@ texto idêntico & 12 & 12 & 12 & 0 & 0 & 1,000 & 1,000 & 1,000 \\
 {[0,90; 1,00]} & 93 & 87 & 79 & 5 & 8 & 0,940 & 0,908 & 0,924 \\
 dígito divergente & 58 & 0 & 0 & 6 & 0 & 0,000 & -- & 0,000 \\
 texto idêntico & 12 & 12 & 10 & 0 & 2 & 1,000 & 0,833 & 0,909 \\
+\addlinespace[3pt]
 \multicolumn{9}{l}{\textit{Levenshtein}} \\
 {[0,00; 0,50)} & 8 & 0 & 0 & 0 & 0 & -- & -- & -- \\
 {[0,50; 0,70)} & 20 & 1 & 1 & 2 & 0 & 0,333 & 1,000 & 0,500 \\
@@ -115,6 +127,7 @@ texto idêntico & 12 & 12 & 10 & 0 & 2 & 1,000 & 0,833 & 0,909 \\
 {[0,90; 1,00]} & 93 & 87 & 43 & 4 & 44 & 0,915 & 0,494 & 0,642 \\
 dígito divergente & 58 & 0 & 0 & 7 & 0 & 0,000 & -- & 0,000 \\
 texto idêntico & 12 & 12 & 12 & 0 & 0 & 1,000 & 1,000 & 1,000 \\
+\addlinespace[3pt]
 \multicolumn{9}{l}{\textit{Jaccard}} \\
 {[0,00; 0,50)} & 8 & 0 & 0 & 0 & 0 & -- & -- & -- \\
 {[0,50; 0,70)} & 20 & 1 & 0 & 5 & 1 & 0,000 & 0,000 & 0,000 \\
@@ -125,5 +138,6 @@ texto idêntico & 12 & 12 & 12 & 0 & 0 & 1,000 & 1,000 & 1,000 \\
 \bottomrule
 \end{tabular}
 \vspace{2mm}
-\fonte{Elaborado pelo autor. Contagens e razões brutas dentro de cada estrato}
+\fonte{Elaborado pelo autor}
+\nota{Contagens e razões brutas dentro de cada estrato. --: não se aplica ou indefinido (denominador zero)}
 \end{table}

@@ -11,16 +11,17 @@ Método & TP & FP & FN & Precisão & Revocação & F1 [IC] \\
 \midrule
 \multicolumn{7}{l}{\textit{com adjudicação ($n$ = 290)}} \\
 Cross-Encoder (LoRA) & 133 & 9 & 9 & 0,788 & 0,913 & 0,846 [0,678; 0,957] \\
-Qwen zero-shot & 36 & 1 & 106 & 0,670 & 0,370 & 0,477 [0,228; 0,701] \\
-GPT-6 Luna (zero-shot) & 134 & 9 & 8 & 0,776 & 0,926 & 0,845 [0,679; 0,955] \\
+Qwen \textit{zero-shot} & 36 & 1 & 106 & 0,670 & 0,370 & 0,477 [0,228; 0,701] \\
+GPT-6 Luna (\textit{zero-shot}) & 134 & 9 & 8 & 0,776 & 0,926 & 0,845 [0,679; 0,955] \\
 TF-IDF & 141 & 77 & 1 & 0,337 & 0,818 & 0,478 [0,381; 0,587] \\
 BM25 & 120 & 48 & 22 & 0,377 & 0,641 & 0,475 [0,365; 0,609] \\
 Levenshtein & 73 & 39 & 69 & 0,370 & 0,565 & 0,447 [0,275; 0,626] \\
 Jaccard & 134 & 59 & 8 & 0,303 & 0,724 & 0,427 [0,331; 0,552] \\
+\addlinespace[3pt]
 \multicolumn{7}{l}{\textit{sem adjudicação ($n$ = 281)}} \\
 Cross-Encoder (LoRA) & 131 & 9 & 9 & 0,789 & 0,910 & 0,845 [0,682; 0,955] \\
-Qwen zero-shot & 36 & 1 & 104 & 0,673 & 0,369 & 0,477 [0,228; 0,696] \\
-GPT-6 Luna (zero-shot) & 133 & 8 & 7 & 0,788 & 0,938 & 0,856 [0,695; 0,963] \\
+Qwen \textit{zero-shot} & 36 & 1 & 104 & 0,673 & 0,369 & 0,477 [0,228; 0,696] \\
+GPT-6 Luna (\textit{zero-shot}) & 133 & 8 & 7 & 0,788 & 0,938 & 0,856 [0,695; 0,963] \\
 TF-IDF & 139 & 71 & 1 & 0,343 & 0,821 & 0,484 [0,389; 0,593] \\
 BM25 & 118 & 44 & 22 & 0,382 & 0,639 & 0,479 [0,368; 0,613] \\
 Levenshtein & 71 & 34 & 69 & 0,372 & 0,553 & 0,445 [0,272; 0,623] \\
@@ -28,5 +29,6 @@ Jaccard & 132 & 53 & 8 & 0,309 & 0,724 & 0,434 [0,334; 0,564] \\
 \bottomrule
 \end{tabular}
 \vspace{2mm}
-\fonte{Elaborado pelo autor. Precisão, revocação e F1 ponderados pelos estratos (peso $N_h/n_h$); TP, FP e FN são contagens brutas; IC bootstrap percentil de 95\% (10.000 réplicas, semente 42). Par sem predição conta como não-positivo}
+\fonte{Elaborado pelo autor}
+\nota{Precisão, revocação e F1 ponderados pelos estratos (peso $N_h/n_h$); TP, FP e FN são contagens brutas; IC \textit{bootstrap} percentil de 95\% (10.000 réplicas, semente 42). Par sem predição conta como não-positivo}
 \end{table}

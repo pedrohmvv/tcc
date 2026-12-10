@@ -5,38 +5,41 @@
 \caption{Sensibilidade do F1 ponderado à adjudicação e à faixa de score mais baixa}
 \label{tab:sensibilidade-teste-pxp}
 \footnotesize
-\begin{tabular}{lrl}
+\begin{tabular}{lrr}
 \toprule
 Método & $n$ & F1 [IC] \\
 \midrule
 \multicolumn{3}{l}{\textit{com adjudicação, todos os estratos}} \\
 Cross-Encoder (LoRA) & 290 & 0,846 [0,678; 0,957] \\
-Qwen zero-shot & 290 & 0,477 [0,228; 0,701] \\
-GPT-6 Luna (zero-shot) & 290 & 0,845 [0,679; 0,955] \\
+Qwen \textit{zero-shot} & 290 & 0,477 [0,228; 0,701] \\
+GPT-6 Luna (\textit{zero-shot}) & 290 & 0,845 [0,679; 0,955] \\
 TF-IDF & 290 & 0,478 [0,381; 0,587] \\
 BM25 & 290 & 0,475 [0,365; 0,609] \\
 Levenshtein & 290 & 0,447 [0,275; 0,626] \\
 Jaccard & 290 & 0,427 [0,331; 0,552] \\
+\addlinespace[3pt]
 \multicolumn{3}{l}{\textit{com adjudicação, score $\geq$ 0,5}} \\
 Cross-Encoder (LoRA) & 282 & 0,846 [0,679; 0,956] \\
-Qwen zero-shot & 282 & 0,477 [0,227; 0,693] \\
-GPT-6 Luna (zero-shot) & 282 & 0,845 [0,683; 0,953] \\
+Qwen \textit{zero-shot} & 282 & 0,477 [0,227; 0,693] \\
+GPT-6 Luna (\textit{zero-shot}) & 282 & 0,845 [0,683; 0,953] \\
 TF-IDF & 282 & 0,478 [0,383; 0,586] \\
 BM25 & 282 & 0,475 [0,363; 0,610] \\
 Levenshtein & 282 & 0,447 [0,276; 0,625] \\
 Jaccard & 282 & 0,427 [0,333; 0,557] \\
+\addlinespace[3pt]
 \multicolumn{3}{l}{\textit{sem adjudicação, todos os estratos}} \\
 Cross-Encoder (LoRA) & 281 & 0,845 [0,682; 0,955] \\
-Qwen zero-shot & 281 & 0,477 [0,228; 0,696] \\
-GPT-6 Luna (zero-shot) & 281 & 0,856 [0,695; 0,963] \\
+Qwen \textit{zero-shot} & 281 & 0,477 [0,228; 0,696] \\
+GPT-6 Luna (\textit{zero-shot}) & 281 & 0,856 [0,695; 0,963] \\
 TF-IDF & 281 & 0,484 [0,389; 0,593] \\
 BM25 & 281 & 0,479 [0,368; 0,613] \\
 Levenshtein & 281 & 0,445 [0,272; 0,623] \\
 Jaccard & 281 & 0,434 [0,334; 0,564] \\
+\addlinespace[3pt]
 \multicolumn{3}{l}{\textit{sem adjudicação, score $\geq$ 0,5}} \\
 Cross-Encoder (LoRA) & 273 & 0,845 [0,681; 0,955] \\
-Qwen zero-shot & 273 & 0,477 [0,228; 0,696] \\
-GPT-6 Luna (zero-shot) & 273 & 0,856 [0,692; 0,962] \\
+Qwen \textit{zero-shot} & 273 & 0,477 [0,228; 0,696] \\
+GPT-6 Luna (\textit{zero-shot}) & 273 & 0,856 [0,692; 0,962] \\
 TF-IDF & 273 & 0,484 [0,389; 0,596] \\
 BM25 & 273 & 0,479 [0,367; 0,613] \\
 Levenshtein & 273 & 0,445 [0,272; 0,631] \\
@@ -44,5 +47,6 @@ Jaccard & 273 & 0,434 [0,337; 0,563] \\
 \bottomrule
 \end{tabular}
 \vspace{2mm}
-\fonte{Elaborado pelo autor. Sensibilidades pré-registradas: sem os pares adjudicados pelo autor e só com estratos de score $\geq$ 0,5; IC bootstrap percentil de 95\% (10.000 réplicas, semente 42)}
+\fonte{Elaborado pelo autor}
+\nota{Sensibilidades pré-registradas: sem os pares adjudicados pelo autor e só com estratos de score $\geq$ 0,5; IC \textit{bootstrap} percentil de 95\% (10.000 réplicas, semente 42)}
 \end{table}

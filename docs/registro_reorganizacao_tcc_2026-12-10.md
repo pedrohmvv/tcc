@@ -168,3 +168,55 @@ Aval do autor (2026-12-10): P3-01, G-06b, G3-05, N-22 e O3-05. Backup antes do p
 **Pendências de fechamento (autor, atualizadas):**
 - O commit de checkpoint. Pela Q-22 ele inclui os três arquivos que já estavam modificados, e agora também este registro.
 - Depois do commit, apagar os dois backups, `main.tex.bak_20261210_1217` e `main.tex.bak_20261210_1335`.
+
+## Fechamento (átomos 22 a 39, 2026-12-10)
+
+Objetivo: fechar os pontos em aberto para a entrega à banca, sem mudar número, resultado, referência, conclusão ou escopo (só produto × produto). Base de comparação: commit de checkpoint `57f4e03`. Quem editou não validou: cada bloco passou por validador novo (Sonnet 5.5) e o conjunto final por uma segunda opinião (GPT-6.2 Sol).
+
+**Incidente (~15h35):** a máquina reiniciou e apagou `/tmp/tcc_rev` (kit de comparação, aprovações, provas). Reconstruído a partir do git, da cópia no store do agente e dos relatórios dos validadores (`LEIAME_reconstrucao.md`). A prova da reconstrução: os scripts 02 e 06 do checkpoint, rodados numa cópia isolada, regeneraram as 25 saídas idênticas byte a byte, e o tokenizador numérico reproduziu os números permitidos do átomo 29. Perdeu-se só o arquivo com os textos exatos aprovados na Fase A; as propostas foram refeitas (`propostas_redacao_v2.md`) e aplicadas pela regra "sem resposta vale a recomendada".
+
+| # | Mudança | Onde | Validação |
+|---|---|---|---|
+| 22 | Capa: três linhas em caixa de título | `main.tex` (preâmbulo) | APROVADA |
+| 23 | Letras de ano (2025a, 2025b) na lista de referências: `abntex2-alf-tcc.bst`, cópia do `abntex2-alf.bst` com `extra.label` | `main.tex`, `.bst` novo | APROVADA |
+| 24 | `.bib`: `{s.d.}` → `{{[s.d.]}}` (2 entradas) e `howpublished={\url{}}` → `url` (5 entradas), URLs idênticas | `referencias.bib` | APROVADA |
+| 25 | `\fonte` alinhada à esquerda (`\patchcmd`) | preâmbulo | APROVADA |
+| 26 | Resumo e Abstract antes da Lista de Siglas | `main.tex` | APROVADA |
+| 27 | Tabela 1 (script 03): cabeçalhos, `$k$`, colunas, Fonte e Nota | `scripts/03`, teste | APROVADA |
+| 28 | EDA (script 02): formatador com vírgula, casas fixas, larguras, bins, dpi 300 | `scripts/02`, 7 gerados | APROVADA |
+| 29 | Tabelas do 06: Fonte × Nota, itálico em termos estrangeiros, IC nas notas, alinhamento, traço, 30 → 19 positivos na nota da T22, "igual ou acima do limiar" | `scripts/06`, 16 gerados | APROVADA COM RESSALVAS |
+| 30 | Figuras do 06: largura de 6,3 pol (fonte de 8 pt), 300 dpi, legenda acima nas Figs. 5 e 6, nível do IC lido da config, Fig. 4 por forma, Fig. 7 por cor de versão e ticks nos limiares; legenda do traço da T30 "--: sem observação" | `scripts/06`, 4 PNG, T30 | APROVADA COM RESSALVAS |
+| 31 | T28: `$\Delta$F1 [IC 95\%]`, espaço de 6 pt, Fonte e Nota; T27: `\textit{baseline}` | `scripts/comparar_inferencia_local_pxp.py`, 2 gerados | APROVADA COM RESSALVAS |
+| 32–35 | 16 trocas de texto aprovadas (Fig. 1, sigla CPU, PR-AUC por extenso, "semelhantes", "28.921 produtos distintos (descrição normalizada e loja)", "97,0%", "revocação", PR-AUC ponderada × sem pesos, "sinal de transferência" em quatro lugares, "abaixo do Qwen zero-shot e da maioria dos baselines lexicais", Abstract, Apêndice A, comentário da Seção 3.3) e 2 divisões do parágrafo "Poder e variação", sem mudar palavra | `main.tex` | APROVADA COM RESSALVAS |
+| 36 | `\addlinespace[5pt]` na tabela de desvios **revertido**: estourava a página em 17 pt (Float too large). Ficou 2 pt | `main.tex` | revertido por achado do validador |
+| 37 | Três `\FloatBarrier` removidos (antes de 4.5, 4.6 e 4.7): acabaram as páginas com 82% e 75% de branco; ficam 67 páginas e nenhuma com mais de ~35% de branco fora do fim de apêndice | `main.tex` | APROVADA COM RESSALVAS |
+| 38 | G3-05b ("quanti-/zação" entre páginas): resolvido pelo reflow, nenhuma página termina em hífen | — | conferido |
+| 39 | `AGENTS.md` §4: a tabela de desvios é digitada à mão | `AGENTS.md` | APROVADA |
+| — | Abstract em página própria (`\newpage`), porque as Keywords caíam sozinhas na p. 3 | `main.tex` | conferido |
+
+**Provas finais:** (1) `resultados/` e `dados/processados/`: 335 arquivos com o mesmo sha256 da base; (2) tokens numéricos de cada `.tex` gerado: só as diferenças registradas em `numeros_permitidos.json` (nível, réplicas e semente do IC nas notas, "30" → "19" na nota da T22, dígito do nome "L1" na nota da T28, o 1 e o 25 da nota do BM25 na T9); (3) comparador de conteúdo contra a base original: CONTEÚDO PRESERVADO, e o controle negativo (sem as aprovações novas) acusa 34 falhas; autoteste do comparador 37/37; (4) `make check`: 2494 testes, 1 pulado, igual à linha de base; (5) `make auditar-tcc`: 0 ERRO, 11 AVISO (os mesmos de antes) e 12 INFO; (6) log do LaTeX sem Overfull, Float too large nem referência indefinida.
+
+**Descongelamentos do script 06 em `configs/congelamento_exportacao.json`:** duas entradas de 2026-12-10 (átomo 29 e átomo 30), ambas só de forma, sem cálculo.
+
+**Pontos que ficam com o autor (nada aplicado, são de conteúdo ou de decisão):**
+1. **Desenho amostral (a segunda opinião marcou como bloqueante; conferido no código):** o texto (Seções 2.3 e 3.3 do `main.tex`, linhas 246 e 343) diz que cada par tem probabilidade de inclusão conhecida, mas `scripts/03_construcao_dataset.py` registra `prob_inclusao` como nominal, porque a regra de "um par por produto" não é modelada (docstring de `sortear_pares_teste_pxp`). O texto não declara isso. Sugestão: dizer que o peso $N_h/n_h$ é de pós-estratificação, que a regra de um par por produto não foi modelada e que os intervalos devem ser lidos com essa restrição.
+2. "Sem perda de acurácia" no pipeline progressivo (Considerações Finais e linhas 565 e 632): o limiar 0,90 poupa 0,8% das chamadas, com ΔF1 de −0,001 [−0,007; 0,005]; "sem diferença detectável de F1" é o que o dado sustenta.
+3. Teto de revocação (linhas 326 e 650): os 93,8% valem para o conjunto de candidatos anotado (limite superior), não para a população.
+4. Termos: "recall" ainda aparece 8 vezes (inclusive "recall da blocagem", nome próprio da métrica e do arquivo) e "falta de transferência" (linha 587) não recebeu o "sinal de". Uniformizar ou não.
+5. Flutuantes distantes da primeira citação (T13 a 3 páginas, T14 a 4, T15 a 5, T18 a 6, T19 a 7, T21 a 4, T22 a 5) são o preço da remoção dos `\FloatBarrier`; a alternativa é restaurar os três e aceitar de volta as páginas quase vazias (p. 33 e p. 42).
+6. O cabeçalho de `configs/template_prompt_pxp.yaml` ainda diz que "a pergunta" fica em inglês (o Apêndice A já está corrigido). Mudar o YAML altera o sha registrado no manifesto.
+7. A T27 está a cerca de 20 páginas da primeira citação (já era assim).
+8. G-12: em flutuantes estreitos a Fonte fica afastada do flutuante; a escrita da T1 às 14h43 (átomo 27) não ficou explicada; sugestões do átomo 28 (melhorias) não aplicadas.
+
+**Pendências de fechamento (autor):** commit (incluir `abntex2-alf-tcc.bst` e `configs/congelamento_exportacao.json`); depois, apagar `latex/tcc_artigo/main.tex.bak_20261210_1358` e os backups antigos; `/tmp/tcc_rev/` pode ser apagado (cópia no store do agente).
+
+### Desenho amostral do teste: ponto 1 resolvido (2026-12-10)
+
+O texto dizia "probabilidade de inclusão conhecida", mas o sorteio (`scripts/03_construcao_dataset.py`, `sortear_pares_teste_pxp`) registra `prob_inclusao = alocados / pares do estrato`, nominal: a regra de um par por produto (conjunto `usados`) não é modelada. Quatro trocas de texto no `main.tex`, nenhum número, script ou resultado alterado:
+
+1. Seção de métricas (Fundamentação): "pesa o inverso da sua probabilidade de inclusão nominal" (com referência à Seção 3.3).
+2. Metodologia, "Teste": $N_h$ definido como o número de pares únicos da blocagem congelada no estrato; probabilidade de inclusão nominal (fração sorteada); a restrição de um par por produto não foi modelada; $N_h/n_h$ é um peso de pós-estratificação aproximado.
+3. Ameaças, "Poder e variação": os pesos são nominais e o efeito dessa aproximação sobre estimativas e intervalos não foi medido.
+4. Metodologia, "Limiar e métricas": a validação deixa de ser contrastada com "uma amostra estratificada com probabilidades de inclusão conhecidas" e passa a "uma amostra estratificada sorteada com esse fim".
+
+Verificação: comparador (conteúdo preservado), compilação (67 páginas, sem aviso de layout), `make auditar-tcc` (0 ERRO, 11 AVISO) e validador independente (afirmações conferidas contra o código e os dados; a quarta troca saiu do apontamento dele).
